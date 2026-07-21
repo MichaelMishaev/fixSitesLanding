@@ -1,7 +1,7 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useState, type CSSProperties } from "react";
-import Image from "next/image";
 
 const whatsappUrl = "https://wa.me/972555030766?text=%D7%94%D7%99%D7%99%20%D7%9E%D7%99%D7%9B%D7%90%D7%9C%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%91%D7%93%D7%99%D7%A7%D7%94%20%D7%A9%D7%9C%20%D7%90%D7%AA%D7%A8%20%D7%94%D7%95%D7%95%D7%99%D7%A7%D7%A1%20%D7%A9%D7%9C%D7%99";
 
@@ -76,13 +76,10 @@ export default function Home() {
 
       <div id="content">
         <section className="hero" id="top">
-          <Image
+          <img
             className="hero-media"
             src="/media/hero-studio.webp"
             alt="סביבת עבודה לעיצוב ותיקון אתרים עם מחשב וטלפון"
-            fill
-            priority
-            sizes="100vw"
           />
           <div className="hero-shade" />
           <div className="hero-copy">
@@ -131,13 +128,13 @@ export default function Home() {
 
             <div className="comparison-stage" style={{ "--reveal": `${reveal}%` } as CSSProperties}>
               <div className="stage-after">
-                <Image fill sizes="(max-width: 720px) 100vw, 900px" src="/media/portfolio-board.webp" alt="המחשה של אתר מסודר לאחר תיקון" />
+                <img src="/media/portfolio-board.webp" alt="המחשה של אתר מסודר לאחר תיקון" />
                 <div className="mock-nav"><strong>העסק שלכם</strong><span>שירותים&nbsp;&nbsp; אודות&nbsp;&nbsp; יצירת קשר</span><b>דברו איתנו</b></div>
                 <div className="after-badge"><span>✓</span>{example.fixed}</div>
                 <div className="stage-label after-label">אחרי</div>
               </div>
               <div className="stage-before" aria-hidden="true">
-                <Image fill sizes="(max-width: 720px) 100vw, 900px" src="/media/portfolio-board.webp" alt="" />
+                <img src="/media/portfolio-board.webp" alt="" />
                 <div className="mock-nav bad"><strong>העסק שלכם</strong><span>שירותים&nbsp;&nbsp; דוגמא&nbsp;&nbsp; צור קשר</span><b>לפרטים</b></div>
                 <div className="issue-card"><span>!</span>{example.issue}</div>
                 <div className="stage-label before-label">לפני</div>
@@ -196,7 +193,7 @@ export default function Home() {
 
         <section className="offer-section" id="price">
           <div className="offer-visual">
-            <Image fill sizes="(max-width: 1040px) 100vw, 50vw" src="/media/hero-studio.webp" alt="בדיקת אתר במחשב ובטלפון" />
+            <img src="/media/hero-studio.webp" alt="בדיקת אתר במחשב ובטלפון" />
             <div className="offer-sticker"><strong>48</strong><span>שעות<br />למסירה</span></div>
           </div>
           <div className="offer-copy">
