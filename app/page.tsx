@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 const whatsappUrl = "https://wa.me/972555030766?text=%D7%94%D7%99%D7%99%20%D7%9E%D7%99%D7%9B%D7%90%D7%9C%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%91%D7%93%D7%99%D7%A7%D7%94%20%D7%A9%D7%9C%20%D7%90%D7%AA%D7%A8%20%D7%94%D7%95%D7%95%D7%99%D7%A7%D7%A1%20%D7%A9%D7%9C%D7%99";
 
@@ -43,6 +43,117 @@ const steps = [
   ["02", "מקבלים רשימה ומחיר", "אני מסביר בדיוק מה מצאתי, מה יתוקן ומה נשאר מחוץ להצעה."],
   ["03", "מאשרים ומקבלים תיקון", "אחרי אישור בכתב וגישה כשותף, מקבלים תיעוד לפני ואחרי בתוך 48 שעות."],
 ];
+
+const scrollFilmChapters = [
+  {
+    number: "01",
+    title: "בודקים את מה שהלקוח רואה",
+    text: "עוברים על העמודים הציבוריים, השפה, הקישורים וחוויית המובייל — בלי לבקש סיסמה.",
+  },
+  {
+    number: "02",
+    title: "מתקנים רק את מה שאושר",
+    text: "מקבלים רשימה ברורה ומחיר קבוע מראש. שום שינוי ושום תוספת אינם מתפרסמים בלי אישור.",
+  },
+  {
+    number: "03",
+    title: "מוסרים הוכחה לפני ואחרי",
+    text: "בסיום מקבלים תיעוד, בדיקה במחשב ובמובייל וסבב תיקונים אחד — כדי לדעת בדיוק מה השתנה.",
+  },
+];
+
+const scrollFilmFrameCount = 20;
+
+function scrollFilmFrame(frame: number) {
+  return `/media/scroll-frames/frame-${String(frame).padStart(2, "0")}.webp`;
+}
+
+function ScrollFilm() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [frame, setFrame] = useState(1);
+  const [activeChapter, setActiveChapter] = useState(0);
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const preloadedFrames = Array.from({ length: scrollFilmFrameCount }, (_, index) => {
+      const image = new Image();
+      image.src = scrollFilmFrame(index + 1);
+      return image;
+    });
+    let animationFrame = 0;
+
+    const syncToScroll = () => {
+      const section = sectionRef.current;
+      if (!section || reducedMotion.matches) {
+        setFrame(1);
+        setActiveChapter(0);
+        return;
+      }
+
+      const bounds = section.getBoundingClientRect();
+      const scrollableDistance = Math.max(section.offsetHeight - window.innerHeight, 1);
+      const progress = Math.min(1, Math.max(0, -bounds.top / scrollableDistance));
+      const nextFrame = 1 + Math.round(progress * (scrollFilmFrameCount - 1));
+      const nextChapter = Math.min(scrollFilmChapters.length - 1, Math.floor(progress * scrollFilmChapters.length));
+
+      setFrame((current) => current === nextFrame ? current : nextFrame);
+      setActiveChapter((current) => current === nextChapter ? current : nextChapter);
+    };
+
+    const scheduleSync = () => {
+      window.cancelAnimationFrame(animationFrame);
+      animationFrame = window.requestAnimationFrame(syncToScroll);
+    };
+
+    syncToScroll();
+    window.addEventListener("scroll", scheduleSync, { passive: true });
+    window.addEventListener("resize", scheduleSync);
+    reducedMotion.addEventListener("change", scheduleSync);
+
+    return () => {
+      window.cancelAnimationFrame(animationFrame);
+      window.removeEventListener("scroll", scheduleSync);
+      window.removeEventListener("resize", scheduleSync);
+      reducedMotion.removeEventListener("change", scheduleSync);
+      void preloadedFrames;
+    };
+  }, []);
+
+  const filmProgress = ((frame - 1) / (scrollFilmFrameCount - 1)) * 100;
+
+  return (
+    <section ref={sectionRef} className="scroll-film" id="proof-motion" aria-label="תהליך העבודה בתנועה">
+      <div className="scroll-film-sticky">
+        <img
+          className="scroll-film-frame"
+          data-testid="scroll-film-frame"
+          src={scrollFilmFrame(frame)}
+          alt=""
+          aria-hidden="true"
+        />
+        <div className="scroll-film-overlay" />
+        <div className="scroll-film-layout">
+          <div className="scroll-film-heading">
+            <p className="eyebrow eyebrow-accent">גללו כדי לראות את התהליך</p>
+            <h2>לא מבקשים מכם להאמין.<br />מראים בדיוק מה השתנה.</h2>
+          </div>
+          <ol className="scroll-film-chapters" aria-label="שלבי העבודה">
+            {scrollFilmChapters.map((chapter, index) => (
+              <li className={activeChapter === index ? "active" : ""} aria-current={activeChapter === index ? "step" : undefined} key={chapter.number}>
+                <span>{chapter.number}</span>
+                <div><h3>{chapter.title}</h3><p>{chapter.text}</p></div>
+              </li>
+            ))}
+          </ol>
+          <div className="scroll-film-progress" style={{ "--film-progress": `${filmProgress}%` } as CSSProperties} aria-hidden="true">
+            <span />
+          </div>
+          <p className="scroll-film-counter" aria-hidden="true">{String(frame).padStart(2, "0")} / {scrollFilmFrameCount}</p>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default function Home() {
   const [activeExample, setActiveExample] = useState(0);
@@ -160,22 +271,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="motion-section" aria-label="מבט על תהליך העבודה">
-          <video className="motion-video" autoPlay muted loop playsInline poster="/media/portfolio-board.webp" aria-hidden="true">
-            <source src="/media/studio-loop.mp4" type="video/mp4" />
-          </video>
-          <div className="motion-overlay" />
-          <div className="motion-copy">
-            <p className="eyebrow eyebrow-accent">בדיקה, תיקון, הוכחה</p>
-            <h2>לא מבקשים מכם להאמין.<br />מראים בדיוק מה השתנה.</h2>
-            <p>כל עבודה מגיעה עם תיעוד לפני ואחרי, בדיקה במובייל ובמחשב, וסבב תיקונים אחד.</p>
-          </div>
-          <div className="motion-proof">
-            <span>כל שינוי מאושר מראש</span>
-            <span>גישה כשותף בלבד</span>
-            <span>מחיר בלי הפתעות</span>
-          </div>
-        </section>
+        <ScrollFilm />
 
         <section className="process-section" id="process">
           <div className="section-intro">

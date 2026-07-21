@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile, stat } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import test from "node:test";
 
 const root = new URL("../", import.meta.url);
@@ -34,6 +34,12 @@ test("includes the interactive proof and low-risk trust path", async () => {
   assert.match(page, /לא צריך סיסמה/);
   assert.match(page, /גישה כשותף/);
   assert.match(page, /אינן מוצגות כעבודות של לקוחות/);
+  assert.match(page, /className="scroll-film"/);
+  assert.match(page, /requestAnimationFrame/);
+  assert.match(page, /passive: true/);
+  assert.match(page, /prefers-reduced-motion/);
+  assert.match(page, /בודקים את מה שהלקוח רואה/);
+  assert.match(page, /מוסרים הוכחה לפני ואחרי/);
 });
 
 test("ships optimized OpenAI images and a real Higgsfield video", async () => {
@@ -48,4 +54,11 @@ test("ships optimized OpenAI images and a real Higgsfield video", async () => {
   assert.ok(sizes[0].size < 300_000);
   assert.ok(sizes[1].size < 300_000);
   assert.ok(sizes[2].size < 5_000_000);
+
+  const frames = (await readdir(new URL("public/media/scroll-frames/", root)))
+    .filter((name) => /^frame-\d{2}\.webp$/.test(name))
+    .sort();
+  assert.equal(frames.length, 20);
+  const frameSizes = await Promise.all(frames.map((name) => stat(new URL(`public/media/scroll-frames/${name}`, root))));
+  for (const item of frameSizes) assert.ok(item.size > 8_000 && item.size < 40_000);
 });
