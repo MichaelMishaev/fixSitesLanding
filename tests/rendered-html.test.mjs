@@ -109,3 +109,48 @@ test("ships optimized OpenAI images, a lightweight Higgsfield loop, and a reduce
   assert.ok(sizes[5].size > 8_000 && sizes[5].size < 40_000);
   assert.ok(sizes[6].size > 100_000 && sizes[6].size < 2_000_000);
 });
+
+test("presents three clearly disclosed, distinct portfolio concept routes", async () => {
+  const [landing, dental, restaurant, architecture, styles] = await Promise.all([
+    source("app/page.tsx"),
+    source("app/portfolio/dental/page.tsx"),
+    source("app/portfolio/restaurant/page.tsx"),
+    source("app/portfolio/architecture/page.tsx"),
+    source("app/portfolio/showcase.css"),
+  ]);
+
+  assert.match(landing, /\/portfolio\/\$\{concept\.id\}/);
+  assert.match(landing, /עבודות קונספט לתיק העבודות/);
+
+  for (const page of [dental, restaurant, architecture]) {
+    assert.match(page, /המחשה לתיק עבודות, לא אתר לקוח/);
+    assert.match(page, /<h1>/);
+    assert.match(page, /href="\/#contact"/);
+    assert.match(page, /autoPlay muted loop playsInline preload="metadata" aria-hidden="true"/);
+  }
+
+  assert.match(dental, /portfolio-dental\.mp4/);
+  assert.match(dental, /קובעים בדיקת התאמה/);
+  assert.match(restaurant, /portfolio-restaurant\.mp4/);
+  assert.match(restaurant, /שומרים שולחן/);
+  assert.match(architecture, /portfolio-architecture\.mp4/);
+  assert.match(architecture, /מתאמים שיחת פרויקט/);
+  assert.match(styles, /\.dental-page/);
+  assert.match(styles, /\.restaurant-page/);
+  assert.match(styles, /\.architecture-page/);
+  assert.match(styles, /@media \(prefers-reduced-motion: reduce\)/);
+});
+
+test("ships a dedicated Higgsfield motion asset for every portfolio concept", async () => {
+  const assets = [
+    "public/media/portfolio-dental.mp4",
+    "public/media/portfolio-restaurant.mp4",
+    "public/media/portfolio-architecture.mp4",
+  ];
+
+  const sizes = await Promise.all(assets.map((path) => stat(new URL(path, root))));
+  for (const item of sizes) {
+    assert.ok(item.size > 500_000);
+    assert.ok(item.size < 4_000_000);
+  }
+});

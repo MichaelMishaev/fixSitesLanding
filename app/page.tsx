@@ -15,7 +15,7 @@ const MAX_REVEAL = 100;
 
 const whatsappNumber = "972555030766";
 const makeWhatsappUrl = (message: string) => `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
-const whatsappUrl = makeWhatsappUrl("היי מיכאל, אשמח לבדיקה של אתר הוויקס שלי");
+const whatsappUrl = makeWhatsappUrl("שלום מיכאל, אשמח לשלוח את אתר ה-Wix שלי לבדיקה ראשונית ולקבל המלצה ממוקדת.");
 
 const examples = [
   {
@@ -209,7 +209,7 @@ function QuickDiagnostic({ onVisibilityChange }: { onVisibilityChange?: (visible
     .filter((item) => selectedIssues.includes(item.id))
     .map((item) => item.label);
   const preparedWhatsappUrl = makeWhatsappUrl(
-    `היי מיכאל, עשיתי את בדיקת הבזק באתר וסימנתי: ${selectedLabels.join("; ")}. אשמח לבדיקה ראשונית ולהבין אם זה מתאים לספרינט.`,
+    `שלום מיכאל, השלמתי את בדיקת הבזק וסימנתי: ${selectedLabels.join("; ")}. אשמח לשלוח קישור לאבחון ראשוני ולבדוק התאמה לספרינט.`,
   );
 
   return (
@@ -217,9 +217,9 @@ function QuickDiagnostic({ onVisibilityChange }: { onVisibilityChange?: (visible
       <div className="diagnostic-intro">
         <div>
           <p className="eyebrow">בדיקת בזק · 60 שניות</p>
-          <h2 id="diagnostic-heading">מה בדיוק מרגיש<br />לא גמור באתר?</h2>
+          <h2 id="diagnostic-heading">סמנו מה לא עובד.<br />קבלו פנייה מוכנה.</h2>
         </div>
-        <p>סמנו את מה שמוכר לכם. תקבלו כיוון מיידי והודעת ווטסאפ מוכנה — בלי טופס, בלי הרשמה ובלי שהבחירה נשלחת לשום מקום.</p>
+        <p>בחרו את הסימנים שמופיעים באתר שלכם. מיד תקבלו כיוון ראשוני והודעת ווטסאפ מסודרת שאפשר לשלוח לבדיקה — בלי טופס ובלי הרשמה.</p>
       </div>
 
       <div className="diagnostic-shell">
@@ -308,7 +308,7 @@ function ScopeMatcher() {
     selectScope(nextIndex);
     document.getElementById(`scope-tab-${scopeOptions[nextIndex].id}`)?.focus();
   };
-  const scopeWhatsappUrl = makeWhatsappUrl(`היי מיכאל, מעניין אותי ספרינט בנושא: ${scope.label}. אשמח לשלוח קישור לבדיקה ראשונית.`);
+  const scopeWhatsappUrl = makeWhatsappUrl(`שלום מיכאל, אני מעוניין לבדוק התאמה לספרינט בנושא: ${scope.label}. אשמח לשלוח קישור לאבחון ראשוני.`);
 
   return (
     <div className="scope-matcher">
@@ -477,6 +477,84 @@ function ScrollFilm({ onVisibilityChange }: { onVisibilityChange?: (visible: boo
   );
 }
 
+function LiveSiteScan() {
+  return (
+    <section className="signal-section" aria-labelledby="signal-heading">
+      <div className="signal-copy">
+        <p className="eyebrow eyebrow-accent">בדיקה ממוקדת · תמונת מצב ברורה</p>
+        <h2 id="signal-heading">שולחים קישור.<br />מקבלים כיוון לפעולה.</h2>
+        <p>אני עובר על המסלול הציבורי, מזהה את נקודות החיכוך ומחזיר תשובה עניינית: מה כדאי לתקן עכשיו, מה יכול לחכות ומה העלות לפני שמתחילים.</p>
+        <a className="button button-accent" href={whatsappUrl} target="_blank" rel="noreferrer">
+          שלחו קישור לאבחון ראשוני <span aria-hidden="true">←</span>
+        </a>
+        <small>אין צורך בסיסמה · הבדיקה הראשונית ללא התחייבות</small>
+      </div>
+
+      <div className="signal-visual" aria-hidden="true">
+        <div className="signal-grid" />
+        <div className="signal-orbit signal-orbit-outer"><i /><i /><i /></div>
+        <div className="signal-orbit signal-orbit-inner"><i /><i /></div>
+        <div className="signal-core"><span>LIVE</span><strong>SCAN</strong><small>WIX / MOBILE / CTA</small></div>
+        <div className="signal-card signal-card-a"><span>01</span><strong>מסלול</strong><i /></div>
+        <div className="signal-card signal-card-b"><span>02</span><strong>שפה</strong><i /></div>
+        <div className="signal-card signal-card-c"><span>03</span><strong>פנייה</strong><i /></div>
+        <div className="signal-sweep" />
+      </div>
+    </section>
+  );
+}
+
+const portfolioConcepts = [
+  {
+    id: "dental",
+    index: "01",
+    title: "LUMA Dental",
+    category: "מרפאת שיניים בוטיק",
+    description: "חוויה רגועה ובהירה שמפחיתה חשש ומובילה לקביעת בדיקת התאמה.",
+    video: "/media/portfolio-dental.mp4",
+  },
+  {
+    id: "restaurant",
+    index: "02",
+    title: "NURA",
+    category: "מסעדת שף ים־תיכונית",
+    description: "סיפור קולינרי קולנועי שמוביל מהאווירה אל שמירת שולחן.",
+    video: "/media/portfolio-restaurant.mp4",
+  },
+  {
+    id: "architecture",
+    index: "03",
+    title: "KAV Architecture",
+    category: "סטודיו לאדריכלות",
+    description: "מערכת מונוכרומטית מדויקת שהופכת פרויקטים מורכבים למסלול פנייה ברור.",
+    video: "/media/portfolio-architecture.mp4",
+  },
+];
+
+function PortfolioConcepts() {
+  return (
+    <section className="portfolio-section" id="portfolio" aria-labelledby="portfolio-heading">
+      <div className="portfolio-heading">
+        <div><p className="eyebrow">תיק עבודות · דפי קונספט</p><h2 id="portfolio-heading">שלושה עסקים.<br />שלוש חוויות שונות.</h2></div>
+        <p>כל דוגמה בנויה כמסלול עסקי שלם — לא רק כמראה יפה. פתחו כל עמוד כדי לראות היררכיה, תנועה וקריאה לפעולה שמותאמות לענף.</p>
+      </div>
+      <div className="portfolio-list">
+        {portfolioConcepts.map((concept) => (
+          <a className={`portfolio-card portfolio-card-${concept.id}`} href={`/portfolio/${concept.id}`} key={concept.id}>
+            <video muted loop autoPlay playsInline preload="metadata" aria-hidden="true"><source src={concept.video} type="video/mp4" /></video>
+            <span className="portfolio-card-shade" />
+            <span className="portfolio-index">{concept.index}</span>
+            <span className="portfolio-category">{concept.category}</span>
+            <span className="portfolio-card-copy"><strong>{concept.title}</strong><small>{concept.description}</small></span>
+            <span className="portfolio-open">פתחו את הדוגמה <i aria-hidden="true">↗</i></span>
+          </a>
+        ))}
+      </div>
+      <p className="portfolio-disclosure">העמודים הם עבודות קונספט לתיק העבודות ואינם מוצגים כאתרי לקוחות.</p>
+    </section>
+  );
+}
+
 export default function Home() {
   const closingRef = useRef<HTMLDivElement>(null);
   const offerRef = useRef<HTMLElement>(null);
@@ -641,15 +719,15 @@ export default function Home() {
           <div className="hero-shade" />
           <div className="hero-copy">
             <p className="eyebrow eyebrow-light"><span />תיקון ממוקד לאתר קיים</p>
-            <h1>יש לכם אתר טוב.<br /><em>בואו נסיר ממנו</em><br />את מה שמחליש אותו.</h1>
-            <p className="hero-lead">אני מאתר ומתקן שאריות תבנית, ערבוב שפות ומסלולי קשר בעייתיים באתרי וויקס — בתוך 48 שעות ובמחיר קבוע מראש.</p>
+            <h1>אתר ה-Wix שלכם<br /><em>יכול לעבוד מדויק יותר</em><br />כבר בתוך 48 שעות.</h1>
+            <p className="hero-lead">שלחו קישור וקבלו אבחון ממוקד לשאריות תבנית, ערבוב שפות ומסלולי קשר שמפספסים פניות — עם מחיר קבוע וברור לפני שמתחילים.</p>
             <div className="hero-actions">
               <a className="button button-accent" href={whatsappUrl} target="_blank" rel="noreferrer">
-                שלחו אתר לבדיקה <span aria-hidden="true">←</span>
+                שלחו קישור לאבחון ראשוני <span aria-hidden="true">←</span>
               </a>
-              <a className="button button-ghost" href="#work">נסו את ההדגמה</a>
+              <a className="button button-ghost" href="#work">ראו לפני ואחרי</a>
             </div>
-            <p className="hero-micro">בלי סיסמה · בלי התחייבות · תשובה ברורה לפני שמתחילים</p>
+            <p className="hero-micro">ללא סיסמה · ללא התחייבות · תשובה ברורה לפני כל שינוי</p>
           </div>
           <div className="hero-facts" aria-label="פרטי השירות המרכזיים">
             <div><strong>₪650</strong><span>מחיר קבוע</span></div>
@@ -663,8 +741,8 @@ export default function Home() {
         <section className="work-section" id="work">
           <div className="section-intro inverted">
             <p className="eyebrow eyebrow-accent">המחשה אינטראקטיבית</p>
-            <h2>עברו עם העכבר.<br />חשפו אתר שנבנה מחדש.</h2>
-            <p>הדוגמאות ממחישות סוגי תיקון נפוצים ואינן מוצגות כעבודות של לקוחות. לפני כל עבודה תקבלו רשימה ספציפית לאתר שלכם.</p>
+            <h2>גררו את הקו.<br />ראו מה תיקון ממוקד משנה.</h2>
+            <p>בחרו תקלה נפוצה והשוו בין החוויה לפני ואחרי. ההדגמות להמחשה ואינן מוצגות כעבודות של לקוחות; לפני כל עבודה תקבלו רשימת תיקונים מדויקת לאתר שלכם.</p>
           </div>
 
           <div className="showcase">
@@ -797,7 +875,7 @@ export default function Home() {
         <section className="process-section" id="process">
           <div className="section-intro">
             <p className="eyebrow">איך מתחילים</p>
-            <h2>שלושה צעדים.<br />בלי שיחת מכירה ארוכה.</h2>
+            <h2>שלושה צעדים.<br />מתחילים בקישור, לא בשיחת מכירה.</h2>
           </div>
           <div className="steps">
             {steps.map(([number, title, text]) => (
@@ -808,6 +886,10 @@ export default function Home() {
           </div>
         </section>
 
+        <LiveSiteScan />
+
+        <PortfolioConcepts />
+
         <section ref={offerRef} className="offer-section" id="price">
           <div className="offer-visual">
             <img src="/media/hero-studio.webp" alt="בדיקת אתר במחשב ובטלפון" />
@@ -815,11 +897,11 @@ export default function Home() {
           </div>
           <div className="offer-copy">
             <p className="eyebrow eyebrow-accent">ספרינט ניקוי וויקס</p>
-            <h2>בחרו מה מפריע.<br />ראו מה בדיוק נכנס.</h2>
+            <h2>בחרו את הבעיה.<br />קבלו היקף עבודה ברור.</h2>
             <div className="price-line">
               <strong><small>₪</small>650</strong>
               <span>מחיר קבוע<br />כולל חשבונית</span>
-              <a className="price-inline-cta" href={whatsappUrl} target="_blank" rel="noreferrer">שלחו קישור לבדיקה</a>
+              <a className="price-inline-cta" href={whatsappUrl} target="_blank" rel="noreferrer">בדקו התאמה לספרינט</a>
             </div>
             <ScopeMatcher />
             <p className="offer-note">העבודה מתחילה רק אחרי אישור בכתב של הרשימה, המחיר והגישה.</p>
@@ -840,11 +922,11 @@ export default function Home() {
           <section className="contact-section" id="contact" aria-labelledby="contact-heading">
             <div className="contact-copy">
               <p className="eyebrow eyebrow-accent">הצעד הבא קטן</p>
-              <h2 id="contact-heading">שלחו קישור.<br />אני אחזיר תשובה ברורה.</h2>
-              <p>בדיקה ראשונית של העמודים הציבוריים, ללא התחייבות.</p>
+              <h2 id="contact-heading">שלחו את הקישור עכשיו.<br />קבלו אבחון לפני שמתחייבים.</h2>
+              <p>אבדוק את העמודים הציבוריים ואחזיר תשובה ממוקדת לגבי הצעד הנכון, היקף העבודה והמחיר.</p>
             </div>
             <div className="contact-actions">
-              <a className="button button-accent" href={whatsappUrl} target="_blank" rel="noreferrer">שלחו אתר לבדיקה <span className="contact-phone">055-503-0766</span></a>
+              <a className="button button-accent" href={whatsappUrl} target="_blank" rel="noreferrer">שלחו קישור לאבחון <span className="contact-phone">055-503-0766</span></a>
               <a className="contact-email" href="mailto:345287biz@gmail.com"><span>מעדיפים מייל?</span><strong>345287biz@gmail.com</strong></a>
             </div>
             <div className="contact-assurances" aria-label="מה קורה אחרי הפנייה">
@@ -860,7 +942,7 @@ export default function Home() {
         </div>
       </div>
 
-      <a className={`mobile-cta${showSticky && !diagnosticVisible && !filmVisible && !offerVisible && !closingVisible ? " visible" : ""}`} href={whatsappUrl} target="_blank" rel="noreferrer">שלחו אתר לבדיקה <span aria-hidden="true">←</span></a>
+      <a className={`mobile-cta${showSticky && !diagnosticVisible && !filmVisible && !offerVisible && !closingVisible ? " visible" : ""}`} href={whatsappUrl} target="_blank" rel="noreferrer">שלחו קישור לאבחון <span aria-hidden="true">←</span></a>
     </main>
   );
 }
