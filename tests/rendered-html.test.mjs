@@ -127,17 +127,30 @@ test("presents three clearly disclosed, distinct portfolio concept routes", asyn
     assert.match(page, /<h1>/);
     assert.match(page, /href="\/#contact"/);
     assert.match(page, /autoPlay muted loop playsInline preload="metadata" aria-hidden="true"/);
+    assert.match(page, /className="concept-progress"/);
+    assert.match(page, /className="concept-journey-nav/);
   }
 
   assert.match(dental, /portfolio-dental\.mp4/);
   assert.match(dental, /קובעים בדיקת התאמה/);
+  assert.match(dental, /id="first-visit"/);
+  assert.match(dental, /id="answers"/);
+  assert.match(dental, /דוגמת UX · אינה קביעת תור אמיתית/);
   assert.match(restaurant, /portfolio-restaurant\.mp4/);
   assert.match(restaurant, /שומרים שולחן/);
+  assert.match(restaurant, /id="experience"/);
+  assert.match(restaurant, /id="visit"/);
+  assert.match(restaurant, /RESERVATION FLOW/);
   assert.match(architecture, /portfolio-architecture\.mp4/);
   assert.match(architecture, /מתאמים שיחת פרויקט/);
+  assert.match(architecture, /id="case-study"/);
+  assert.match(architecture, /id="process"/);
+  assert.match(architecture, /PROJECT INQUIRY/);
   assert.match(styles, /\.dental-page/);
   assert.match(styles, /\.restaurant-page/);
   assert.match(styles, /\.architecture-page/);
+  assert.match(styles, /\.concept-journey-nav/);
+  assert.match(styles, /animation-timeline: scroll/);
   assert.match(styles, /@media \(prefers-reduced-motion: reduce\)/);
 });
 
