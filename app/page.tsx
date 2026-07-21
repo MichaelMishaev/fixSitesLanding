@@ -13,7 +13,9 @@ import {
 const MIN_REVEAL = 0;
 const MAX_REVEAL = 100;
 
-const whatsappUrl = "https://wa.me/972555030766?text=%D7%94%D7%99%D7%99%20%D7%9E%D7%99%D7%9B%D7%90%D7%9C%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%91%D7%93%D7%99%D7%A7%D7%94%20%D7%A9%D7%9C%20%D7%90%D7%AA%D7%A8%20%D7%94%D7%95%D7%95%D7%99%D7%A7%D7%A1%20%D7%A9%D7%9C%D7%99";
+const whatsappNumber = "972555030766";
+const makeWhatsappUrl = (message: string) => `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+const whatsappUrl = makeWhatsappUrl("היי מיכאל, אשמח לבדיקה של אתר הוויקס שלי");
 
 const examples = [
   {
@@ -74,6 +76,282 @@ const scrollFilmChapters = [
 
 const scrollFilmPoster = "/media/scroll-frames/frame-01.webp";
 const scrollFilmVideo = "/media/studio-loop.optimized.mp4";
+
+const auditOptions = [
+  {
+    id: "template",
+    label: "נשאר עמוד שלא אמור להיות פתוח",
+    detail: "עמוד תבנית, מחיר ישן או דף ניסוי",
+  },
+  {
+    id: "language",
+    label: "עברית ואנגלית מעורבבות",
+    detail: "בתפריט, בכפתורים או בשמות השירותים",
+  },
+  {
+    id: "mobile",
+    label: "קשה לפנות מהטלפון",
+    detail: "הפעולה נעלמת, קטנה או לא מספיק ברורה",
+  },
+  {
+    id: "links",
+    label: "קישור מוביל למקום הלא נכון",
+    detail: "עמוד ישן, יעד שגוי או מסלול שנקטע",
+  },
+];
+
+const diagnosticResults = [
+  {
+    eyebrow: "עוד לא סימנתם",
+    title: "התחילו מסימן אחד.",
+    text: "בחרו את מה שהכי מוכר לכם. התוצאה מתעדכנת מיד ולא שולחת שום מידע.",
+  },
+  {
+    eyebrow: "נראה ממוקד",
+    title: "כנראה שווה בדיקה קצרה.",
+    text: "הבעיה שסימנתם יכולה להתאים לספרינט, אחרי שאבדוק את העמוד הציבורי ואת היעד הנכון.",
+  },
+  {
+    eyebrow: "כדאי לבדוק יחד",
+    title: "יש כאן מסלול אחד שצריך ליישר.",
+    text: "שתי נקודות קשורות לעיתים לאותו מסלול. אבדוק אם אפשר לתחום אותן בלי להרחיב את העבודה.",
+  },
+  {
+    eyebrow: "צריך לתחום מראש",
+    title: "קודם רשימה. אחר כך החלטה.",
+    text: "יש כמה סימנים. שלחו קישור ואחזיר מה נכנס לספרינט, מה לא, ומה כדאי לעשות קודם.",
+  },
+];
+
+const scopeOptions = [
+  {
+    id: "page",
+    label: "עמוד בעייתי",
+    title: "מסירים עמוד שמחליש את המסלול",
+    result: "הלקוח נשאר באתר הנכון ומגיע ליעד ברור.",
+    included: [
+      "הסתרה, מחיקה או הפניה של עמוד בעייתי אחד",
+      "בדיקת הקישורים הציבוריים שמובילים אליו",
+      "תיעוד לפני ואחרי ובדיקה במחשב ובמובייל",
+    ],
+    boundary: "לא כולל בנייה מחדש של מבנה האתר או טיפול בכמה עמודים נפרדים.",
+  },
+  {
+    id: "language",
+    label: "שפה לא אחידה",
+    title: "מיישרים את הטקסטים שרואים בדרך לפנייה",
+    result: "האתר מרגיש עקבי, גמור ואמין יותר.",
+    included: [
+      "עד 15 תוויות, כפתורים או טקסטים גלויים",
+      "ניסוח עברי אחיד שמאושר לפני הפרסום",
+      "בדיקת התוצאה במחשב ובמובייל",
+    ],
+    boundary: "לא כולל כתיבת תוכן חדש, תרגום עמודים מלאים או שינוי שפה לכל האתר.",
+  },
+  {
+    id: "mobile",
+    label: "פנייה במובייל",
+    title: "מחזירים פעולה אחת ברורה למסך הקטן",
+    result: "פחות חיכוך בין הכוונה לפנות לבין הלחיצה.",
+    included: [
+      "פעולת קשר אחת בולטת ונוחה ללחיצה",
+      "חיבור ליעד הנכון ובדיקת ההודעה שנפתחת",
+      "בדיקה במסך קטן ובמחשב לפני המסירה",
+    ],
+    boundary: "לא כולל עיצוב מחדש של כל גרסת המובייל או בניית טופס חדש.",
+  },
+];
+
+function QuickDiagnostic({ onVisibilityChange }: { onVisibilityChange?: (visible: boolean) => void }) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [selectedIssues, setSelectedIssues] = useState<string[]>([]);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const video = videoRef.current;
+    if (!section || !video) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = false;
+    const syncPlayback = () => {
+      if (visible && !reducedMotion.matches && !document.hidden) {
+        void video.play().catch(() => undefined);
+      } else {
+        video.pause();
+      }
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      onVisibilityChange?.(visible);
+      syncPlayback();
+    }, { rootMargin: "140px 0px" });
+
+    observer.observe(section);
+    reducedMotion.addEventListener("change", syncPlayback);
+    document.addEventListener("visibilitychange", syncPlayback);
+    return () => {
+      observer.disconnect();
+      onVisibilityChange?.(false);
+      video.pause();
+      reducedMotion.removeEventListener("change", syncPlayback);
+      document.removeEventListener("visibilitychange", syncPlayback);
+    };
+  }, [onVisibilityChange]);
+
+  const toggleIssue = (id: string) => {
+    setSelectedIssues((current) => current.includes(id)
+      ? current.filter((item) => item !== id)
+      : [...current, id]);
+  };
+  const result = diagnosticResults[Math.min(selectedIssues.length, diagnosticResults.length - 1)];
+  const selectedLabels = auditOptions
+    .filter((item) => selectedIssues.includes(item.id))
+    .map((item) => item.label);
+  const preparedWhatsappUrl = makeWhatsappUrl(
+    `היי מיכאל, עשיתי את בדיקת הבזק באתר וסימנתי: ${selectedLabels.join("; ")}. אשמח לבדיקה ראשונית ולהבין אם זה מתאים לספרינט.`,
+  );
+
+  return (
+    <section ref={sectionRef} className="diagnostic-section" id="diagnostic" aria-labelledby="diagnostic-heading">
+      <div className="diagnostic-intro">
+        <div>
+          <p className="eyebrow">בדיקת בזק · 60 שניות</p>
+          <h2 id="diagnostic-heading">מה בדיוק מרגיש<br />לא גמור באתר?</h2>
+        </div>
+        <p>סמנו את מה שמוכר לכם. תקבלו כיוון מיידי והודעת ווטסאפ מוכנה — בלי טופס, בלי הרשמה ובלי שהבחירה נשלחת לשום מקום.</p>
+      </div>
+
+      <div className="diagnostic-shell">
+        <div className="diagnostic-visual">
+          <video
+            ref={videoRef}
+            className="diagnostic-video"
+            poster="/media/widget-audit-poster.webp"
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-hidden="true"
+            tabIndex={-1}
+          >
+            <source src="/media/widget-audit-loop.optimized.mp4" type="video/mp4" />
+          </video>
+          <div className="diagnostic-visual-shade" />
+          <div className="diagnostic-visual-copy">
+            <span>הבדיקה נשארת אצלכם</span>
+            <h3>מסימן קטן<br />לבקשה ברורה.</h3>
+            <p>הווידאו נוצר ב־Higgsfield וממחיש מעבר ממסך עמוס למערכת מסודרת. הוא אינו מוצג כעבודת לקוח.</p>
+          </div>
+          <div className="diagnostic-assurances" aria-label="עקרונות בדיקת הבזק">
+            <span>ללא סיסמה</span><span>ללא שליחה אוטומטית</span><span>תוצאה מיידית</span>
+          </div>
+        </div>
+
+        <div className="diagnostic-form">
+          <fieldset>
+            <legend>סמנו את כל מה שמתאים</legend>
+            <div className="diagnostic-options">
+              {auditOptions.map((option, index) => {
+                const selected = selectedIssues.includes(option.id);
+                return (
+                  <label className={selected ? "selected" : ""} key={option.id}>
+                    <input
+                      type="checkbox"
+                      checked={selected}
+                      onChange={() => toggleIssue(option.id)}
+                    />
+                    <span className="diagnostic-option-number">0{index + 1}</span>
+                    <span className="diagnostic-option-copy"><strong>{option.label}</strong><small>{option.detail}</small></span>
+                    <span className="diagnostic-option-state">{selected ? "נבחר" : "לבחירה"}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <div className="diagnostic-result" aria-live="polite" data-testid="diagnostic-result">
+            <div className="diagnostic-result-copy">
+              <span>{result.eyebrow}</span>
+              <h3>{result.title}</h3>
+              <p>{result.text}</p>
+            </div>
+            <div className="diagnostic-result-actions">
+              {selectedIssues.length > 0 ? (
+                <a className="button button-accent" href={preparedWhatsappUrl} target="_blank" rel="noreferrer">פתחו פנייה מוכנה בווטסאפ</a>
+              ) : (
+                <span className="diagnostic-empty-action">סמנו לפחות בעיה אחת כדי להכין פנייה</span>
+              )}
+              <button type="button" onClick={() => setSelectedIssues([])} disabled={selectedIssues.length === 0}>ניקוי הבחירה</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ScopeMatcher() {
+  const [activeScope, setActiveScope] = useState(0);
+  const scope = scopeOptions[activeScope];
+
+  const selectScope = (index: number) => setActiveScope(index);
+  const handleScopeKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowLeft") nextIndex = (index + 1) % scopeOptions.length;
+    if (event.key === "ArrowRight") nextIndex = (index - 1 + scopeOptions.length) % scopeOptions.length;
+    if (event.key === "Home") nextIndex = 0;
+    if (event.key === "End") nextIndex = scopeOptions.length - 1;
+    if (nextIndex === null) return;
+
+    event.preventDefault();
+    selectScope(nextIndex);
+    document.getElementById(`scope-tab-${scopeOptions[nextIndex].id}`)?.focus();
+  };
+  const scopeWhatsappUrl = makeWhatsappUrl(`היי מיכאל, מעניין אותי ספרינט בנושא: ${scope.label}. אשמח לשלוח קישור לבדיקה ראשונית.`);
+
+  return (
+    <div className="scope-matcher">
+      <div className="scope-tabs" role="tablist" aria-label="בחירת סוג הספרינט">
+        {scopeOptions.map((item, index) => (
+          <button
+            id={`scope-tab-${item.id}`}
+            type="button"
+            role="tab"
+            aria-selected={activeScope === index}
+            aria-controls="scope-panel"
+            tabIndex={activeScope === index ? 0 : -1}
+            className={activeScope === index ? "active" : ""}
+            onClick={() => selectScope(index)}
+            onKeyDown={(event) => handleScopeKeyDown(event, index)}
+            key={item.id}
+          >
+            <span>0{index + 1}</span>{item.label}
+          </button>
+        ))}
+      </div>
+
+      <div id="scope-panel" className="scope-panel" role="tabpanel" aria-labelledby={`scope-tab-${scope.id}`} data-testid="scope-panel">
+        <div className="scope-panel-heading">
+          <span>מתאים בדרך כלל לספרינט</span>
+          <h3>{scope.title}</h3>
+          <p>{scope.result}</p>
+        </div>
+        <div className="scope-panel-grid">
+          <div>
+            <strong>מה כלול</strong>
+            <ol>{scope.included.map((item, index) => <li key={item}><span>0{index + 1}</span>{item}</li>)}</ol>
+          </div>
+          <aside>
+            <strong>הגבול הברור</strong>
+            <p>{scope.boundary}</p>
+          </aside>
+        </div>
+        <a className="button button-dark" href={scopeWhatsappUrl} target="_blank" rel="noreferrer">בדקו אם זה מתאים לאתר שלכם</a>
+      </div>
+    </div>
+  );
+}
 
 function ScrollFilm({ onVisibilityChange }: { onVisibilityChange?: (visible: boolean) => void }) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -201,6 +479,7 @@ function ScrollFilm({ onVisibilityChange }: { onVisibilityChange?: (visible: boo
 
 export default function Home() {
   const closingRef = useRef<HTMLDivElement>(null);
+  const offerRef = useRef<HTMLElement>(null);
   const comparisonRef = useRef<HTMLDivElement>(null);
   const comparisonRangeRef = useRef<HTMLInputElement>(null);
   const activePointerRef = useRef<number | null>(null);
@@ -209,7 +488,9 @@ export default function Home() {
   const [activeExample, setActiveExample] = useState(0);
   const [reveal, setReveal] = useState(50);
   const [showSticky, setShowSticky] = useState(false);
+  const [diagnosticVisible, setDiagnosticVisible] = useState(false);
   const [filmVisible, setFilmVisible] = useState(false);
+  const [offerVisible, setOfferVisible] = useState(false);
   const [closingVisible, setClosingVisible] = useState(false);
   const example = examples[activeExample];
 
@@ -218,6 +499,17 @@ export default function Home() {
     syncSticky();
     window.addEventListener("scroll", syncSticky, { passive: true });
     return () => window.removeEventListener("scroll", syncSticky);
+  }, []);
+
+  useEffect(() => {
+    const offer = offerRef.current;
+    if (!offer) return;
+
+    const observer = new IntersectionObserver(([entry]) => setOfferVisible(entry.isIntersecting), {
+      rootMargin: "80px 0px",
+    });
+    observer.observe(offer);
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -332,6 +624,7 @@ export default function Home() {
         </a>
         <nav aria-label="ניווט ראשי">
           <a href="#work">הדגמה חיה</a>
+          <a href="#diagnostic">בדיקת בזק</a>
           <a href="#process">איך זה עובד</a>
           <a href="#price">מה מקבלים</a>
           <a className="nav-cta" href={whatsappUrl} target="_blank" rel="noreferrer">שלחו אתר לבדיקה</a>
@@ -497,6 +790,8 @@ export default function Home() {
           </div>
         </section>
 
+        <QuickDiagnostic onVisibilityChange={setDiagnosticVisible} />
+
         <ScrollFilm onVisibilityChange={setFilmVisible} />
 
         <section className="process-section" id="process">
@@ -513,23 +808,20 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="offer-section" id="price">
+        <section ref={offerRef} className="offer-section" id="price">
           <div className="offer-visual">
             <img src="/media/hero-studio.webp" alt="בדיקת אתר במחשב ובטלפון" />
             <div className="offer-sticker"><strong>48</strong><span>שעות<br />למסירה</span></div>
           </div>
           <div className="offer-copy">
             <p className="eyebrow eyebrow-accent">ספרינט ניקוי וויקס</p>
-            <h2>הכול מוגדר.<br />גם המחיר.</h2>
-            <div className="price-line"><strong><small>₪</small>650</strong><span>מחיר קבוע<br />כולל חשבונית</span></div>
-            <ul>
-              <li>תיקון, הסתרה או הפניה של עמוד בעייתי אחד</li>
-              <li>עד 15 תוויות או טקסטים גלויים</li>
-              <li>פעולת קשר אחת ברורה במובייל</li>
-              <li>בדיקת מובייל ומחשב</li>
-              <li>תיעוד לפני ואחרי וסבב תיקונים אחד</li>
-            </ul>
-            <a className="button button-dark" href={whatsappUrl} target="_blank" rel="noreferrer">שלחו אתר לבדיקה <span aria-hidden="true">←</span></a>
+            <h2>בחרו מה מפריע.<br />ראו מה בדיוק נכנס.</h2>
+            <div className="price-line">
+              <strong><small>₪</small>650</strong>
+              <span>מחיר קבוע<br />כולל חשבונית</span>
+              <a className="price-inline-cta" href={whatsappUrl} target="_blank" rel="noreferrer">שלחו קישור לבדיקה</a>
+            </div>
+            <ScopeMatcher />
             <p className="offer-note">העבודה מתחילה רק אחרי אישור בכתב של הרשימה, המחיר והגישה.</p>
           </div>
         </section>
@@ -562,13 +854,13 @@ export default function Home() {
 
           <footer className="site-footer">
             <a className="brand footer-brand" href="#top" aria-label="מיכאל — חזרה לראש העמוד"><span className="brand-mark">מ</span><span><strong>מיכאל</strong><small>תיקוני אתרי וויקס</small></span></a>
-            <nav className="footer-nav" aria-label="ניווט תחתון"><a href="#work">הדגמה</a><a href="#process">התהליך</a><a href="#price">המחיר</a><a href="#top">למעלה ↑</a></nav>
+            <nav className="footer-nav" aria-label="ניווט תחתון"><a href="#work">הדגמה</a><a href="#diagnostic">בדיקת בזק</a><a href="#process">התהליך</a><a href="#price">המחיר</a><a href="#top">למעלה ↑</a></nav>
             <div className="footer-meta"><p>עסק רשום ומדווח · חשבונית כנגד כל תשלום</p><p>© 2026 מיכאל. כל הזכויות שמורות.</p></div>
           </footer>
         </div>
       </div>
 
-      <a className={`mobile-cta${showSticky && !filmVisible && !closingVisible ? " visible" : ""}`} href={whatsappUrl} target="_blank" rel="noreferrer">שלחו אתר לבדיקה <span aria-hidden="true">←</span></a>
+      <a className={`mobile-cta${showSticky && !diagnosticVisible && !filmVisible && !offerVisible && !closingVisible ? " visible" : ""}`} href={whatsappUrl} target="_blank" rel="noreferrer">שלחו אתר לבדיקה <span aria-hidden="true">←</span></a>
     </main>
   );
 }

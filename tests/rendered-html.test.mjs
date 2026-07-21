@@ -59,6 +59,13 @@ test("includes the interactive proof and low-risk trust path", async () => {
   assert.match(page, /מוסרים הוכחה לפני ואחרי/);
   assert.match(page, /className="contact-assurances"/);
   assert.match(page, /className="footer-nav"/);
+  assert.match(page, /<QuickDiagnostic onVisibilityChange=/);
+  assert.match(page, /<ScopeMatcher \/>/);
+  assert.match(page, /data-testid="diagnostic-result"/);
+  assert.match(page, /data-testid="scope-panel"/);
+  assert.match(page, /לא שולחת שום מידע/);
+  assert.match(page, /role="tabpanel"/);
+  assert.match(page, /widget-audit-loop\.optimized\.mp4/);
 });
 
 test("renders two distinct full-page designs with an aligned accessible reveal", async () => {
@@ -86,15 +93,19 @@ test("ships optimized OpenAI images, a lightweight Higgsfield loop, and a reduce
     "public/media/hero-studio.webp",
     "public/media/portfolio-board.webp",
     "public/media/studio-loop.optimized.mp4",
+    "public/media/widget-audit-loop.optimized.mp4",
+    "public/media/widget-audit-poster.webp",
     "public/media/scroll-frames/frame-01.webp",
     "public/og.png",
   ];
 
   const sizes = await Promise.all(assets.map((path) => stat(new URL(path, root))));
-  for (const item of sizes.slice(0, 3)) assert.ok(item.size > 50_000);
+  for (const item of sizes.slice(0, 4)) assert.ok(item.size > 50_000);
   assert.ok(sizes[0].size < 300_000);
   assert.ok(sizes[1].size < 300_000);
   assert.ok(sizes[2].size < 1_500_000);
-  assert.ok(sizes[3].size > 8_000 && sizes[3].size < 40_000);
-  assert.ok(sizes[4].size > 100_000 && sizes[4].size < 2_000_000);
+  assert.ok(sizes[3].size < 1_500_000);
+  assert.ok(sizes[4].size > 8_000 && sizes[4].size < 100_000);
+  assert.ok(sizes[5].size > 8_000 && sizes[5].size < 40_000);
+  assert.ok(sizes[6].size > 100_000 && sizes[6].size < 2_000_000);
 });
