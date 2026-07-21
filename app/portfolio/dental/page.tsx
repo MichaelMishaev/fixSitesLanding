@@ -34,10 +34,10 @@ export default function DentalConceptPage() {
       </section>
       <nav className="concept-journey-nav dental-journey-nav" aria-label="קיצורי דרך בדף המרפאה">
         <span>במסלול הזה</span>
-        <a href="#services">מה מטפלים</a>
-        <a href="#first-visit">איך נראה ביקור ראשון</a>
-        <a href="#answers">שאלות שמורידות חשש</a>
-        <a className="journey-nav-cta" href="#appointment">מתחילים מבדיקה</a>
+        <a href="#services" aria-label="מה מטפלים">טיפולים</a>
+        <a href="#first-visit" aria-label="איך נראה ביקור ראשון">ביקור ראשון</a>
+        <a href="#answers" aria-label="שאלות שמורידות חשש">שאלות</a>
+        <a className="journey-nav-cta" href="#appointment" aria-label="מתחילים מבדיקה">קובעים בדיקה</a>
       </nav>
       <section className="dental-services" id="services">
         <h2>טיפול מקצועי שמרגיש אנושי.</h2>

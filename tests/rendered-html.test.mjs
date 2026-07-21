@@ -137,11 +137,17 @@ test("presents three clearly disclosed, distinct portfolio concept routes", asyn
   assert.match(dental, /id="answers"/);
   assert.match(dental, /דוגמת UX · אינה קביעת תור אמיתית/);
   assert.match(restaurant, /portfolio-restaurant\.mp4/);
+  assert.match(restaurant, /restaurant-tomato\.webp/);
+  assert.match(restaurant, /restaurant-fish\.webp/);
+  assert.match(restaurant, /restaurant-dessert\.webp/);
   assert.match(restaurant, /שומרים שולחן/);
   assert.match(restaurant, /id="experience"/);
   assert.match(restaurant, /id="visit"/);
   assert.match(restaurant, /RESERVATION FLOW/);
   assert.match(architecture, /portfolio-architecture\.mp4/);
+  assert.match(architecture, /architecture-house\.webp/);
+  assert.match(architecture, /architecture-hotel\.webp/);
+  assert.match(architecture, /architecture-studio\.webp/);
   assert.match(architecture, /מתאמים שיחת פרויקט/);
   assert.match(architecture, /id="case-study"/);
   assert.match(architecture, /id="process"/);
@@ -152,6 +158,24 @@ test("presents three clearly disclosed, distinct portfolio concept routes", asyn
   assert.match(styles, /\.concept-journey-nav/);
   assert.match(styles, /animation-timeline: scroll/);
   assert.match(styles, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.match(styles, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+});
+
+test("ships clear, optimized project imagery for restaurant and architecture cards", async () => {
+  const assets = [
+    "public/media/restaurant-tomato.webp",
+    "public/media/restaurant-fish.webp",
+    "public/media/restaurant-dessert.webp",
+    "public/media/architecture-house.webp",
+    "public/media/architecture-hotel.webp",
+    "public/media/architecture-studio.webp",
+  ];
+
+  const sizes = await Promise.all(assets.map((path) => stat(new URL(path, root))));
+  for (const item of sizes) {
+    assert.ok(item.size > 50_000);
+    assert.ok(item.size < 400_000);
+  }
 });
 
 test("ships a dedicated Higgsfield motion asset for every portfolio concept", async () => {
