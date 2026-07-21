@@ -512,6 +512,13 @@ const portfolioConcepts = [
     category: "מרפאת שיניים בוטיק",
     description: "חוויה רגועה ובהירה שמפחיתה חשש ומובילה לקביעת בדיקת התאמה.",
     video: "/media/portfolio-dental.mp4",
+    poster: "/media/portfolio-dental-poster.webp",
+    objective: "להפוך חשש לצעד ראשון רגוע",
+    flow: "צורך → הסבר → בדיקה",
+    built: ["בחירת מטרת פגישה", "מסלול ביקור ראשון", "תשובות לפני התחייבות"],
+    accent: "#c9f1df",
+    ink: "#15342d",
+    surface: "#eef7f1",
   },
   {
     id: "restaurant",
@@ -520,6 +527,13 @@ const portfolioConcepts = [
     category: "מסעדת שף ים־תיכונית",
     description: "סיפור קולינרי קולנועי שמוביל מהאווירה אל שמירת שולחן.",
     video: "/media/portfolio-restaurant.mp4",
+    poster: "/media/portfolio-restaurant-poster.webp",
+    objective: "להפוך תיאבון להזמנה ברורה",
+    flow: "אווירה → תפריט → שולחן",
+    built: ["תפריט אינטראקטיבי", "קצב הערב", "מסלול הזמנה קצר"],
+    accent: "#ff6b35",
+    ink: "#4d1018",
+    surface: "#f3ead6",
   },
   {
     id: "architecture",
@@ -528,27 +542,88 @@ const portfolioConcepts = [
     category: "סטודיו לאדריכלות",
     description: "מערכת מונוכרומטית מדויקת שהופכת פרויקטים מורכבים למסלול פנייה ברור.",
     video: "/media/portfolio-architecture.mp4",
+    poster: "/media/portfolio-architecture-poster.webp",
+    objective: "להפוך מורכבות להתאמה מקצועית",
+    flow: "פרויקט → החלטות → פנייה",
+    built: ["סייר פרויקטים", "מקרה בוחן", "בדיקת התאמה"],
+    accent: "#ff4d2e",
+    ink: "#101010",
+    surface: "#e8e5de",
   },
 ];
 
 function PortfolioConcepts() {
+  const [activeConcept, setActiveConcept] = useState(0);
+  const concept = portfolioConcepts[activeConcept];
+  const selectByKey = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
+    let next = index;
+    if (event.key === "ArrowLeft") next = (index + 1) % portfolioConcepts.length;
+    else if (event.key === "ArrowRight") next = (index - 1 + portfolioConcepts.length) % portfolioConcepts.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = portfolioConcepts.length - 1;
+    else return;
+    event.preventDefault();
+    setActiveConcept(next);
+    document.getElementById(`portfolio-tab-${next}`)?.focus();
+  };
+  const theme = {
+    "--portfolio-accent": concept.accent,
+    "--portfolio-ink": concept.ink,
+    "--portfolio-surface": concept.surface,
+  } as CSSProperties;
+
   return (
-    <section className="portfolio-section" id="portfolio" aria-labelledby="portfolio-heading">
+    <section className={`portfolio-section portfolio-theme-${concept.id}`} id="portfolio" aria-labelledby="portfolio-heading" style={theme}>
       <div className="portfolio-heading">
-        <div><p className="eyebrow">תיק עבודות · דפי קונספט</p><h2 id="portfolio-heading">שלושה עסקים.<br />שלוש חוויות שונות.</h2></div>
-        <p>כל דוגמה בנויה כמסלול עסקי שלם — לא רק כמראה יפה. פתחו כל עמוד כדי לראות היררכיה, תנועה וקריאה לפעולה שמותאמות לענף.</p>
+        <div><p className="eyebrow">תיק עבודות · חוויות אינטראקטיביות</p><h2 id="portfolio-heading">לא אותה תבנית.<br />החלטה אחרת לכל עסק.</h2></div>
+        <div className="portfolio-heading-note"><strong>בחרו עסק וגלו את ההיגיון שמאחורי העיצוב.</strong><p>כל קונספט משנה צבע, קצב, תוכן ופעולה מרכזית לפי השאלה שהלקוח צריך לפתור.</p></div>
       </div>
-      <div className="portfolio-list">
-        {portfolioConcepts.map((concept) => (
-          <a className={`portfolio-card portfolio-card-${concept.id}`} href={`/portfolio/${concept.id}`} key={concept.id}>
-            <video muted loop autoPlay playsInline preload="metadata" aria-hidden="true"><source src={concept.video} type="video/mp4" /></video>
-            <span className="portfolio-card-shade" />
-            <span className="portfolio-index">{concept.index}</span>
-            <span className="portfolio-category">{concept.category}</span>
-            <span className="portfolio-card-copy"><strong>{concept.title}</strong><small>{concept.description}</small></span>
-            <span className="portfolio-open">פתחו את הדוגמה <i aria-hidden="true">↗</i></span>
-          </a>
+      <div className="portfolio-tabs" role="tablist" aria-label="בחירת דף קונספט">
+        {portfolioConcepts.map((item, index) => (
+          <button
+            id={`portfolio-tab-${index}`}
+            type="button"
+            role="tab"
+            aria-selected={activeConcept === index}
+            aria-controls="portfolio-panel"
+            tabIndex={activeConcept === index ? 0 : -1}
+            className={activeConcept === index ? "active" : ""}
+            onClick={() => setActiveConcept(index)}
+            onKeyDown={(event) => selectByKey(event, index)}
+            key={item.id}
+          >
+            <span>{item.index}</span><strong>{item.title}</strong><small>{item.category}</small><i aria-hidden="true">←</i>
+          </button>
         ))}
+      </div>
+      <div className="portfolio-stage" id="portfolio-panel" role="tabpanel" aria-labelledby={`portfolio-tab-${activeConcept}`}>
+        <a
+          className="portfolio-feature"
+          href={`/portfolio/${concept.id}`}
+          onPointerMove={(event) => {
+            const rect = event.currentTarget.getBoundingClientRect();
+            event.currentTarget.style.setProperty("--pointer-x", `${event.clientX - rect.left}px`);
+            event.currentTarget.style.setProperty("--pointer-y", `${event.clientY - rect.top}px`);
+          }}
+        >
+          <img src={concept.poster} alt="" aria-hidden="true" />
+          <video key={concept.video} muted loop autoPlay playsInline preload="metadata" poster={concept.poster} aria-hidden="true"><source src={concept.video} type="video/mp4" /></video>
+          <span className="portfolio-feature-shade" />
+          <span className="portfolio-feature-top"><span>{concept.index} / SELECTED CONCEPT</span><span>דף מלא · גלילה · תנועה</span></span>
+          <span className="portfolio-feature-copy">
+            <small>{concept.category}</small>
+            <strong>{concept.title}</strong>
+            <p>{concept.description}</p>
+            <span>פתחו את החוויה המלאה <i aria-hidden="true">↗</i></span>
+          </span>
+        </a>
+        <aside className="portfolio-brief" aria-label={`עקרונות החוויה של ${concept.title}`}>
+          <div className="portfolio-brief-number"><span>{concept.index}</span><small>UX BRIEF</small></div>
+          <div><span>המטרה</span><h3>{concept.objective}</h3></div>
+          <div><span>מסלול ההחלטה</span><strong>{concept.flow}</strong></div>
+          <div><span>מה בנוי בפנים</span><ul>{concept.built.map((item) => <li key={item}>{item}</li>)}</ul></div>
+          <a href={`/portfolio/${concept.id}`}>צפו בכל העמוד ←</a>
+        </aside>
       </div>
       <p className="portfolio-disclosure">העמודים הם עבודות קונספט לתיק העבודות ואינם מוצגים כאתרי לקוחות.</p>
     </section>

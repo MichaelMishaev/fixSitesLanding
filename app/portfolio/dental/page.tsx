@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DentalPathfinder } from "../ConceptExplorers";
 
 export const metadata: Metadata = { title: "LUMA Dental — Portfolio Concept" };
 
@@ -23,7 +24,7 @@ export default function DentalConceptPage() {
           <div className="dental-actions"><a href="#appointment">קובעים בדיקת התאמה ←</a><a href="#services">מכירים את הטיפולים</a></div>
         </div>
         <div className="dental-media" aria-label="סביבת מרפאה רגועה">
-          <video autoPlay muted loop playsInline preload="metadata" aria-hidden="true"><source src="/media/portfolio-dental.mp4" type="video/mp4" /></video>
+          <video autoPlay muted loop playsInline preload="metadata" poster="/media/portfolio-dental-poster.webp" aria-hidden="true"><source src="/media/portfolio-dental.mp4" type="video/mp4" /></video>
           <div className="dental-orbit" />
           <div className="dental-float dental-float-one"><strong>בדיקה ראשונה</strong><span>45 דקות · ללא לחץ</span></div>
           <div className="dental-float dental-float-two"><strong>תכנית שקופה</strong><span>שלבים ועלויות מראש</span></div>
@@ -34,11 +35,12 @@ export default function DentalConceptPage() {
       </section>
       <nav className="concept-journey-nav dental-journey-nav" aria-label="קיצורי דרך בדף המרפאה">
         <span>במסלול הזה</span>
-        <a href="#services" aria-label="מה מטפלים">טיפולים</a>
+        <a href="#pathfinder" aria-label="בחירת מטרת הפגישה">מתחילים</a>
         <a href="#first-visit" aria-label="איך נראה ביקור ראשון">ביקור ראשון</a>
         <a href="#answers" aria-label="שאלות שמורידות חשש">שאלות</a>
         <a className="journey-nav-cta" href="#appointment" aria-label="מתחילים מבדיקה">קובעים בדיקה</a>
       </nav>
+      <DentalPathfinder />
       <section className="dental-services" id="services">
         <h2>טיפול מקצועי שמרגיש אנושי.</h2>
         <div className="dental-service-grid"><article><span>01 · PREVENT</span><h3>בדיקה ומניעה</h3><p>אבחון מקיף, ניקוי ותכנית מעקב שמקדימה בעיות במקום לרדוף אחריהן.</p></article><article><span>02 · RESTORE</span><h3>שיקום אסתטי</h3><p>פתרונות מדויקים שמכבדים את המראה הטבעי ואת בריאות הפה.</p></article><article><span>03 · ALIGN</span><h3>יישור שקוף</h3><p>תכנון דיגיטלי, אבני דרך ברורות וליווי אישי לאורך התהליך.</p></article></div>

@@ -110,23 +110,26 @@ test("ships optimized OpenAI images, a lightweight Higgsfield loop, and a reduce
   assert.ok(sizes[6].size > 100_000 && sizes[6].size < 2_000_000);
 });
 
-test("presents three clearly disclosed, distinct portfolio concept routes", async () => {
-  const [landing, dental, restaurant, architecture, styles] = await Promise.all([
+test("presents three clearly disclosed, distinct interactive portfolio concept routes", async () => {
+  const [landing, dental, restaurant, architecture, explorers, styles] = await Promise.all([
     source("app/page.tsx"),
     source("app/portfolio/dental/page.tsx"),
     source("app/portfolio/restaurant/page.tsx"),
     source("app/portfolio/architecture/page.tsx"),
+    source("app/portfolio/ConceptExplorers.tsx"),
     source("app/portfolio/showcase.css"),
   ]);
 
   assert.match(landing, /\/portfolio\/\$\{concept\.id\}/);
   assert.match(landing, /עבודות קונספט לתיק העבודות/);
+  assert.match(landing, /role="tablist" aria-label="בחירת דף קונספט"/);
+  assert.match(landing, /portfolio-feature/);
 
   for (const page of [dental, restaurant, architecture]) {
     assert.match(page, /המחשה לתיק עבודות, לא אתר לקוח/);
     assert.match(page, /<h1>/);
     assert.match(page, /href="\/#contact"/);
-    assert.match(page, /autoPlay muted loop playsInline preload="metadata" aria-hidden="true"/);
+    assert.match(page, /autoPlay muted loop playsInline preload="metadata" poster="\/media\/portfolio-[^"]+-poster\.webp" aria-hidden="true"/);
     assert.match(page, /className="concept-progress"/);
     assert.match(page, /className="concept-journey-nav/);
   }
@@ -135,23 +138,31 @@ test("presents three clearly disclosed, distinct portfolio concept routes", asyn
   assert.match(dental, /קובעים בדיקת התאמה/);
   assert.match(dental, /id="first-visit"/);
   assert.match(dental, /id="answers"/);
+  assert.match(dental, /<DentalPathfinder \/>/);
   assert.match(dental, /דוגמת UX · אינה קביעת תור אמיתית/);
   assert.match(restaurant, /portfolio-restaurant\.mp4/);
-  assert.match(restaurant, /restaurant-tomato\.webp/);
-  assert.match(restaurant, /restaurant-fish\.webp/);
-  assert.match(restaurant, /restaurant-dessert\.webp/);
+  assert.match(restaurant, /<RestaurantMenuExplorer \/>/);
   assert.match(restaurant, /שומרים שולחן/);
   assert.match(restaurant, /id="experience"/);
   assert.match(restaurant, /id="visit"/);
   assert.match(restaurant, /RESERVATION FLOW/);
   assert.match(architecture, /portfolio-architecture\.mp4/);
-  assert.match(architecture, /architecture-house\.webp/);
-  assert.match(architecture, /architecture-hotel\.webp/);
-  assert.match(architecture, /architecture-studio\.webp/);
+  assert.match(architecture, /<ArchitectureProjectExplorer \/>/);
   assert.match(architecture, /מתאמים שיחת פרויקט/);
   assert.match(architecture, /id="case-study"/);
   assert.match(architecture, /id="process"/);
   assert.match(architecture, /PROJECT INQUIRY/);
+  assert.match(explorers, /restaurant-tomato\.webp/);
+  assert.match(explorers, /restaurant-fish\.webp/);
+  assert.match(explorers, /restaurant-dessert\.webp/);
+  assert.match(explorers, /architecture-house\.webp/);
+  assert.match(explorers, /architecture-hotel\.webp/);
+  assert.match(explorers, /architecture-studio\.webp/);
+  assert.match(explorers, /restaurant-tomato-motion\.mp4/);
+  assert.match(explorers, /architecture-house-motion\.mp4/);
+  assert.match(explorers, /role="tablist" aria-label="בחירת מטרת הפגישה"/);
+  assert.match(explorers, /role="tablist" aria-label="בחירת רגע בארוחה"/);
+  assert.match(explorers, /role="tablist" aria-label="בחירת פרויקט אדריכלי"/);
   assert.match(styles, /\.dental-page/);
   assert.match(styles, /\.restaurant-page/);
   assert.match(styles, /\.architecture-page/);
@@ -161,7 +172,7 @@ test("presents three clearly disclosed, distinct portfolio concept routes", asyn
   assert.match(styles, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
 });
 
-test("ships clear, optimized project imagery for restaurant and architecture cards", async () => {
+test("ships clear, optimized project imagery for restaurant and architecture explorers", async () => {
   const assets = [
     "public/media/restaurant-tomato.webp",
     "public/media/restaurant-fish.webp",
@@ -189,5 +200,32 @@ test("ships a dedicated Higgsfield motion asset for every portfolio concept", as
   for (const item of sizes) {
     assert.ok(item.size > 500_000);
     assert.ok(item.size < 4_000_000);
+  }
+});
+
+test("keeps a crisp fallback poster for every portfolio motion concept", async () => {
+  const assets = [
+    "public/media/portfolio-dental-poster.webp",
+    "public/media/portfolio-restaurant-poster.webp",
+    "public/media/portfolio-architecture-poster.webp",
+  ];
+
+  const sizes = await Promise.all(assets.map((path) => stat(new URL(path, root))));
+  for (const item of sizes) {
+    assert.ok(item.size > 15_000);
+    assert.ok(item.size < 100_000);
+  }
+});
+
+test("ships optimized Higgsfield micro-motion for the interactive project explorers", async () => {
+  const assets = [
+    "public/media/restaurant-tomato-motion.mp4",
+    "public/media/architecture-house-motion.mp4",
+  ];
+
+  const sizes = await Promise.all(assets.map((path) => stat(new URL(path, root))));
+  for (const item of sizes) {
+    assert.ok(item.size > 500_000);
+    assert.ok(item.size < 1_500_000);
   }
 });
