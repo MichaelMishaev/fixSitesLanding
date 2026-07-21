@@ -1,7 +1,17 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
+
+const MIN_REVEAL = 0;
+const MAX_REVEAL = 100;
 
 const whatsappUrl = "https://wa.me/972555030766?text=%D7%94%D7%99%D7%99%20%D7%9E%D7%99%D7%9B%D7%90%D7%9C%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%91%D7%93%D7%99%D7%A7%D7%94%20%D7%A9%D7%9C%20%D7%90%D7%AA%D7%A8%20%D7%94%D7%95%D7%95%D7%99%D7%A7%D7%A1%20%D7%A9%D7%9C%D7%99";
 
@@ -191,8 +201,13 @@ function ScrollFilm({ onVisibilityChange }: { onVisibilityChange?: (visible: boo
 
 export default function Home() {
   const closingRef = useRef<HTMLDivElement>(null);
+  const comparisonRef = useRef<HTMLDivElement>(null);
+  const comparisonRangeRef = useRef<HTMLInputElement>(null);
+  const activePointerRef = useRef<number | null>(null);
+  const pendingPointerXRef = useRef(0);
+  const revealFrameRef = useRef<number | null>(null);
   const [activeExample, setActiveExample] = useState(0);
-  const [reveal, setReveal] = useState(58);
+  const [reveal, setReveal] = useState(50);
   const [showSticky, setShowSticky] = useState(false);
   const [filmVisible, setFilmVisible] = useState(false);
   const [closingVisible, setClosingVisible] = useState(false);
@@ -215,6 +230,96 @@ export default function Home() {
     observer.observe(closing);
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => () => {
+    if (revealFrameRef.current !== null) window.cancelAnimationFrame(revealFrameRef.current);
+  }, []);
+
+  const commitPointerPosition = () => {
+    revealFrameRef.current = null;
+    const stage = comparisonRef.current;
+    if (!stage) return;
+
+    const bounds = stage.getBoundingClientRect();
+    if (bounds.width <= 0) return;
+
+    const nextReveal = ((pendingPointerXRef.current - bounds.left) / bounds.width) * 100;
+    setReveal(Math.min(MAX_REVEAL, Math.max(MIN_REVEAL, nextReveal)));
+  };
+
+  const queuePointerPosition = (clientX: number) => {
+    pendingPointerXRef.current = clientX;
+    if (revealFrameRef.current === null) {
+      revealFrameRef.current = window.requestAnimationFrame(commitPointerPosition);
+    }
+  };
+
+  const handleComparisonPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!event.isPrimary) return;
+    activePointerRef.current = event.pointerId;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    comparisonRangeRef.current?.focus({ preventScroll: true });
+    queuePointerPosition(event.clientX);
+  };
+
+  const handleComparisonPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (
+      event.isPrimary
+      && (event.pointerType === "mouse" || activePointerRef.current === event.pointerId)
+    ) {
+      queuePointerPosition(event.clientX);
+    }
+  };
+
+  const finishComparisonPointer = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (activePointerRef.current !== event.pointerId) return;
+    activePointerRef.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
+
+  const selectExample = (index: number) => {
+    if (revealFrameRef.current !== null) {
+      window.cancelAnimationFrame(revealFrameRef.current);
+      revealFrameRef.current = null;
+    }
+    setActiveExample(index);
+    setReveal(50);
+  };
+
+  const showComparisonState = (value: number) => {
+    if (revealFrameRef.current !== null) {
+      window.cancelAnimationFrame(revealFrameRef.current);
+      revealFrameRef.current = null;
+    }
+    setReveal(value);
+  };
+
+  const handleRevealKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
+    let nextReveal: number | null = null;
+    if (event.key === "Home") nextReveal = MIN_REVEAL;
+    if (event.key === "End") nextReveal = MAX_REVEAL;
+    if (event.key === "ArrowLeft") nextReveal = Math.max(MIN_REVEAL, Math.round(reveal) - 1);
+    if (event.key === "ArrowRight") nextReveal = Math.min(MAX_REVEAL, Math.round(reveal) + 1);
+    if (nextReveal === null) return;
+
+    event.preventDefault();
+    showComparisonState(nextReveal);
+  };
+
+  const handleTabKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowLeft") nextIndex = (index + 1) % examples.length;
+    if (event.key === "ArrowRight") nextIndex = (index - 1 + examples.length) % examples.length;
+    if (event.key === "Home") nextIndex = 0;
+    if (event.key === "End") nextIndex = examples.length - 1;
+    if (nextIndex === null) return;
+
+    event.preventDefault();
+    selectExample(nextIndex);
+    document.getElementById(`example-tab-${examples[nextIndex].id}`)?.focus();
+  };
 
   return (
     <main>
@@ -265,7 +370,7 @@ export default function Home() {
         <section className="work-section" id="work">
           <div className="section-intro inverted">
             <p className="eyebrow eyebrow-accent">המחשה אינטראקטיבית</p>
-            <h2>גררו את הידית.<br />ראו מה תיקון קטן משנה.</h2>
+            <h2>עברו עם העכבר.<br />חשפו אתר שנבנה מחדש.</h2>
             <p>הדוגמאות ממחישות סוגי תיקון נפוצים ואינן מוצגות כעבודות של לקוחות. לפני כל עבודה תקבלו רשימה ספציפית לאתר שלכם.</p>
           </div>
 
@@ -275,9 +380,13 @@ export default function Home() {
                 <button
                   type="button"
                   role="tab"
+                  id={`example-tab-${item.id}`}
+                  aria-controls="comparison-demo"
                   aria-selected={activeExample === index}
+                  tabIndex={activeExample === index ? 0 : -1}
                   className={activeExample === index ? "active" : ""}
-                  onClick={() => { setActiveExample(index); setReveal(58); }}
+                  onClick={() => selectExample(index)}
+                  onKeyDown={(event) => handleTabKeyDown(event, index)}
                   key={item.id}
                 >
                   <span>0{index + 1}</span>{item.label}
@@ -285,28 +394,97 @@ export default function Home() {
               ))}
             </div>
 
-            <div className="comparison-stage" style={{ "--reveal": `${reveal}%` } as CSSProperties}>
-              <div className="stage-after">
-                <img src="/media/portfolio-board.webp" alt="המחשה של אתר מסודר לאחר תיקון" />
-                <div className="mock-nav"><strong>העסק שלכם</strong><span>שירותים&nbsp;&nbsp; אודות&nbsp;&nbsp; יצירת קשר</span><b>דברו איתנו</b></div>
-                <div className="after-badge"><span>✓</span>{example.fixed}</div>
-                <div className="stage-label after-label">אחרי</div>
+            <div
+              ref={comparisonRef}
+              id="comparison-demo"
+              className="comparison-stage"
+              data-testid="comparison-stage"
+              role="tabpanel"
+              aria-labelledby={`example-tab-${example.id}`}
+              data-edge={reveal <= MIN_REVEAL ? "before" : reveal >= MAX_REVEAL ? "after" : undefined}
+              style={{ "--reveal": `${reveal}%` } as CSSProperties}
+              onPointerDown={handleComparisonPointerDown}
+              onPointerMove={handleComparisonPointerMove}
+              onPointerUp={finishComparisonPointer}
+              onPointerCancel={finishComparisonPointer}
+              onLostPointerCapture={finishComparisonPointer}
+            >
+              <div className={`stage-page stage-before before-${example.id}`} data-testid="comparison-before" aria-hidden="true">
+                <div className="before-site" dir="rtl">
+                  <div className="before-sale">
+                    {example.id === "template" && "מבצע!!! 20% הנחה עד סוף החודש — לחצו כאן"}
+                    {example.id === "language" && "NEW! עכשיו גם בעברית / English available"}
+                    {example.id === "mobile" && "צריכים אותנו? חפשו את מספר הטלפון למטה"}
+                  </div>
+                  <header className="before-header">
+                    <strong>NUR STUDIO</strong>
+                    <span>HOME&nbsp; | &nbsp;שירותים&nbsp; | &nbsp;ABOUT&nbsp; | &nbsp;CONTACT</span>
+                    <b>לפרטים</b>
+                  </header>
+                  <div className="before-hero">
+                    <p>WELCOME TO OUR WEBSITE</p>
+                    <h3>הכי טובים בעיצוב אירועים!!!!!</h3>
+                    <span>אנחנו עושים עיצוב לכל סוגי האירועים. איכות, שירות ומחירים טובים. לפרטים צרו קשר.</span>
+                    <div className="before-actions"><b>לחצו כאן</b><b>LEARN MORE</b></div>
+                    <img src="/media/hero-studio.webp" alt="" />
+                  </div>
+                  <div className="before-services">
+                    <span><b>עיצוב אירועים</b>הפתרון המושלם עבורכם</span>
+                    <span><b>ימי הולדת</b>לכל גיל ולכל תקציב</span>
+                    <span><b>השירותים שלנו</b>לחצו לפרטים נוספים</span>
+                  </div>
+                  <footer>© 2021 YOUR BUSINESS · Template by Website Builder</footer>
+                  <div className="before-status"><span aria-hidden="true">!</span>{example.issue}</div>
+                </div>
               </div>
-              <div className="stage-before" aria-hidden="true">
-                <img src="/media/portfolio-board.webp" alt="" />
-                <div className="mock-nav bad"><strong>העסק שלכם</strong><span>שירותים&nbsp;&nbsp; דוגמא&nbsp;&nbsp; צור קשר</span><b>לפרטים</b></div>
-                <div className="issue-card"><span>!</span>{example.issue}</div>
-                <div className="stage-label before-label">לפני</div>
+
+              <div className={`stage-page stage-after after-${example.id}`} data-testid="comparison-after" aria-hidden="true">
+                <div className="after-site" dir="rtl">
+                  <header className="after-header">
+                    <div className="after-brand"><strong>נוּר</strong><span>עיצוב והפקת אירועים</span></div>
+                    <nav>פרויקטים&nbsp;&nbsp; שירותים&nbsp;&nbsp; על הסטודיו</nav>
+                    <b>בואו נתכנן</b>
+                  </header>
+                  <div className="after-hero">
+                    <div className="after-copy-block">
+                      <p>סטודיו בוטיק לאירוח</p>
+                      <h3>אירוח יפה מתחיל<br />בפרטים הנכונים.</h3>
+                      <span>קונספט, סטיילינג והפקה מדויקת — מהרגע הראשון ועד האור האחרון.</span>
+                      <div className="after-actions"><b>לצפייה בפרויקטים <i aria-hidden="true">←</i></b><span>איך אנחנו עובדים</span></div>
+                    </div>
+                    <figure>
+                      <img src="/media/portfolio-board.webp" alt="" />
+                      <figcaption><span>פרויקט נבחר</span><strong>אירוח אביב · 2026</strong></figcaption>
+                    </figure>
+                  </div>
+                  <div className="after-services">
+                    <span><b>01</b>קונספט מותאם</span>
+                    <span><b>02</b>סטיילינג מלא</span>
+                    <span><b>03</b>ליווי ביום האירוע</span>
+                  </div>
+                  <div className="after-status"><span aria-hidden="true">✓</span>{example.fixed}</div>
+                </div>
               </div>
-              <div className="drag-line" aria-hidden="true"><span>↔</span></div>
+
+              <button className="stage-switch after-switch" type="button" onPointerDown={(event) => event.stopPropagation()} onPointerMove={(event) => event.stopPropagation()} onClick={() => showComparisonState(MAX_REVEAL)} aria-label="הצגת האתר שאחרי"><strong>אחרי</strong><span>עיצוב מקצועי</span></button>
+              <button className="stage-switch before-switch" type="button" onPointerDown={(event) => event.stopPropagation()} onPointerMove={(event) => event.stopPropagation()} onClick={() => showComparisonState(MIN_REVEAL)} aria-label="הצגת האתר שלפני"><strong>לפני</strong><span>אתר לא ממוקד</span></button>
+              <div className="drag-line" data-testid="comparison-handle" aria-hidden="true"><span>↔</span></div>
+              <p id="comparison-instructions" className="comparison-instructions"><span className="desktop-instruction">הזיזו את העכבר כדי להשוות</span><span className="touch-instruction">החליקו לצדדים כדי להשוות</span></p>
               <input
+                ref={comparisonRangeRef}
                 className="reveal-range"
+                data-testid="comparison-range"
                 type="range"
-                min="8"
-                max="92"
-                value={reveal}
+                dir="ltr"
+                min={MIN_REVEAL}
+                max={MAX_REVEAL}
+                step="1"
+                value={Math.round(reveal)}
                 onInput={(event) => setReveal(Number(event.currentTarget.value))}
-                aria-label="שינוי ההצגה בין לפני ואחרי"
+                onKeyDown={handleRevealKeyDown}
+                aria-label="השוואה בין האתר לפני ואחרי"
+                aria-describedby="comparison-instructions"
+                aria-valuetext={`אחרי ${Math.round(reveal)} אחוז, לפני ${Math.round(100 - reveal)} אחוז`}
               />
             </div>
 

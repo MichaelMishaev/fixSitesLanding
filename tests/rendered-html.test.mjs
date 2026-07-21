@@ -15,6 +15,9 @@ test("keeps the customer experience Hebrew and RTL", async () => {
   ]);
 
   assert.match(layout, /<html lang="he" dir="rtl">/);
+  assert.match(layout, /michael-wix-fix\.michaelmishaev\.chatgpt\.site/);
+  assert.match(layout, /summary_large_image/);
+  assert.match(layout, /\/og\.png/);
   assert.match(page, /שלחו אתר לבדיקה/);
   assert.match(page, /המחשה אינטראקטיבית/);
   assert.match(page, /עסק רשום ומדווח/);
@@ -27,9 +30,16 @@ test("includes the interactive proof and low-risk trust path", async () => {
   const page = await source("app/page.tsx");
 
   assert.match(page, /role="tablist"/);
+  assert.match(page, /aria-controls="comparison-demo"/);
+  assert.match(page, /tabIndex=\{activeExample === index \? 0 : -1\}/);
+  assert.match(page, /onKeyDown=/);
   assert.match(page, /type="range"/);
+  assert.match(page, /step="1"/);
   assert.match(page, /onInput=/);
-  assert.match(page, /aria-label="שינוי ההצגה בין לפני ואחרי"/);
+  assert.match(page, /onPointerMove=\{handleComparisonPointerMove\}/);
+  assert.match(page, /onPointerDown=\{handleComparisonPointerDown\}/);
+  assert.match(page, /aria-label="השוואה בין האתר לפני ואחרי"/);
+  assert.match(page, /aria-valuetext=/);
   assert.match(page, /<details>/);
   assert.match(page, /לא צריך סיסמה/);
   assert.match(page, /גישה כשותף/);
@@ -51,12 +61,33 @@ test("includes the interactive proof and low-risk trust path", async () => {
   assert.match(page, /className="footer-nav"/);
 });
 
+test("renders two distinct full-page designs with an aligned accessible reveal", async () => {
+  const [page, styles] = await Promise.all([
+    source("app/page.tsx"),
+    source("app/globals.css"),
+  ]);
+
+  assert.match(page, /data-testid="comparison-before"/);
+  assert.match(page, /data-testid="comparison-after"/);
+  assert.match(page, /className="before-site"/);
+  assert.match(page, /className="after-site"/);
+  assert.match(page, /WELCOME TO OUR WEBSITE/);
+  assert.match(page, /אירוח יפה מתחיל/);
+  assert.match(page, /before-hero[\s\S]*hero-studio\.webp/);
+  assert.match(page, /after-hero[\s\S]*portfolio-board\.webp/);
+  assert.match(styles, /\.stage-after\s*\{[\s\S]*clip-path: inset\(0 calc\(100% - var\(--reveal\)\) 0 0\)/);
+  assert.match(styles, /\.drag-line\s*\{[\s\S]*left: clamp\(27px, var\(--reveal\), calc\(100% - 27px\)\)/);
+  assert.match(styles, /touch-action: pan-y pinch-zoom/);
+  assert.match(styles, /\.comparison-stage:has\(\.reveal-range:focus-visible\) \.drag-line span/);
+});
+
 test("ships optimized OpenAI images, a lightweight Higgsfield loop, and a reduced-motion poster", async () => {
   const assets = [
     "public/media/hero-studio.webp",
     "public/media/portfolio-board.webp",
     "public/media/studio-loop.optimized.mp4",
     "public/media/scroll-frames/frame-01.webp",
+    "public/og.png",
   ];
 
   const sizes = await Promise.all(assets.map((path) => stat(new URL(path, root))));
@@ -65,4 +96,5 @@ test("ships optimized OpenAI images, a lightweight Higgsfield loop, and a reduce
   assert.ok(sizes[1].size < 300_000);
   assert.ok(sizes[2].size < 1_500_000);
   assert.ok(sizes[3].size > 8_000 && sizes[3].size < 40_000);
+  assert.ok(sizes[4].size > 100_000 && sizes[4].size < 2_000_000);
 });
