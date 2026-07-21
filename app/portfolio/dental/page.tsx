@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DentalPathfinder } from "../ConceptExplorers";
+import { ConceptJourneyNav, DentalBookingDemo, DentalPathfinder } from "../ConceptExplorers";
 
 export const metadata: Metadata = { title: "LUMA Dental — Portfolio Concept" };
 
@@ -33,13 +33,17 @@ export default function DentalConceptPage() {
           <div><strong>פחות אי־ודאות</strong><p>מסבירים לפני שמתחילים ומחליטים יחד.</p></div><div><strong>סריקה דיגיטלית</strong><p>אבחון נוח ומדויק.</p></div><div><strong>תכנית כתובה</strong><p>מה עושים, מתי וכמה.</p></div><div><strong>ליווי אישי</strong><p>כתובת אחת לאורך הדרך.</p></div>
         </div>
       </section>
-      <nav className="concept-journey-nav dental-journey-nav" aria-label="קיצורי דרך בדף המרפאה">
-        <span>במסלול הזה</span>
-        <a href="#pathfinder" aria-label="בחירת מטרת הפגישה">מתחילים</a>
-        <a href="#first-visit" aria-label="איך נראה ביקור ראשון">ביקור ראשון</a>
-        <a href="#answers" aria-label="שאלות שמורידות חשש">שאלות</a>
-        <a className="journey-nav-cta" href="#appointment" aria-label="מתחילים מבדיקה">קובעים בדיקה</a>
-      </nav>
+      <ConceptJourneyNav
+        className="dental-journey-nav"
+        ariaLabel="קיצורי דרך בדף המרפאה"
+        context="במסלול הזה"
+        items={[
+          { href: "#pathfinder", label: "מתחילים", ariaLabel: "בחירת מטרת הפגישה" },
+          { href: "#first-visit", label: "ביקור ראשון", ariaLabel: "איך נראה ביקור ראשון" },
+          { href: "#answers", label: "שאלות", ariaLabel: "שאלות שמורידות חשש" },
+          { href: "#appointment", label: "קובעים בדיקה", ariaLabel: "מתחילים מבדיקה" },
+        ]}
+      />
       <DentalPathfinder />
       <section className="dental-services" id="services">
         <h2>טיפול מקצועי שמרגיש אנושי.</h2>
@@ -68,10 +72,7 @@ export default function DentalConceptPage() {
           <details><summary>אפשר להגיע לחוות דעת נוספת?</summary><p>כן. מביאים מסמכים וצילומים קיימים, ומקבלים הסבר מסודר על הממצאים והחלופות האפשריות.</p></details>
         </div>
       </section>
-      <section className="dental-appointment" id="appointment">
-        <div><span>הצעד הבא</span><h2>מתחילים בבדיקה.<br />לא בהחלטה גדולה.</h2><p>באתר פעיל, מכאן עוברים ליומן תורים עם בחירת סוג פגישה, שעה ואישור מסודר.</p></div>
-        <div className="dental-appointment-card"><span>בדיקה ראשונה</span><strong>45 דקות</strong><ul><li>שיחה ואבחון</li><li>תכנית כתובה</li><li>ללא התחייבות לטיפול</li></ul><a href="#concept-contact">המשיכו להדגמת הפנייה ←</a><small>דוגמת UX · אינה קביעת תור אמיתית</small></div>
-      </section>
+      <DentalBookingDemo />
       <section className="concept-footer-cta" id="concept-contact"><h2>זהו דף קונספט. רוצים חוויה כזאת לעסק שלכם?</h2><Link href="/#contact">בואו נבנה את הדף שלכם ←</Link></section>
     </main>
   );

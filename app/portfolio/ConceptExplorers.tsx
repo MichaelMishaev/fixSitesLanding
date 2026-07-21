@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { useState, type Dispatch, type KeyboardEvent, type SetStateAction } from "react";
+import { useEffect, useState, type Dispatch, type FormEvent, type KeyboardEvent, type SetStateAction } from "react";
 
 function moveTab(
   event: KeyboardEvent<HTMLButtonElement>,
@@ -20,6 +20,97 @@ function moveTab(
   event.preventDefault();
   setActive(next);
   document.getElementById(`${idPrefix}-${next}`)?.focus();
+}
+
+type JourneyItem = { href: `#${string}`; label: string; ariaLabel?: string };
+
+export function ConceptJourneyNav({
+  className,
+  ariaLabel,
+  context,
+  items,
+}: {
+  className: string;
+  ariaLabel: string;
+  context: string;
+  items: JourneyItem[];
+}) {
+  const itemKey = items.map((item) => item.href).join("|");
+  const [active, setActive] = useState(items[0]?.href ?? "");
+
+  useEffect(() => {
+    const ids = itemKey.split("|").map((href) => href.slice(1));
+    let frame = 0;
+    const sync = () => {
+      frame = 0;
+      const checkpoint = window.innerHeight * .36;
+      let next = ids[0] ?? "";
+      for (const id of ids) {
+        const section = document.getElementById(id);
+        if (!section) continue;
+        const bounds = section.getBoundingClientRect();
+        if (bounds.top <= checkpoint && bounds.bottom > 0) next = id;
+      }
+      setActive((current) => current === `#${next}` ? current : `#${next}`);
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(sync);
+    };
+    sync();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [itemKey]);
+
+  return (
+    <nav className={`concept-journey-nav ${className}`} aria-label={ariaLabel}>
+      <span>{context}</span>
+      {items.map((item, index) => (
+        <a
+          className={index === items.length - 1 ? "journey-nav-cta" : undefined}
+          href={item.href}
+          aria-label={item.ariaLabel}
+          aria-current={active === item.href ? "location" : undefined}
+          onClick={() => setActive(item.href)}
+          key={item.href}
+        >{item.label}</a>
+      ))}
+    </nav>
+  );
+}
+
+type ChoiceOption = { value: string; label: string; note?: string };
+
+function ChoiceGroup({
+  legend,
+  name,
+  options,
+  value,
+  onChange,
+}: {
+  legend: string;
+  name: string;
+  options: ChoiceOption[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <fieldset className="concept-choice-group">
+      <legend>{legend}</legend>
+      <div>
+        {options.map((option) => (
+          <label className={value === option.value ? "selected" : ""} key={option.value}>
+            <input type="radio" name={name} value={option.value} checked={value === option.value} onChange={() => onChange(option.value)} />
+            <span><strong>{option.label}</strong>{option.note && <small>{option.note}</small>}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
 }
 
 const dentalRoutes = [
@@ -257,6 +348,151 @@ export function ArchitectureProjectExplorer() {
           <a href="#case-study">למקרה הבוחן המלא ←</a>
         </div>
       </article>
+    </section>
+  );
+}
+
+const dentalVisitOptions: ChoiceOption[] = [
+  { value: "בדיקה כללית", label: "בדיקה כללית", note: "45 דקות · תמונת מצב" },
+  { value: "ייעוץ לחיוך", label: "ייעוץ לחיוך", note: "חלופות ותכנון" },
+  { value: "חוות דעת נוספת", label: "חוות דעת נוספת", note: "עם החומר הקיים" },
+];
+const dentalTimeOptions: ChoiceOption[] = [
+  { value: "ראשון · 09:30", label: "ראשון", note: "09:30" },
+  { value: "שני · 17:00", label: "שני", note: "17:00" },
+  { value: "רביעי · 12:30", label: "רביעי", note: "12:30" },
+];
+
+export function DentalBookingDemo() {
+  const [visit, setVisit] = useState(dentalVisitOptions[0].value);
+  const [time, setTime] = useState(dentalTimeOptions[0].value);
+  const [confirmed, setConfirmed] = useState(false);
+  const changeVisit = (value: string) => { setVisit(value); setConfirmed(false); };
+  const changeTime = (value: string) => { setTime(value); setConfirmed(false); };
+  const submit = (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); setConfirmed(true); };
+
+  return (
+    <section className="dental-appointment dental-booking" id="appointment" aria-labelledby="dental-booking-heading">
+      <div className="dental-booking-heading">
+        <span>BOOKING DEMO / 03 STEPS</span>
+        <h2 id="dental-booking-heading">מתחילים בבדיקה.<br />לא בהחלטה גדולה.</h2>
+        <p>דוגמת הזמנה שמבקשת רק את ההחלטות הנחוצות עכשיו, מציגה סיכום לפני פרטים אישיים ומבהירה מה יקרה בהמשך.</p>
+        <ol aria-label="שלבי קביעת הבדיקה"><li className="active"><span>01</span>סוג פגישה</li><li><span>02</span>מועד נוח</li><li><span>03</span>אישור פרטים</li></ol>
+      </div>
+      <form className="dental-booking-form" onSubmit={submit} aria-label="הדגמת קביעת בדיקה">
+        <ChoiceGroup legend="מה תרצו לקבוע?" name="dental-visit" options={dentalVisitOptions} value={visit} onChange={changeVisit} />
+        <ChoiceGroup legend="איזה מועד מתאים?" name="dental-time" options={dentalTimeOptions} value={time} onChange={changeTime} />
+        <aside className="dental-booking-summary" aria-live="polite">
+          <span>הסיכום שלכם</span>
+          <strong>{visit}</strong>
+          <dl><div><dt>מועד</dt><dd>{time}</dd></div><div><dt>משך</dt><dd>45 דקות</dd></div><div><dt>התחייבות</dt><dd>אין</dd></div></dl>
+          <button type="submit">{confirmed ? "השלב הבא מוכן ✓" : "ממשיכים לאישור פרטים ←"}</button>
+          {confirmed && <p className="concept-demo-success" role="status">הבחירה נשמרה בדוגמה. באתר פעיל, רק עכשיו מבקשים שם וטלפון ושולחים אישור מסודר.</p>}
+          <small>הדגמת UX בלבד · לא נקבע תור ולא נאספים פרטים.</small>
+        </aside>
+      </form>
+    </section>
+  );
+}
+
+const partyOptions: ChoiceOption[] = [
+  { value: "2 אורחים", label: "זוג", note: "2 אורחים" },
+  { value: "4 אורחים", label: "שולחן", note: "4 אורחים" },
+  { value: "6+ אורחים", label: "קבוצה", note: "6+ אורחים" },
+];
+const eveningOptions: ChoiceOption[] = [
+  { value: "הערב", label: "הערב", note: "מקום אחרון" },
+  { value: "מחר", label: "מחר", note: "יותר אפשרויות" },
+  { value: "סוף השבוע", label: "סוף השבוע", note: "מומלץ להזמין" },
+];
+const seatingOptions: ChoiceOption[] = [
+  { value: "19:00 · בפנים", label: "19:00", note: "בפנים" },
+  { value: "20:30 · על הבר", label: "20:30", note: "על הבר" },
+  { value: "21:30 · בחוץ", label: "21:30", note: "בחוץ" },
+];
+
+export function RestaurantReservationDemo() {
+  const [party, setParty] = useState(partyOptions[0].value);
+  const [evening, setEvening] = useState(eveningOptions[1].value);
+  const [seating, setSeating] = useState(seatingOptions[1].value);
+  const [confirmed, setConfirmed] = useState(false);
+  const update = (setter: Dispatch<SetStateAction<string>>) => (value: string) => { setter(value); setConfirmed(false); };
+  const submit = (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); setConfirmed(true); };
+
+  return (
+    <section className="restaurant-reservation-panel restaurant-booking" id="reserve" aria-labelledby="restaurant-booking-heading">
+      <div className="restaurant-reservation-heading">
+        <span>RESERVATION FLOW / LIVE DEMO</span>
+        <h2 id="restaurant-booking-heading">שולחן טוב מתחיל<br />בהזמנה ברורה.</h2>
+        <p>במקום טופס ארוך, בוחרים שלוש החלטות קצרות ורואים את כל התנאים לפני שמוסרים פרטים.</p>
+      </div>
+      <ol className="restaurant-reservation-steps"><li><span>1</span><strong>בוחרים הרכב</strong><small>רק מה שמשנה זמינות</small></li><li><span>2</span><strong>רואים זמן ומיקום</strong><small>בלי הפתעות באישור</small></li><li><span>3</span><strong>מאשרים פרטים</strong><small>רגישויות ונגישות בסוף</small></li></ol>
+      <form className="restaurant-booking-form" onSubmit={submit} aria-label="הדגמת שמירת שולחן">
+        <div className="restaurant-booking-choices">
+          <ChoiceGroup legend="כמה מגיעים?" name="restaurant-party" options={partyOptions} value={party} onChange={update(setParty)} />
+          <ChoiceGroup legend="מתי?" name="restaurant-evening" options={eveningOptions} value={evening} onChange={update(setEvening)} />
+          <ChoiceGroup legend="איזו שעה?" name="restaurant-seating" options={seatingOptions} value={seating} onChange={update(setSeating)} />
+        </div>
+        <aside className="restaurant-booking-summary" aria-live="polite">
+          <span>NURA / YOUR EVENING</span>
+          <strong>{evening}</strong>
+          <p>{party}<br />{seating}</p>
+          <ul><li>משך שולחן: שעתיים</li><li>רגישויות מוסיפים לפני האישור</li><li>אפשר לעדכן דרך קישור האישור</li></ul>
+          <button type="submit">{confirmed ? "השולחן מוכן לאישור ✓" : "ממשיכים לפרטים ←"}</button>
+          {confirmed && <p className="concept-demo-success" role="status">הזמן נשמר בדוגמה. באתר פעיל, השלב הבא אוסף פרטי קשר ומציג את מדיניות הביטול לפני האישור.</p>}
+          <small>הדגמת UX בלבד · לא נשלחת הזמנה ולא נשמרים פרטים.</small>
+        </aside>
+      </form>
+    </section>
+  );
+}
+
+const projectTypeOptions: ChoiceOption[] = [
+  { value: "בית פרטי", label: "בית פרטי", note: "חדש או שיפוץ" },
+  { value: "חלל אירוח", label: "אירוח", note: "מלון או מסעדה" },
+  { value: "סביבת עבודה", label: "עבודה", note: "משרד או סטודיו" },
+];
+const projectStageOptions: ChoiceOption[] = [
+  { value: "לפני רכישה", label: "לפני רכישה", note: "בדיקת היתכנות" },
+  { value: "תכנון ראשוני", label: "תכנון ראשוני", note: "צרכים וחלופות" },
+  { value: "היתר או ביצוע", label: "היתר / ביצוע", note: "תיאום וליווי" },
+];
+const projectNeedOptions: ChoiceOption[] = [
+  { value: "תכנון מלא", label: "תכנון מלא", note: "רעיון עד ביצוע" },
+  { value: "חלופות לפני החלטה", label: "חלופות", note: "להשוות כיוונים" },
+  { value: "ליווי לביצוע", label: "ליווי", note: "לשמור על הכוונה" },
+];
+
+export function ArchitectureInquiryDemo() {
+  const [type, setType] = useState(projectTypeOptions[0].value);
+  const [stage, setStage] = useState(projectStageOptions[1].value);
+  const [need, setNeed] = useState(projectNeedOptions[0].value);
+  const [confirmed, setConfirmed] = useState(false);
+  const update = (setter: Dispatch<SetStateAction<string>>) => (value: string) => { setter(value); setConfirmed(false); };
+  const submit = (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); setConfirmed(true); };
+
+  return (
+    <section className="arch-contact arch-inquiry" id="contact" aria-labelledby="arch-inquiry-heading">
+      <div className="arch-inquiry-heading">
+        <span>PROJECT INQUIRY / START HERE</span>
+        <h2 id="arch-inquiry-heading">לפני השיחה,<br />בונים בריף קצר.</h2>
+        <p>השאלות הראשונות לא מבקשות לספר הכול. הן עוזרות לסטודיו להבין התאמה ולחזור עם האדם והצעד הנכונים.</p>
+      </div>
+      <form className="arch-inquiry-form" onSubmit={submit} aria-label="הדגמת בניית בריף לפרויקט">
+        <div className="arch-inquiry-choices">
+          <ChoiceGroup legend="מה מתכננים?" name="architecture-type" options={projectTypeOptions} value={type} onChange={update(setType)} />
+          <ChoiceGroup legend="באיזה שלב?" name="architecture-stage" options={projectStageOptions} value={stage} onChange={update(setStage)} />
+          <ChoiceGroup legend="מה צריך מהסטודיו?" name="architecture-need" options={projectNeedOptions} value={need} onChange={update(setNeed)} />
+        </div>
+        <aside className="arch-inquiry-summary" aria-live="polite">
+          <span>KAV / PROJECT BRIEF 01</span>
+          <strong>{type}</strong>
+          <dl><div><dt>שלב</dt><dd>{stage}</dd></div><div><dt>צורך</dt><dd>{need}</dd></div><div><dt>הצעד הבא</dt><dd>שיחת היכרות ממוקדת</dd></div></dl>
+          <button type="submit">{confirmed ? "הבריף לדוגמה מוכן ✓" : "יוצרים בריף לדוגמה ←"}</button>
+          {confirmed && <p className="concept-demo-success" role="status">הבריף מוכן. באתר פעיל, רק עכשיו מוסיפים מיקום, טווח שטח ופרטי קשר — בלי להקליד הכול מחדש.</p>}
+          <small>הדגמת UX בלבד · לא נשלחת פנייה ולא נשמרים פרטים.</small>
+        </aside>
+      </form>
     </section>
   );
 }

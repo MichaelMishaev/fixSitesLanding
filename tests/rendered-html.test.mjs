@@ -131,7 +131,7 @@ test("presents three clearly disclosed, distinct interactive portfolio concept r
     assert.match(page, /href="\/#contact"/);
     assert.match(page, /autoPlay muted loop playsInline preload="metadata" poster="\/media\/portfolio-[^"]+-poster\.webp" aria-hidden="true"/);
     assert.match(page, /className="concept-progress"/);
-    assert.match(page, /className="concept-journey-nav/);
+    assert.match(page, /<ConceptJourneyNav/);
   }
 
   assert.match(dental, /portfolio-dental\.mp4/);
@@ -139,19 +139,19 @@ test("presents three clearly disclosed, distinct interactive portfolio concept r
   assert.match(dental, /id="first-visit"/);
   assert.match(dental, /id="answers"/);
   assert.match(dental, /<DentalPathfinder \/>/);
-  assert.match(dental, /דוגמת UX · אינה קביעת תור אמיתית/);
+  assert.match(dental, /<DentalBookingDemo \/>/);
   assert.match(restaurant, /portfolio-restaurant\.mp4/);
   assert.match(restaurant, /<RestaurantMenuExplorer \/>/);
+  assert.match(restaurant, /<RestaurantReservationDemo \/>/);
   assert.match(restaurant, /שומרים שולחן/);
   assert.match(restaurant, /id="experience"/);
   assert.match(restaurant, /id="visit"/);
-  assert.match(restaurant, /RESERVATION FLOW/);
   assert.match(architecture, /portfolio-architecture\.mp4/);
   assert.match(architecture, /<ArchitectureProjectExplorer \/>/);
+  assert.match(architecture, /<ArchitectureInquiryDemo \/>/);
   assert.match(architecture, /מתאמים שיחת פרויקט/);
   assert.match(architecture, /id="case-study"/);
   assert.match(architecture, /id="process"/);
-  assert.match(architecture, /PROJECT INQUIRY/);
   assert.match(explorers, /restaurant-tomato\.webp/);
   assert.match(explorers, /restaurant-fish\.webp/);
   assert.match(explorers, /restaurant-dessert\.webp/);
@@ -163,6 +163,16 @@ test("presents three clearly disclosed, distinct interactive portfolio concept r
   assert.match(explorers, /role="tablist" aria-label="בחירת מטרת הפגישה"/);
   assert.match(explorers, /role="tablist" aria-label="בחירת רגע בארוחה"/);
   assert.match(explorers, /role="tablist" aria-label="בחירת פרויקט אדריכלי"/);
+  assert.match(explorers, /RESERVATION FLOW \/ LIVE DEMO/);
+  assert.match(explorers, /PROJECT INQUIRY \/ START HERE/);
+  assert.match(explorers, /aria-current=\{active === item\.href \? "location" : undefined\}/);
+  assert.match(explorers, /name="dental-visit"/);
+  assert.match(explorers, /name="restaurant-party"/);
+  assert.match(explorers, /name="architecture-type"/);
+  assert.match(explorers, /הדגמת UX בלבד · לא נקבע תור ולא נאספים פרטים/);
+  assert.match(explorers, /הדגמת UX בלבד · לא נשלחת הזמנה ולא נשמרים פרטים/);
+  assert.match(explorers, /הדגמת UX בלבד · לא נשלחת פנייה ולא נשמרים פרטים/);
+  assert.match(explorers, /role="status"/);
   assert.match(styles, /\.dental-page/);
   assert.match(styles, /\.restaurant-page/);
   assert.match(styles, /\.architecture-page/);
