@@ -1,233 +1,246 @@
-const whatsappUrl = "https://wa.me/972555030766";
+"use client";
+
+import { useEffect, useState, type CSSProperties } from "react";
+import Image from "next/image";
+
+const whatsappUrl = "https://wa.me/972555030766?text=%D7%94%D7%99%D7%99%20%D7%9E%D7%99%D7%9B%D7%90%D7%9C%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%91%D7%93%D7%99%D7%A7%D7%94%20%D7%A9%D7%9C%20%D7%90%D7%AA%D7%A8%20%D7%94%D7%95%D7%95%D7%99%D7%A7%D7%A1%20%D7%A9%D7%9C%D7%99";
 
 const examples = [
   {
-    number: "01",
-    title: "עמוד תבנית שנשאר פתוח",
-    before: "קטלוג שירותים לדוגמה, מחירים לא רלוונטיים ועמוד שמופיע בחיפוש.",
-    after: "הסתרה או הפניה מאושרת למסלול הנכון, עם בדיקת קישורים מלאה.",
+    id: "template",
+    label: "עמוד תבנית",
+    title: "עמוד ישן שמחליש את האתר כולו",
+    before: "עמוד לדוגמה נשאר פתוח, עם תוכן ומחירים שלא שייכים לעסק.",
+    after: "העמוד מוסתר או מופנה למסלול הנכון, וכל הקישורים נבדקים מחדש.",
     result: "מסלול נקי וברור",
+    issue: "עמוד לא רלוונטי עדיין פעיל",
+    fixed: "הפניה נבדקה ועובדת",
   },
   {
-    number: "02",
-    title: "ערבוב שפות באתר עברי",
-    before: "תפריטים ושמות שירותים בשפות שונות לצד כפתורי פעולה בעברית.",
-    after: "עד 15 תוויות מרכזיות בניסוח אחיד שהלקוח מאשר לפני הפרסום.",
+    id: "language",
+    label: "שפה אחידה",
+    title: "אתר עברי שמדבר בכמה שפות",
+    before: "תפריטים ושירותים בשפות שונות יוצרים תחושה שהאתר לא גמור.",
+    after: "עד 15 תוויות מרכזיות מקבלות ניסוח עברי אחיד שמאושר מראש.",
     result: "חוויה עקבית ואמינה",
+    issue: "תפריט וטקסטים לא תואמים",
+    fixed: "ניסוח עברי אחיד",
   },
   {
-    number: "03",
-    title: "פעולת קשר שנעלמת במובייל",
-    before: "הלקוח גולל, מחפש טלפון או טופס, ולא בטוח מה הצעד הבא.",
-    after: "פעולת ווטסאפ או יצירת קשר ברורה, מחוברת ליעד הנכון ונבדקת במובייל.",
+    id: "mobile",
+    label: "פנייה במובייל",
+    title: "הלקוח רוצה לפנות — ולא מוצא איך",
+    before: "במסך קטן פעולת הקשר נעלמת והלקוח נשאר בלי צעד ברור.",
+    after: "פעולת ווטסאפ אחת, גלויה ונוחה ללחיצה, מחוברת ליעד הנכון.",
     result: "פחות חיכוך בדרך לפנייה",
+    issue: "אין פעולה ברורה במובייל",
+    fixed: "ווטסאפ זמין ונבדק",
   },
 ];
 
 const steps = [
-  {
-    number: "1",
-    title: "מקבלים רשימת תיקונים",
-    text: "אני בודק רק את העמודים הציבוריים ומציג מה מצאתי, בלי לבקש סיסמה ובלי לשנות דבר.",
-  },
-  {
-    number: "2",
-    title: "מאשרים מחיר וגישה",
-    text: "מאשרים בכתב את הרשימה והמחיר. הגישה ניתנת כשותף ב-Wix בלבד — לעולם לא באמצעות סיסמה.",
-  },
-  {
-    number: "3",
-    title: "מקבלים לפני ואחרי",
-    text: "בתוך 48 שעות מקבלים את התיקון, בדיקת מובייל ודסקטופ, תיעוד וסבב תיקונים אחד.",
-  },
+  ["01", "שולחים קישור", "אני בודק רק את האתר הציבורי. לא צריך סיסמה ולא משתנה דבר."],
+  ["02", "מקבלים רשימה ומחיר", "אני מסביר בדיוק מה מצאתי, מה יתוקן ומה נשאר מחוץ להצעה."],
+  ["03", "מאשרים ומקבלים תיקון", "אחרי אישור בכתב וגישה כשותף, מקבלים תיעוד לפני ואחרי בתוך 48 שעות."],
 ];
 
 export default function Home() {
+  const [activeExample, setActiveExample] = useState(0);
+  const [reveal, setReveal] = useState(58);
+  const [showSticky, setShowSticky] = useState(false);
+  const example = examples[activeExample];
+
+  useEffect(() => {
+    const syncSticky = () => setShowSticky(window.scrollY > window.innerHeight * 0.72);
+    syncSticky();
+    window.addEventListener("scroll", syncSticky, { passive: true });
+    return () => window.removeEventListener("scroll", syncSticky);
+  }, []);
+
   return (
     <main>
-      <a className="skip-link" href="#content">
-        דילוג לתוכן
-      </a>
+      <a className="skip-link" href="#content">דילוג לתוכן</a>
 
       <header className="site-header" aria-label="כותרת האתר">
-        <a className="brand" href="#top" aria-label="מיכאל — תיקוני וויקס ממוקדים">
+        <a className="brand" href="#top" aria-label="מיכאל — תיקוני אתרי וויקס">
           <span className="brand-mark">מ</span>
-          <span>
-            <strong>מיכאל</strong>
-            <small>תיקוני וויקס ממוקדים</small>
-          </span>
+          <span><strong>מיכאל</strong><small>תיקוני אתרי וויקס</small></span>
         </a>
         <nav aria-label="ניווט ראשי">
-          <a href="#examples">דוגמאות</a>
+          <a href="#work">הדגמה חיה</a>
           <a href="#process">איך זה עובד</a>
-          <a href="#price">מחיר</a>
-          <a className="nav-cta" href={whatsappUrl} target="_blank" rel="noreferrer">
-            שיחה בווטסאפ
-          </a>
+          <a href="#price">מה מקבלים</a>
+          <a className="nav-cta" href={whatsappUrl} target="_blank" rel="noreferrer">שליחת אתר לבדיקה</a>
         </nav>
       </header>
 
       <div id="content">
         <section className="hero" id="top">
+          <Image
+            className="hero-media"
+            src="/media/hero-studio.webp"
+            alt="סביבת עבודה לעיצוב ותיקון אתרים עם מחשב וטלפון"
+            fill
+            priority
+            sizes="100vw"
+          />
+          <div className="hero-shade" />
           <div className="hero-copy">
-            <p className="eyebrow">תיקון ממוקד · מחיר שקוף · בלי לבנות מחדש</p>
-            <h1>
-              עמוד אחד גורם לאתר
-              <span> להיראות לא גמור?</span>
-            </h1>
-            <p className="hero-lead">
-              אני מאתר ומתקן שאריות תבנית, ערבוב שפות ומסלולי קשר בעייתיים באתרי וויקס — בתוך 48 שעות ובמחיר קבוע מראש.
-            </p>
+            <p className="eyebrow eyebrow-light"><span />תיקון ממוקד לאתר קיים</p>
+            <h1>יש לכם אתר טוב.<br /><em>בואו נסיר ממנו</em><br />את מה שמחליש אותו.</h1>
+            <p className="hero-lead">אני מאתר ומתקן שאריות תבנית, ערבוב שפות ומסלולי קשר בעייתיים באתרי וויקס — בתוך 48 שעות ובמחיר קבוע מראש.</p>
             <div className="hero-actions">
-              <a className="button button-primary" href={whatsappUrl} target="_blank" rel="noreferrer">
-                שלחו לי את כתובת האתר
-                <span aria-hidden="true">←</span>
+              <a className="button button-accent" href={whatsappUrl} target="_blank" rel="noreferrer">
+                שלחו אתר לבדיקה ראשונית <span aria-hidden="true">←</span>
               </a>
-              <a className="button button-secondary" href="#examples">
-                ראו דוגמאות לתיקונים
-              </a>
+              <a className="button button-ghost" href="#work">נסו את ההדגמה</a>
             </div>
-            <ul className="trust-list" aria-label="פרטי אמון מרכזיים">
-              <li><strong>₪650</strong><span>מחיר קבוע</span></li>
-              <li><strong>48</strong><span>שעות למסירה</span></li>
-              <li><strong>בלי סיסמה</strong><span>גישה כשותף בלבד</span></li>
-              <li><strong>חשבונית</strong><span>כנגד כל תשלום</span></li>
-            </ul>
+            <p className="hero-micro">בלי סיסמה · בלי התחייבות · תשובה ברורה לפני שמתחילים</p>
+          </div>
+          <div className="hero-facts" aria-label="פרטי השירות המרכזיים">
+            <div><strong>₪650</strong><span>מחיר קבוע</span></div>
+            <div><strong>48 שעות</strong><span>למסירה</span></div>
+            <div><strong>חשבונית</strong><span>כנגד כל תשלום</span></div>
+            <div><strong>עסק רשום</strong><span>ומדווח כחוק</span></div>
+          </div>
+          <a className="scroll-cue" href="#work" aria-label="מעבר להדגמה"><span />גלו מה משתנה</a>
+        </section>
+
+        <section className="work-section" id="work">
+          <div className="section-intro inverted">
+            <p className="eyebrow eyebrow-accent">המחשה אינטראקטיבית</p>
+            <h2>גררו את הידית.<br />ראו מה תיקון קטן משנה.</h2>
+            <p>הדוגמאות ממחישות סוגי תיקון נפוצים ואינן מוצגות כעבודות של לקוחות. לפני כל עבודה תקבלו רשימה ספציפית לאתר שלכם.</p>
           </div>
 
-          <div className="hero-proof" aria-label="דוגמה לבדיקת אתר">
-            <div className="proof-window">
-              <div className="window-bar">
-                <span></span><span></span><span></span>
-                <small>בדיקה ממוקדת</small>
+          <div className="showcase">
+            <div className="example-tabs" role="tablist" aria-label="בחירת סוג תיקון">
+              {examples.map((item, index) => (
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeExample === index}
+                  className={activeExample === index ? "active" : ""}
+                  onClick={() => { setActiveExample(index); setReveal(58); }}
+                  key={item.id}
+                >
+                  <span>0{index + 1}</span>{item.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="comparison-stage" style={{ "--reveal": `${reveal}%` } as CSSProperties}>
+              <div className="stage-after">
+                <Image fill sizes="(max-width: 720px) 100vw, 900px" src="/media/portfolio-board.webp" alt="המחשה של אתר מסודר לאחר תיקון" />
+                <div className="mock-nav"><strong>העסק שלכם</strong><span>שירותים&nbsp;&nbsp; אודות&nbsp;&nbsp; יצירת קשר</span><b>דברו איתנו</b></div>
+                <div className="after-badge"><span>✓</span>{example.fixed}</div>
+                <div className="stage-label after-label">אחרי</div>
               </div>
-              <div className="proof-body">
-                <div className="status-row">
-                  <span className="status-dot"></span>
-                  <p>נמצאו 3 נקודות שמחלישות אמון</p>
-                </div>
-                <div className="proof-item">
-                  <span className="proof-icon">א</span>
-                  <div><strong>שפה לא אחידה</strong><small>תפריט ושירותים לא מדברים באותה שפה</small></div>
-                  <span className="tag">לטיפול</span>
-                </div>
-                <div className="proof-item">
-                  <span className="proof-icon">ק</span>
-                  <div><strong>קישור ישן פעיל</strong><small>עמוד תבנית עדיין נגיש מהחיפוש</small></div>
-                  <span className="tag">לטיפול</span>
-                </div>
-                <div className="proof-item">
-                  <span className="proof-icon">נ</span>
-                  <div><strong>נקודת קשר חלשה</strong><small>הפעולה הבאה לא ברורה במובייל</small></div>
-                  <span className="tag">לטיפול</span>
-                </div>
-                <div className="proof-footer">
-                  <span>רשימה ברורה לפני שמתחילים</span>
-                  <strong>בלי הפתעות במחיר</strong>
-                </div>
+              <div className="stage-before" aria-hidden="true">
+                <Image fill sizes="(max-width: 720px) 100vw, 900px" src="/media/portfolio-board.webp" alt="" />
+                <div className="mock-nav bad"><strong>העסק שלכם</strong><span>שירותים&nbsp;&nbsp; דוגמא&nbsp;&nbsp; צור קשר</span><b>לפרטים</b></div>
+                <div className="issue-card"><span>!</span>{example.issue}</div>
+                <div className="stage-label before-label">לפני</div>
               </div>
+              <div className="drag-line" aria-hidden="true"><span>↔</span></div>
+              <input
+                className="reveal-range"
+                type="range"
+                min="8"
+                max="92"
+                value={reveal}
+                onInput={(event) => setReveal(Number(event.currentTarget.value))}
+                aria-label="שינוי ההצגה בין לפני ואחרי"
+              />
+            </div>
+
+            <div className="example-copy" aria-live="polite">
+              <p className="result-pill">{example.result}</p>
+              <h3>{example.title}</h3>
+              <div><span>לפני</span><p>{example.before}</p></div>
+              <div className="after-copy"><span>אחרי</span><p>{example.after}</p></div>
             </div>
           </div>
         </section>
 
-        <section className="signal-strip" aria-label="עקרונות השירות">
-          <span>בדיקה לפני גישה</span>
-          <i></i>
-          <span>אישור לכל שינוי</span>
-          <i></i>
-          <span>תיעוד לפני ואחרי</span>
-          <i></i>
-          <span>עסק רשום ומדווח</span>
+        <section className="motion-section" aria-label="מבט על תהליך העבודה">
+          <video className="motion-video" autoPlay muted loop playsInline poster="/media/portfolio-board.webp" aria-hidden="true">
+            <source src="/media/studio-loop.mp4" type="video/mp4" />
+          </video>
+          <div className="motion-overlay" />
+          <div className="motion-copy">
+            <p className="eyebrow eyebrow-accent">בדיקה, תיקון, הוכחה</p>
+            <h2>לא מבקשים מכם להאמין.<br />מראים בדיוק מה השתנה.</h2>
+            <p>כל עבודה מגיעה עם תיעוד לפני ואחרי, בדיקה במובייל ובמחשב, וסבב תיקונים אחד.</p>
+          </div>
+          <div className="motion-proof">
+            <span>כל שינוי מאושר מראש</span>
+            <span>גישה כשותף בלבד</span>
+            <span>מחיר בלי הפתעות</span>
+          </div>
         </section>
 
-        <section className="section examples" id="examples">
-          <div className="section-heading">
-            <p className="eyebrow">דוגמאות לסוגי העבודה</p>
-            <h2>לא הבטחות גדולות. תיקונים שאפשר לראות.</h2>
-            <p>הדוגמאות ממחישות את סוגי הבעיות שאני מטפל בהן. כל אתר מקבל רשימה ספציפית ואישור לפני שינוי.</p>
+        <section className="process-section" id="process">
+          <div className="section-intro">
+            <p className="eyebrow">איך מתחילים</p>
+            <h2>שלושה צעדים.<br />בלי שיחת מכירה ארוכה.</h2>
           </div>
-          <div className="example-grid">
-            {examples.map((example) => (
-              <article className="example-card" key={example.number}>
-                <div className="card-top">
-                  <span className="example-number">{example.number}</span>
-                  <span className="result-tag">{example.result}</span>
-                </div>
-                <h3>{example.title}</h3>
-                <div className="comparison before">
-                  <span>לפני</span>
-                  <p>{example.before}</p>
-                </div>
-                <div className="comparison after">
-                  <span>אחרי</span>
-                  <p>{example.after}</p>
-                </div>
+          <div className="steps">
+            {steps.map(([number, title, text]) => (
+              <article key={number}>
+                <span>{number}</span><h3>{title}</h3><p>{text}</p>
               </article>
             ))}
           </div>
         </section>
 
-        <section className="section process" id="process">
-          <div className="section-heading compact">
-            <p className="eyebrow">איך זה עובד</p>
-            <h2>שלושה צעדים. אחריות ברורה.</h2>
+        <section className="offer-section" id="price">
+          <div className="offer-visual">
+            <Image fill sizes="(max-width: 1040px) 100vw, 50vw" src="/media/hero-studio.webp" alt="בדיקת אתר במחשב ובטלפון" />
+            <div className="offer-sticker"><strong>48</strong><span>שעות<br />למסירה</span></div>
           </div>
-          <div className="steps-grid">
-            {steps.map((step) => (
-              <article className="step" key={step.number}>
-                <span>{step.number}</span>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="section price-section" id="price">
-          <div className="price-copy">
-            <p className="eyebrow">הצעה ראשונה לעסקים</p>
-            <h2>ספרינט ניקוי וויקס</h2>
-            <p>מתאים לאתר פעיל שצריך תיקון אמון ממוקד — לא פרויקט עיצוב מחדש.</p>
+          <div className="offer-copy">
+            <p className="eyebrow eyebrow-accent">ספרינט ניקוי וויקס</p>
+            <h2>הכול מוגדר.<br />גם המחיר.</h2>
+            <div className="price-line"><strong><small>₪</small>650</strong><span>מחיר קבוע<br />כולל חשבונית</span></div>
             <ul>
               <li>תיקון, הסתרה או הפניה של עמוד בעייתי אחד</li>
               <li>עד 15 תוויות או טקסטים גלויים</li>
               <li>פעולת קשר אחת ברורה במובייל</li>
-              <li>בדיקת מובייל ודסקטופ</li>
+              <li>בדיקת מובייל ומחשב</li>
               <li>תיעוד לפני ואחרי וסבב תיקונים אחד</li>
             </ul>
+            <a className="button button-dark" href={whatsappUrl} target="_blank" rel="noreferrer">שלחו אתר וקבלו בדיקה ראשונית <span aria-hidden="true">←</span></a>
+            <p className="offer-note">העבודה מתחילה רק אחרי אישור בכתב של הרשימה, המחיר והגישה.</p>
           </div>
-          <aside className="price-card" aria-label="מחיר השירות">
-            <span>מחיר קבוע</span>
-            <strong><small>₪</small>650</strong>
-            <p>חשבונית ניתנת כנגד כל תשלום</p>
-            <a className="button button-primary" href={whatsappUrl} target="_blank" rel="noreferrer">
-              בדיקה ראשונית ללא התחייבות
-            </a>
-            <small>העבודה מתחילה רק אחרי אישור הרשימה, המחיר והגישה.</small>
-          </aside>
         </section>
 
-        <section className="contact-section" id="contact">
-          <div>
-            <p className="eyebrow">הצעד הבא</p>
-            <h2>שלחו לי קישור. אחזיר לכם רשימה ברורה.</h2>
-            <p>בלי סיסמה, בלי התחייבות ובלי שיחת מכירה ארוכה.</p>
+        <section className="faq-section" aria-labelledby="faq-heading">
+          <div className="section-intro compact"><p className="eyebrow">שאלות שמורידות חשש</p><h2 id="faq-heading">לפני שנותנים גישה</h2></div>
+          <div className="faq-list">
+            <details><summary>צריך למסור סיסמה?</summary><p>לא. אם מאשרים עבודה, מוסיפים אותי כשותף בוויקס עם ההרשאות הנדרשות בלבד. הסיסמה נשארת אצלכם.</p></details>
+            <details><summary>מה קורה אם צריך יותר מתיקון אחד?</summary><p>תקבלו רשימה והצעה נפרדת לפני שמתחילים. אין תוספות מחיר שלא אושרו בכתב.</p></details>
+            <details><summary>האתר יורד בזמן העבודה?</summary><p>לא. עובדים בעורך ורק שינוי שאושר נפרסם. בסיום נבדקים קישורים, מובייל ומחשב.</p></details>
+            <details><summary>מקבלים חשבונית?</summary><p>כן. העסק רשום ומדווח, וחשבונית ניתנת כנגד כל תשלום.</p></details>
           </div>
+        </section>
+
+        <section className="contact-section">
+          <div><p className="eyebrow eyebrow-accent">הצעד הבא קטן</p><h2>שלחו קישור.<br />אני אחזיר תשובה ברורה.</h2><p>בדיקה ראשונית של העמודים הציבוריים, ללא התחייבות.</p></div>
           <div className="contact-actions">
-            <a className="button button-light" href={whatsappUrl} target="_blank" rel="noreferrer">ווטסאפ: 055-503-0766</a>
-            <a className="text-link" href="mailto:345287biz@gmail.com">345287biz@gmail.com</a>
+            <a className="button button-accent" href={whatsappUrl} target="_blank" rel="noreferrer">ווטסאפ: 055-503-0766</a>
+            <a href="mailto:345287biz@gmail.com">345287biz@gmail.com</a>
           </div>
         </section>
       </div>
 
       <footer>
-        <div className="brand footer-brand">
-          <span className="brand-mark">מ</span>
-          <span><strong>מיכאל</strong><small>תיקוני וויקס ממוקדים</small></span>
-        </div>
+        <div className="brand footer-brand"><span className="brand-mark">מ</span><span><strong>מיכאל</strong><small>תיקוני אתרי וויקס</small></span></div>
         <p>עסק רשום ומדווח · חשבונית כנגד כל תשלום</p>
         <p>© 2026 מיכאל. כל הזכויות שמורות.</p>
       </footer>
+
+      <a className={`mobile-cta${showSticky ? " visible" : ""}`} href={whatsappUrl} target="_blank" rel="noreferrer">שלחו אתר לבדיקה <span aria-hidden="true">←</span></a>
     </main>
   );
 }
