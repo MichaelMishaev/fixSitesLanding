@@ -62,41 +62,46 @@ const scrollFilmChapters = [
   },
 ];
 
-const scrollFilmFrameCount = 20;
+const scrollFilmPoster = "/media/scroll-frames/frame-01.webp";
+const scrollFilmVideo = "/media/studio-loop.optimized.mp4";
 
-function scrollFilmFrame(frame: number) {
-  return `/media/scroll-frames/frame-${String(frame).padStart(2, "0")}.webp`;
-}
-
-function ScrollFilm() {
+function ScrollFilm({ onVisibilityChange }: { onVisibilityChange?: (visible: boolean) => void }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const [frame, setFrame] = useState(1);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [activeChapter, setActiveChapter] = useState(0);
 
   useEffect(() => {
+    const section = sectionRef.current;
+    const video = videoRef.current;
+    if (!section || !video) return;
+
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const preloadedFrames = Array.from({ length: scrollFilmFrameCount }, (_, index) => {
-      const image = new Image();
-      image.src = scrollFilmFrame(index + 1);
-      return image;
-    });
     let animationFrame = 0;
+    let sectionVisible = false;
+
+    const syncPlayback = () => {
+      const shouldPlay = sectionVisible && !reducedMotion.matches && !document.hidden;
+      if (shouldPlay) {
+        void video.play().catch(() => undefined);
+      } else {
+        video.pause();
+        if (reducedMotion.matches) video.currentTime = 0;
+      }
+    };
 
     const syncToScroll = () => {
-      const section = sectionRef.current;
-      if (!section || reducedMotion.matches) {
-        setFrame(1);
-        setActiveChapter(0);
+      if (reducedMotion.matches) {
+        section.style.setProperty("--film-progress", "0");
+        setActiveChapter(-1);
         return;
       }
 
       const bounds = section.getBoundingClientRect();
       const scrollableDistance = Math.max(section.offsetHeight - window.innerHeight, 1);
       const progress = Math.min(1, Math.max(0, -bounds.top / scrollableDistance));
-      const nextFrame = 1 + Math.round(progress * (scrollFilmFrameCount - 1));
       const nextChapter = Math.min(scrollFilmChapters.length - 1, Math.floor(progress * scrollFilmChapters.length));
 
-      setFrame((current) => current === nextFrame ? current : nextFrame);
+      section.style.setProperty("--film-progress", String(progress));
       setActiveChapter((current) => current === nextChapter ? current : nextChapter);
     };
 
@@ -105,32 +110,61 @@ function ScrollFilm() {
       animationFrame = window.requestAnimationFrame(syncToScroll);
     };
 
+    const sectionObserver = new IntersectionObserver(([entry]) => {
+      sectionVisible = entry.isIntersecting;
+      onVisibilityChange?.(sectionVisible);
+      syncPlayback();
+    }, { rootMargin: "120px 0px" });
+
+    const handleMotionChange = () => {
+      scheduleSync();
+      syncPlayback();
+    };
+
     syncToScroll();
+    sectionObserver.observe(section);
     window.addEventListener("scroll", scheduleSync, { passive: true });
     window.addEventListener("resize", scheduleSync);
-    reducedMotion.addEventListener("change", scheduleSync);
+    document.addEventListener("visibilitychange", syncPlayback);
+    reducedMotion.addEventListener("change", handleMotionChange);
 
     return () => {
       window.cancelAnimationFrame(animationFrame);
+      sectionObserver.disconnect();
+      onVisibilityChange?.(false);
+      video.pause();
       window.removeEventListener("scroll", scheduleSync);
       window.removeEventListener("resize", scheduleSync);
-      reducedMotion.removeEventListener("change", scheduleSync);
-      void preloadedFrames;
+      document.removeEventListener("visibilitychange", syncPlayback);
+      reducedMotion.removeEventListener("change", handleMotionChange);
     };
-  }, []);
+  }, [onVisibilityChange]);
 
-  const filmProgress = ((frame - 1) / (scrollFilmFrameCount - 1)) * 100;
+  const currentChapter = Math.max(activeChapter, 0) + 1;
 
   return (
-    <section ref={sectionRef} className="scroll-film" id="proof-motion" aria-label="תהליך העבודה בתנועה">
+    <section
+      ref={sectionRef}
+      className="scroll-film"
+      id="proof-motion"
+      aria-label="תהליך העבודה בתנועה"
+      style={{ "--film-progress": 0 } as CSSProperties}
+    >
       <div className="scroll-film-sticky">
-        <img
-          className="scroll-film-frame"
-          data-testid="scroll-film-frame"
-          src={scrollFilmFrame(frame)}
-          alt=""
+        <video
+          ref={videoRef}
+          className="scroll-film-media"
+          data-testid="scroll-film-media"
+          poster={scrollFilmPoster}
+          muted
+          loop
+          playsInline
+          preload="metadata"
           aria-hidden="true"
-        />
+          tabIndex={-1}
+        >
+          <source src={scrollFilmVideo} type="video/mp4" />
+        </video>
         <div className="scroll-film-overlay" />
         <div className="scroll-film-layout">
           <div className="scroll-film-heading">
@@ -145,10 +179,10 @@ function ScrollFilm() {
               </li>
             ))}
           </ol>
-          <div className="scroll-film-progress" style={{ "--film-progress": `${filmProgress}%` } as CSSProperties} aria-hidden="true">
+          <div className="scroll-film-progress" aria-hidden="true">
             <span />
           </div>
-          <p className="scroll-film-counter" aria-hidden="true">{String(frame).padStart(2, "0")} / {scrollFilmFrameCount}</p>
+          <p className="scroll-film-counter" aria-hidden="true">{String(currentChapter).padStart(2, "0")} / {String(scrollFilmChapters.length).padStart(2, "0")}</p>
         </div>
       </div>
     </section>
@@ -156,9 +190,12 @@ function ScrollFilm() {
 }
 
 export default function Home() {
+  const closingRef = useRef<HTMLDivElement>(null);
   const [activeExample, setActiveExample] = useState(0);
   const [reveal, setReveal] = useState(58);
   const [showSticky, setShowSticky] = useState(false);
+  const [filmVisible, setFilmVisible] = useState(false);
+  const [closingVisible, setClosingVisible] = useState(false);
   const example = examples[activeExample];
 
   useEffect(() => {
@@ -166,6 +203,17 @@ export default function Home() {
     syncSticky();
     window.addEventListener("scroll", syncSticky, { passive: true });
     return () => window.removeEventListener("scroll", syncSticky);
+  }, []);
+
+  useEffect(() => {
+    const closing = closingRef.current;
+    if (!closing) return;
+
+    const observer = new IntersectionObserver(([entry]) => setClosingVisible(entry.isIntersecting), {
+      rootMargin: "0px 0px 80px",
+    });
+    observer.observe(closing);
+    return () => observer.disconnect();
   }, []);
 
   return (
@@ -181,7 +229,7 @@ export default function Home() {
           <a href="#work">הדגמה חיה</a>
           <a href="#process">איך זה עובד</a>
           <a href="#price">מה מקבלים</a>
-          <a className="nav-cta" href={whatsappUrl} target="_blank" rel="noreferrer">שליחת אתר לבדיקה</a>
+          <a className="nav-cta" href={whatsappUrl} target="_blank" rel="noreferrer">שלחו אתר לבדיקה</a>
         </nav>
       </header>
 
@@ -199,7 +247,7 @@ export default function Home() {
             <p className="hero-lead">אני מאתר ומתקן שאריות תבנית, ערבוב שפות ומסלולי קשר בעייתיים באתרי וויקס — בתוך 48 שעות ובמחיר קבוע מראש.</p>
             <div className="hero-actions">
               <a className="button button-accent" href={whatsappUrl} target="_blank" rel="noreferrer">
-                שלחו אתר לבדיקה ראשונית <span aria-hidden="true">←</span>
+                שלחו אתר לבדיקה <span aria-hidden="true">←</span>
               </a>
               <a className="button button-ghost" href="#work">נסו את ההדגמה</a>
             </div>
@@ -271,7 +319,7 @@ export default function Home() {
           </div>
         </section>
 
-        <ScrollFilm />
+        <ScrollFilm onVisibilityChange={setFilmVisible} />
 
         <section className="process-section" id="process">
           <div className="section-intro">
@@ -303,7 +351,7 @@ export default function Home() {
               <li>בדיקת מובייל ומחשב</li>
               <li>תיעוד לפני ואחרי וסבב תיקונים אחד</li>
             </ul>
-            <a className="button button-dark" href={whatsappUrl} target="_blank" rel="noreferrer">שלחו אתר וקבלו בדיקה ראשונית <span aria-hidden="true">←</span></a>
+            <a className="button button-dark" href={whatsappUrl} target="_blank" rel="noreferrer">שלחו אתר לבדיקה <span aria-hidden="true">←</span></a>
             <p className="offer-note">העבודה מתחילה רק אחרי אישור בכתב של הרשימה, המחיר והגישה.</p>
           </div>
         </section>
@@ -318,22 +366,31 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="contact-section">
-          <div><p className="eyebrow eyebrow-accent">הצעד הבא קטן</p><h2>שלחו קישור.<br />אני אחזיר תשובה ברורה.</h2><p>בדיקה ראשונית של העמודים הציבוריים, ללא התחייבות.</p></div>
-          <div className="contact-actions">
-            <a className="button button-accent" href={whatsappUrl} target="_blank" rel="noreferrer">ווטסאפ: 055-503-0766</a>
-            <a href="mailto:345287biz@gmail.com">345287biz@gmail.com</a>
-          </div>
-        </section>
+        <div ref={closingRef} className="closing-region">
+          <section className="contact-section" id="contact" aria-labelledby="contact-heading">
+            <div className="contact-copy">
+              <p className="eyebrow eyebrow-accent">הצעד הבא קטן</p>
+              <h2 id="contact-heading">שלחו קישור.<br />אני אחזיר תשובה ברורה.</h2>
+              <p>בדיקה ראשונית של העמודים הציבוריים, ללא התחייבות.</p>
+            </div>
+            <div className="contact-actions">
+              <a className="button button-accent" href={whatsappUrl} target="_blank" rel="noreferrer">שלחו אתר לבדיקה <span className="contact-phone">055-503-0766</span></a>
+              <a className="contact-email" href="mailto:345287biz@gmail.com"><span>מעדיפים מייל?</span><strong>345287biz@gmail.com</strong></a>
+            </div>
+            <div className="contact-assurances" aria-label="מה קורה אחרי הפנייה">
+              <span>בלי סיסמה</span><span>מחיר לפני שמתחילים</span><span>תשובה עניינית וללא התחייבות</span>
+            </div>
+          </section>
+
+          <footer className="site-footer">
+            <a className="brand footer-brand" href="#top" aria-label="מיכאל — חזרה לראש העמוד"><span className="brand-mark">מ</span><span><strong>מיכאל</strong><small>תיקוני אתרי וויקס</small></span></a>
+            <nav className="footer-nav" aria-label="ניווט תחתון"><a href="#work">הדגמה</a><a href="#process">התהליך</a><a href="#price">המחיר</a><a href="#top">למעלה ↑</a></nav>
+            <div className="footer-meta"><p>עסק רשום ומדווח · חשבונית כנגד כל תשלום</p><p>© 2026 מיכאל. כל הזכויות שמורות.</p></div>
+          </footer>
+        </div>
       </div>
 
-      <footer>
-        <div className="brand footer-brand"><span className="brand-mark">מ</span><span><strong>מיכאל</strong><small>תיקוני אתרי וויקס</small></span></div>
-        <p>עסק רשום ומדווח · חשבונית כנגד כל תשלום</p>
-        <p>© 2026 מיכאל. כל הזכויות שמורות.</p>
-      </footer>
-
-      <a className={`mobile-cta${showSticky ? " visible" : ""}`} href={whatsappUrl} target="_blank" rel="noreferrer">שלחו אתר לבדיקה <span aria-hidden="true">←</span></a>
+      <a className={`mobile-cta${showSticky && !filmVisible && !closingVisible ? " visible" : ""}`} href={whatsappUrl} target="_blank" rel="noreferrer">שלחו אתר לבדיקה <span aria-hidden="true">←</span></a>
     </main>
   );
 }
