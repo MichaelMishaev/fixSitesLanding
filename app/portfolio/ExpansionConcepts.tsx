@@ -5,11 +5,11 @@ import Link from "next/link";
 import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { LanguageSwitcher, useLanguage } from "../i18n";
 
-export type Language = "he" | "en";
-export type Localized = Record<Language, string>;
-export type Choice = { id: string; label: Localized; detail?: Localized };
+type Language = "he" | "en";
+type Localized = Record<Language, string>;
+type Choice = { id: string; label: Localized; detail?: Localized };
 
-export function ConceptShell({
+function ConceptShell({
   variant,
   brand,
   nav,
@@ -40,7 +40,7 @@ export function ConceptShell({
   );
 }
 
-export function ChoiceTabs({
+function ChoiceTabs({
   id,
   label,
   items,
@@ -89,7 +89,7 @@ export function ChoiceTabs({
   );
 }
 
-export function ExperienceProgress({ current, labels }: { current: number; labels: Localized[] }) {
+function ExperienceProgress({ current, labels }: { current: number; labels: Localized[] }) {
   const { language } = useLanguage();
   return (
     <ol className="expansion-demo-progress" aria-label={language === "he" ? "התקדמות בהדגמה" : "Demo progress"}>
@@ -102,7 +102,7 @@ export function ExperienceProgress({ current, labels }: { current: number; label
   );
 }
 
-export function DemoConfirmation({ active, title, body, resetLabel, onReset }: { active: boolean; title: string; body: string; resetLabel: string; onReset: () => void }) {
+function DemoConfirmation({ active, title, body, resetLabel, onReset }: { active: boolean; title: string; body: string; resetLabel: string; onReset: () => void }) {
   if (!active) return null;
   return <div className="expansion-demo-confirmation" role="status"><span>DEMO / COMPLETE</span><div><strong>{title}</strong><p>{body}</p></div><button type="button" onClick={onReset}>{resetLabel}</button></div>;
 }
@@ -254,12 +254,12 @@ export function AdvisoryConceptPage() {
       <section className="advisory-principles" id="principles"><div><span>01 / ORIENT</span><h2>{language === "he" ? "מורכבות לא צריכה להרגיש כמו ערפל." : "Complexity should not feel like fog."}</h2></div><div><article><b>{language === "he" ? "ממפים" : "Map"}</b><p>{language === "he" ? "מה קרה, מה דחוף ומה עדיין לא ברור." : "What happened, what is urgent and what remains unclear."}</p></article><article><b>{language === "he" ? "מפרידים" : "Separate"}</b><p>{language === "he" ? "עובדות, הנחות והחלטות שלא צריך לקבל עדיין." : "Facts, assumptions and decisions that can wait."}</p></article><article><b>{language === "he" ? "מתקדמים" : "Move"}</b><p>{language === "he" ? "לצעד אחד ברור עם מסגרת וציפיות." : "To one clear next step with scope and expectations."}</p></article></div></section>
       <AdvisoryPlanner />
       <section className="expansion-steps advisory-process" id="process"><span>PROCESS / THREE MOMENTS</span><h2>{language === "he" ? "יודעים מה קורה לפני, במהלך ואחרי." : "Know what happens before, during and after."}</h2><div><article><b>01</b><h3>{language === "he" ? "לפני השיחה" : "Before the call"}</h3><p>{language === "he" ? "מקבלים רשימה קצרה של מה להכין ומה לא לשלוח." : "Receive a short list of what to prepare and what not to send."}</p></article><article><b>02</b><h3>{language === "he" ? "במהלך השיחה" : "During the call"}</h3><p>{language === "he" ? "מגדירים שאלה מרכזית וממפים אפשרויות." : "Define the central question and map the options."}</p></article><article><b>03</b><h3>{language === "he" ? "אחרי השיחה" : "After the call"}</h3><p>{language === "he" ? "מקבלים סיכום והצעת המשך לפני כל התחייבות." : "Receive a summary and next-step scope before committing."}</p></article></div></section>
-      <ConceptFooter language={language} nextHref="/portfolio/hotel" nextTitle="MARÉ House" />
+      <ConceptFooter language={language} nextHref="/portfolio/dental" nextTitle="LUMA Dental" />
     </ConceptShell>
   );
 }
 
-export function ConceptFooter({ language, nextHref, nextTitle }: { language: Language; nextHref: string; nextTitle: string }) {
+function ConceptFooter({ language, nextHref, nextTitle }: { language: Language; nextHref: string; nextTitle: string }) {
   const trust = language === "he" ? ["בודקים רק את האתר הציבורי", "לא צריך סיסמה", "מקבלים היקף לפני שינוי"] : ["Public website review only", "No password required", "Scope before any change"];
   return <section className="expansion-footer-cta"><span>NEXT / YOUR BUSINESS</span><div className="expansion-footer-copy"><h2>{language === "he" ? "זהו דף קונספט. העסק שלכם צריך מסלול משלו." : "This is a concept page. Your business needs its own journey."}</h2><ul>{trust.map((item) => <li key={item}>{item}</li>)}</ul></div><div className="expansion-footer-actions"><Link className="primary" href="/#contact">{language === "he" ? "בואו נבנה אותו" : "Let’s build it"}</Link><Link href={nextHref}>{language === "he" ? `הקונספט הבא · ${nextTitle}` : `Next concept · ${nextTitle}`}</Link><Link href="/portfolio">{language === "he" ? "כל העבודות" : "All work"}</Link></div></section>;
 }

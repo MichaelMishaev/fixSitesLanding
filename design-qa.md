@@ -1,61 +1,57 @@
-# Design QA — three additional portfolio concepts
+# Design QA — Preserve Existing Site, Add Portfolio Pages Only
 
-Date: 2026-07-23
+## Comparison target
 
-## Scope and protected surface
+- Source visual truth: commit `c2baf9a` rendered from a temporary read-only checkout.
+- Source widget capture: `output/more-portfolio/baseline-widget-aligned-1440x813.png`.
+- Restored widget capture: `output/more-portfolio/current-widget-aligned-1440x813.png`.
+- Full-view widget comparison: `output/more-portfolio/baseline-vs-restored-widget.png`.
+- Source portfolio index: `output/more-portfolio/baseline-index-1280x720.png`.
+- Expanded portfolio index: `output/more-portfolio/restored-index-1280x720.png`.
+- Index comparison: `output/more-portfolio/baseline-vs-expanded-index.png`.
+- New-page mobile comparison: `output/more-portfolio/new-pages-higgsfield-mobile.png`.
+- New-page desktop evidence: `output/more-portfolio/hotel-higgsfield-1280x720.png`.
 
-- Added three portfolio-only routes: `/portfolio/hotel`, `/portfolio/fashion`, and `/portfolio/real-estate`.
-- The main-page implementation files `app/page.tsx`, `app/globals.css`, `app/i18n.tsx`, and `app/layout.tsx` have no diff.
-- The existing public portfolio design system is the source of truth: ivory editorial canvas, fixed disclosure bar, compact brand navigation, oversized Hebrew RTL display type, one accent color per concept, real imagery, explicit demo disclosure, guided interaction, completion feedback, and next-project continuity.
+## Viewports and normalization
 
-## Source visual truth
+- Main widget: source and implementation captured at 1440 × 813 CSS px, device scale factor 1, same `#comparison-demo` state and scroll offset. Both images are 1440 × 813 px.
+- Portfolio index: source and implementation captured at 1280 × 720 CSS px, device scale factor 1, same initial state. Both images are 1280 × 720 px.
+- New portfolio pages: desktop 1280 × 720 and mobile 390 × 844 CSS px, device scale factor 1.
 
-- Public portfolio index at 1280 × 720: `output/more-portfolio/source-index-1280x720.png`.
-- Public existing concept at 390 × 844: `output/more-portfolio/source-concept-mobile-390x844.png`.
-- Mobbin flow references used for interaction structure:
-  - Klook hotel booking: `https://mobbin.com/flows/4bd78a36-4243-4649-965c-dfc478db5351`.
-  - Urban Outfitters product detail: `https://mobbin.com/flows/4620051a-988b-47f9-a997-ac0a877ad2dc`.
-  - Zillow listing detail and tour request: `https://mobbin.com/flows/c83b6ef8-7de0-4d1c-b832-a2709dc84171`.
-- The references informed progressive selection, visible price and fit information, and explicit completion; their visual styles were not copied.
+## Findings
 
-## Browser-rendered implementation evidence
+- No P0, P1, or P2 visual mismatch remains.
+- The main comparison widget is pixel-identical to the locked baseline. ImageMagick absolute-error comparison returned `0` differing pixels.
+- The portfolio index preserves the baseline composition, typography, spacing, palette, motion slot, filters, and navigation. The intended visible changes are the project count (`06` → `09`) and the three added cards below the fold.
+- Existing main-page and portfolio implementation files are byte-identical to `c2baf9a`, including the original six portfolio concept pages and their journey order.
+- The three new pages use the existing portfolio shell, spacing system, type hierarchy, interaction states, disclosure language, and responsive rules.
 
-- Portfolio index at 1280 × 720: `output/more-portfolio/implementation-index-1280x720.png`.
-- Same-viewport index comparison: `output/more-portfolio/comparison-index-1280x720.png`.
-- Hotel desktop hero at 1280 × 720: `output/more-portfolio/hotel-desktop-1280x720.png`.
-- Hotel completed journey at 1280 × 720: `output/more-portfolio/hotel-complete-1280x720.png`.
-- Initial mobile concepts montage: `output/more-portfolio/mobile-concepts-390x844-montage.png`.
-- Post-fix mobile concepts montage: `output/more-portfolio/mobile-concepts-after-390x844-montage.png`.
-- Existing concept plus all three new mobile concepts: `output/more-portfolio/comparison-concepts-mobile.png`.
-- Desktop source and implementation are 1280 × 720 CSS px and image px at density 1. Mobile source and implementations are 390 × 844 CSS px and image px at density 1.
-- States: Hebrew RTL; default index and hero states; completed hotel, fashion, and property demo states checked separately.
+## Required fidelity surfaces
 
-## Fidelity review
-
-- Fonts and typography: passed. The new pages reuse the current display/body system, compact uppercase labels, heavy RTL headlines, optical line height, and restrained supporting copy. No clipping, truncation, or broken wrapping remains at 1280 px or 390 px.
-- Spacing and layout rhythm: passed. Disclosure bar, brand navigation, hero margins, two-part content hierarchy, section spacing, control density, radii, and footer rhythm follow the existing concept pages. The portfolio index is visually unchanged apart from the count changing from 06 to 09.
-- Colors and tokens: passed. Every concept maps its accent through the existing `--theme`, `--theme-ink`, and `--theme-paper` roles. Hotel uses terracotta and deep green, fashion uses cobalt and acid lime, and property uses leafy green and ink. Status and selected states do not rely on color alone.
-- Image quality and asset fidelity: passed. Three generated 1600 × 1100 WebP assets are 62–118 KB, sharp at desktop and mobile sizes, correctly cropped, and free of logos, readable text, watermarks, masking halos, fake device chrome, or CSS-drawn substitutes.
-- Copy and content: passed. Hebrew and English copy is specific to each journey. Every completion point states that the interaction is a UX demonstration and that no booking, purchase, payment, enquiry, or personal-data collection occurs.
-- Icons and controls: passed. The new flows use semantic text controls, links, tabs, fieldsets, buttons, selected states, disabled states, and status regions. No emoji, handcrafted SVG, placeholder illustration, or decorative UI icon was added.
+- Fonts and typography: unchanged on the main site and index; new pages reuse the existing families, weights, line heights, and RTL hierarchy.
+- Spacing and layout rhythm: the main widget has zero-pixel drift; the index grid and controls are unchanged; new pages have no horizontal overflow at 1280 or 390 px.
+- Colors and visual tokens: existing tokens are unchanged. New hotel, fashion, and property colors are scoped to their own page classes.
+- Image quality and asset fidelity: existing assets are untouched. New pages use optimized WebP posters and three 960 × 540 Higgsfield MP4 loops between 181 KB and 240 KB.
+- Copy and content: existing copy is unchanged. New pages use industry-specific Hebrew and English copy and explicit demo-only trust statements.
 
 ## Interaction, responsive, and accessibility checks
 
-- Portfolio index renders nine cards, four category filters, zero broken images, and no horizontal overflow at 1280 px.
-- Hotel: selecting “קרוב לעיר”, three nights, and four guests returns `COURTYARD 07`; saving produces a clear success state and disables the completed action.
-- Fashion: selecting “סוף שבוע” and size L returns `IVORY / 03`; adding produces a clear success state and disables the completed action.
-- Property: selecting “לגדול בבית”, five rooms, and the next quarter returns `HOUSE / 09`; preparing the tour produces a clear success state and disables the completed action.
-- All three primary mobile anchors land at y=112 while the fixed disclosure bar ends at y=96.
-- All three pages report `scrollWidth === clientWidth === 390`, zero broken images, visible CTAs, and complete mobile hero composition.
-- Roving tab focus, `aria-selected`, `aria-pressed`, semantic grouping, disabled buttons, status messaging, alt text, disclosure copy, visible focus styling, and keyboard-operable controls are present.
-- Application-source console errors are zero. The controlled Chrome profile injects an external hydration warning from `chrome-extension://fmkadmapgofadopljbjfkapdkoienihi`; it is not produced by the site.
-- This was a focused keyboard, semantics, responsive, and visual check, not a formal assistive-technology or WCAG conformance audit.
+- Portfolio index renders 9 cards with no broken images or overflow.
+- Hotel, fashion, and property hero videos load with `readyState=4` and advance during playback.
+- `prefers-reduced-motion` switches the new hero media to its static poster.
+- All three new routes render at 390 × 844 with `scrollWidth=390`, no broken images, and the fixed demo bar ending at 96 px.
+- Hotel flow verified end to end: city mood, 3 nights, 4 guests → `COURTYARD 07`; success state appears and the completed action disables.
+- Keyboard tab semantics and visible focus styles are inherited from the existing portfolio system.
+- Browser console contained only an external Grammarly extension hydration warning; no application-source errors were found.
 
 ## Comparison history
 
-- [P2] Initial fashion mobile capture retained the desktop two-column hero override, compressing the copy and leaving a narrow image strip beside it. Evidence: `mobile-concepts-390x844-montage.png`.
-- Fix: added a `max-width: 1050px` override that restores the shared single-column hero layout for FORM Edit.
-- Post-fix evidence: `fashion-mobile-390x844-after.png` and `mobile-concepts-after-390x844-montage.png`; the copy and media each measure 362 px wide, the page remains 390 px wide, and there is no overflow.
-- No actionable P0, P1, or P2 findings remain.
+1. P1 scope drift risk: the first expansion reused helpers by exporting them from the original six-page component and changed the advisory page’s next-project link.
+2. Fix: restored `app/portfolio/ExpansionConcepts.tsx` exactly to `c2baf9a`, duplicated the small shell helpers inside the new-page module, and kept all new media/styles scoped to the added routes.
+3. Post-fix evidence: locked baseline file check passed; main widget comparison returned zero differing pixels; index comparison shows only the intended count expansion.
+
+## Follow-up polish
+
+- None required for this scope.
 
 final result: passed

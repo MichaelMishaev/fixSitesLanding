@@ -249,7 +249,7 @@ test("adds a filterable portfolio index and three new interactive concept routes
   assert.match(expansion, /disabled=\{ready\}/);
   assert.match(expansion, /nextHref="\/portfolio\/skincare"/);
   assert.match(expansion, /nextHref="\/portfolio\/advisory"/);
-  assert.match(expansion, /nextHref="\/portfolio\/hotel"/);
+  assert.match(expansion, /nextHref="\/portfolio\/dental"/);
   assert.match(expansion, /href="\/portfolio"/);
   assert.match(expansion, /role="tabpanel"/);
   assert.match(expansion, /UX demonstration only/);
@@ -324,6 +324,10 @@ test("adds three portfolio-only interactive concepts without changing the main p
   assert.match(additional, /no booking or payment is made/);
   assert.match(additional, /no purchase is made and size is not stored/);
   assert.match(additional, /no request is sent and no details are collected/);
+  assert.match(additional, /portfolio-hotel-motion\.mp4/);
+  assert.match(additional, /portfolio-fashion-motion\.mp4/);
+  assert.match(additional, /portfolio-real-estate-motion\.mp4/);
+  assert.match(additional, /prefers-reduced-motion: reduce/);
   assert.match(hotel, /HotelConceptPage/);
   assert.match(fashion, /FashionConceptPage/);
   assert.match(realEstate, /RealEstateConceptPage/);
@@ -342,6 +346,19 @@ test("ships optimized imagery for the three additional portfolio concepts", asyn
   for (const item of sizes) {
     assert.ok(item.size > 50_000);
     assert.ok(item.size < 250_000);
+  }
+});
+
+test("ships lightweight Higgsfield motion only for the three additional portfolio concepts", async () => {
+  const assets = [
+    "public/media/portfolio-hotel-motion.mp4",
+    "public/media/portfolio-fashion-motion.mp4",
+    "public/media/portfolio-real-estate-motion.mp4",
+  ];
+  const sizes = await Promise.all(assets.map((path) => stat(new URL(path, root))));
+  for (const item of sizes) {
+    assert.ok(item.size > 100_000);
+    assert.ok(item.size < 500_000);
   }
 });
 
