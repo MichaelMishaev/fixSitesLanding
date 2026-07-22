@@ -660,7 +660,7 @@ const LanguageContext = createContext<LanguageContextValue | null>(null);
 export function LanguageProvider({ initialLanguage, children }: { initialLanguage: SiteLanguage; children: ReactNode }) {
   const [language, setLanguageState] = useState<SiteLanguage>(initialLanguage);
   const transitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const direction = language === "he" ? "rtl" : "ltr";
+  const direction: LanguageContextValue["direction"] = language === "he" ? "rtl" : "ltr";
 
   const setLanguage = useCallback((next: SiteLanguage) => {
     if (next === language) return;
@@ -676,9 +676,30 @@ export function LanguageProvider({ initialLanguage, children }: { initialLanguag
   }, [language]);
 
   useEffect(() => {
+    const storedLanguage = document.cookie
+      .split("; ")
+      .find((entry) => entry.startsWith("site-language="))
+      ?.split("=")[1];
+    if (storedLanguage === "he" || storedLanguage === "en") {
+      const timer = window.setTimeout(() => {
+        setLanguageState((current) => current === storedLanguage ? current : storedLanguage);
+      }, 0);
+      return () => window.clearTimeout(timer);
+    }
+  }, []);
+
+  useEffect(() => {
     document.documentElement.lang = language;
     document.documentElement.dir = direction;
+    const titleTimer = window.setTimeout(() => {
+      if (window.location.pathname === "/") {
+        document.title = language === "en"
+          ? "Michael | Focused Wix fixes for businesses"
+          : "מיכאל | תיקוני וויקס ממוקדים לעסקים";
+      }
+    }, 0);
     return () => {
+      window.clearTimeout(titleTimer);
       if (transitionTimer.current) clearTimeout(transitionTimer.current);
     };
   }, [direction, language]);

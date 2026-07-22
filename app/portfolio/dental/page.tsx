@@ -1,13 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
 import { LanguageSwitcher, useLanguage } from "../../i18n";
 import { ConceptJourneyNav, DentalBookingDemo, DentalPathfinder } from "../ConceptExplorers";
 
 export default function DentalConceptPage() {
   const { language, direction, t } = useLanguage();
-  useEffect(() => { document.title = "LUMA Dental — Portfolio Concept"; }, []);
   const arrow = language === "he" ? "←" : "→";
 
   return (

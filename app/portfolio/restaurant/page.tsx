@@ -1,13 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
 import { LanguageSwitcher, useLanguage } from "../../i18n";
 import { ConceptJourneyNav, RestaurantMenuExplorer, RestaurantReservationDemo } from "../ConceptExplorers";
 
 export default function RestaurantConceptPage() {
   const { direction, t } = useLanguage();
-  useEffect(() => { document.title = "NURA Restaurant — Portfolio Concept"; }, []);
 
   return (
     <main className="concept-page restaurant-page" dir={direction}>

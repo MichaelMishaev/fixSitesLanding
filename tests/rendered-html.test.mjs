@@ -9,18 +9,19 @@ async function source(path) {
 }
 
 test("supports professional Hebrew and English with synchronized RTL and LTR", async () => {
-  const [page, layout, i18n, styles] = await Promise.all([
+  const [page, layout, i18n, styles, nextConfig, pagesWorkflow] = await Promise.all([
     source("app/page.tsx"),
     source("app/layout.tsx"),
     source("app/i18n.tsx"),
     source("app/globals.css"),
+    source("next.config.ts"),
+    source(".github/workflows/pages.yml"),
   ]);
 
-  assert.match(layout, /<html lang={initialLanguage} dir={direction}>/);
-  assert.match(layout, /site-language/);
-  assert.match(layout, /<LanguageProvider initialLanguage={initialLanguage}>/);
-  assert.match(layout, /Michael \| Focused Wix fixes for businesses/);
-  assert.match(layout, /michael-wix-fix\.michaelmishaev\.chatgpt\.site/);
+  assert.match(layout, /<html lang="he" dir="rtl">/);
+  assert.match(layout, /<LanguageProvider initialLanguage="he">/);
+  assert.match(i18n, /Michael \| Focused Wix fixes for businesses/);
+  assert.match(layout, /fixsites\.maple-group\.info/);
   assert.match(layout, /summary_large_image/);
   assert.match(layout, /\/og\.png/);
   assert.match(page, /שלחו אתר לבדיקה/);
@@ -35,7 +36,12 @@ test("supports professional Hebrew and English with synchronized RTL and LTR", a
   assert.match(i18n, /aria-pressed={language === "en"}/);
   assert.match(i18n, /Your Wix site/);
   assert.match(i18n, /UX demonstration only/);
+  assert.match(i18n, /site-language/);
   assert.match(i18n, /document\.documentElement\.dir/);
+  assert.match(nextConfig, /output: "export"/);
+  assert.match(nextConfig, /trailingSlash: true/);
+  assert.match(pagesWorkflow, /actions\/deploy-pages@v4/);
+  assert.match(pagesWorkflow, /npm run build:pages/);
   assert.match(styles, /\.language-switcher-indicator/);
   assert.match(styles, /html\[dir="ltr"\] \.hero-copy/);
   assert.match(styles, /prefers-reduced-motion/);

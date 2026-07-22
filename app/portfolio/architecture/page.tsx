@@ -1,13 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
 import { LanguageSwitcher, useLanguage } from "../../i18n";
 import { ArchitectureInquiryDemo, ArchitectureProjectExplorer, ConceptJourneyNav } from "../ConceptExplorers";
 
 export default function ArchitectureConceptPage() {
   const { language, direction, t } = useLanguage();
-  useEffect(() => { document.title = "KAV Architecture — Portfolio Concept"; }, []);
 
   return (
     <main className="concept-page architecture-page" dir={direction}>
