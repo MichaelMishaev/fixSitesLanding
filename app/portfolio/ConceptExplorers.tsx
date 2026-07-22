@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useState, type Dispatch, type FormEvent, type KeyboardEvent, type SetStateAction } from "react";
+import { useLanguage } from "../i18n";
 
 function moveTab(
   event: KeyboardEvent<HTMLButtonElement>,
@@ -11,8 +12,11 @@ function moveTab(
   idPrefix: string,
 ) {
   let next = index;
-  if (event.key === "ArrowLeft") next = (index + 1) % count;
-  else if (event.key === "ArrowRight") next = (index - 1 + count) % count;
+  const isRtl = document.documentElement.dir === "rtl";
+  const forwardKey = isRtl ? "ArrowLeft" : "ArrowRight";
+  const backKey = isRtl ? "ArrowRight" : "ArrowLeft";
+  if (event.key === forwardKey) next = (index + 1) % count;
+  else if (event.key === backKey) next = (index - 1 + count) % count;
   else if (event.key === "Home") next = 0;
   else if (event.key === "End") next = count - 1;
   else return;
@@ -98,14 +102,15 @@ function ChoiceGroup({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const { t } = useLanguage();
   return (
     <fieldset className="concept-choice-group">
-      <legend>{legend}</legend>
+      <legend>{t(legend)}</legend>
       <div>
         {options.map((option) => (
           <label className={value === option.value ? "selected" : ""} key={option.value}>
             <input type="radio" name={name} value={option.value} checked={value === option.value} onChange={() => onChange(option.value)} />
-            <span><strong>{option.label}</strong>{option.note && <small>{option.note}</small>}</span>
+            <span><strong>{t(option.label)}</strong>{option.note && <small>{t(option.note)}</small>}</span>
           </label>
         ))}
       </div>
@@ -149,6 +154,7 @@ const dentalRoutes = [
 ];
 
 export function DentalPathfinder() {
+  const { direction, t } = useLanguage();
   const [active, setActive] = useState(0);
   const route = dentalRoutes[active];
 
@@ -156,11 +162,11 @@ export function DentalPathfinder() {
     <section className="dental-pathfinder" id="pathfinder" aria-labelledby="dental-pathfinder-heading">
       <header>
         <span>START WITH YOUR QUESTION</span>
-        <h2 id="dental-pathfinder-heading">מה תרצו להבין<br />בפגישה הראשונה?</h2>
-        <p>בחרו את הנושא שהכי קרוב אליכם. האתר מסדר את הצעד הבא בלי לבקש מכם לאבחן את עצמכם.</p>
+        <h2 id="dental-pathfinder-heading">{t("מה תרצו להבין")}<br />{t("בפגישה הראשונה?")}</h2>
+        <p>{t("בחרו את הנושא שהכי קרוב אליכם. האתר מסדר את הצעד הבא בלי לבקש מכם לאבחן את עצמכם.")}</p>
       </header>
       <div className="dental-pathfinder-shell">
-        <div className="dental-pathfinder-tabs" role="tablist" aria-label="בחירת מטרת הפגישה">
+        <div className="dental-pathfinder-tabs" role="tablist" aria-label={t("בחירת מטרת הפגישה")}>
           {dentalRoutes.map((item, index) => (
             <button
               id={`dental-route-tab-${index}`}
@@ -174,7 +180,7 @@ export function DentalPathfinder() {
               onKeyDown={(event) => moveTab(event, index, dentalRoutes.length, setActive, "dental-route-tab")}
               key={item.label}
             >
-              <span>0{index + 1}</span><strong>{item.label}</strong><i aria-hidden="true">←</i>
+              <span>0{index + 1}</span><strong>{t(item.label)}</strong><i aria-hidden="true">{direction === "rtl" ? "←" : "→"}</i>
             </button>
           ))}
         </div>
@@ -185,13 +191,13 @@ export function DentalPathfinder() {
           role="tabpanel"
           aria-labelledby={`dental-route-tab-${active}`}
         >
-          <div className="dental-result-meta"><span>{route.eyebrow}</span><strong>{route.duration}</strong></div>
-          <h3>{route.title}</h3>
-          <p>{route.description}</p>
-          <ol>{route.steps.map((step, index) => <li key={step}><span>0{index + 1}</span>{step}</li>)}</ol>
+          <div className="dental-result-meta"><span>{t(route.eyebrow)}</span><strong>{t(route.duration)}</strong></div>
+          <h3>{t(route.title)}</h3>
+          <p>{t(route.description)}</p>
+          <ol>{route.steps.map((step, index) => <li key={step}><span>0{index + 1}</span>{t(step)}</li>)}</ol>
           <div className="dental-result-action">
-            <a href="#appointment">קובעים בדיקה ראשונה ←</a>
-            <small>הבחירה מסבירה את מסלול הפגישה ואינה אבחון רפואי.</small>
+            <a href="#appointment">{t("קובעים בדיקה ראשונה ←")}</a>
+            <small>{t("הבחירה מסבירה את מסלול הפגישה ואינה אבחון רפואי.")}</small>
           </div>
         </article>
       </div>
@@ -228,25 +234,26 @@ const restaurantDishes = [
 ];
 
 export function RestaurantMenuExplorer() {
+  const { t } = useLanguage();
   const [active, setActive] = useState(0);
   const dish = restaurantDishes[active];
 
   return (
     <section className="restaurant-menu restaurant-menu-explorer" id="menu" aria-labelledby="restaurant-menu-heading">
       <header className="restaurant-menu-head">
-        <div><span>THE TASTING FLOW / 03</span><h2 id="restaurant-menu-heading">שלושה רגעים.<br />ארוחה אחת.</h2></div>
-        <p id="story">התפריט משתנה עם השוק, אבל הערב נשאר ברור: פתיחה שמדליקה תיאבון, מרכז שולחן עמוק וסיום ששווה לחכות לו.</p>
+        <div><span>THE TASTING FLOW / 03</span><h2 id="restaurant-menu-heading">{t("שלושה רגעים.")}<br />{t("ארוחה אחת.")}</h2></div>
+        <p id="story">{t("התפריט משתנה עם השוק, אבל הערב נשאר ברור: פתיחה שמדליקה תיאבון, מרכז שולחן עמוק וסיום ששווה לחכות לו.")}</p>
       </header>
       <div className="restaurant-menu-stage">
         <div className="restaurant-dish-media">
           {dish.motion ? (
-            <><img src={dish.image} alt={dish.alt} /><video key={dish.motion} autoPlay muted loop playsInline preload="metadata" poster={dish.image} aria-hidden="true"><source src={dish.motion} type="video/mp4" /></video></>
-          ) : <img src={dish.image} alt={dish.alt} />}
+            <><img src={dish.image} alt={t(dish.alt)} /><video key={dish.motion} autoPlay muted loop playsInline preload="metadata" poster={dish.image} aria-hidden="true"><source src={dish.motion} type="video/mp4" /></video></>
+          ) : <img src={dish.image} alt={t(dish.alt)} />}
           <span>0{active + 1} / 03</span>
-          <small>בחרו רגע כדי להחליף מנה</small>
+          <small>{t("בחרו רגע כדי להחליף מנה")}</small>
         </div>
         <div className="restaurant-dish-panel">
-          <div className="restaurant-dish-tabs" role="tablist" aria-label="בחירת רגע בארוחה">
+          <div className="restaurant-dish-tabs" role="tablist" aria-label={t("בחירת רגע בארוחה")}>
             {restaurantDishes.map((item, index) => (
               <button
                 id={`dish-tab-${index}`}
@@ -259,15 +266,15 @@ export function RestaurantMenuExplorer() {
                 onClick={() => setActive(index)}
                 onKeyDown={(event) => moveTab(event, index, restaurantDishes.length, setActive, "dish-tab")}
                 key={item.moment}
-              ><span>0{index + 1}</span>{item.moment}</button>
+              ><span>0{index + 1}</span>{t(item.moment)}</button>
             ))}
           </div>
           <article key={active} id="dish-panel" role="tabpanel" aria-labelledby={`dish-tab-${active}`}>
-            <span>0{active + 1} · {dish.moment}</span>
-            <h3>{dish.name}</h3>
-            <p>{dish.description}</p>
-            <dl>{dish.details.map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}</dl>
-            <a href="#reserve">רוצים את הערב הזה? שומרים שולחן ←</a>
+            <span>0{active + 1} · {t(dish.moment)}</span>
+            <h3>{t(dish.name)}</h3>
+            <p>{t(dish.description)}</p>
+            <dl>{dish.details.map(([term, value]) => <div key={term}><dt>{t(term)}</dt><dd>{t(value)}</dd></div>)}</dl>
+            <a href="#reserve">{t("רוצים את הערב הזה? שומרים שולחן ←")}</a>
           </article>
         </div>
       </div>
@@ -307,6 +314,7 @@ const architectureProjects = [
 ];
 
 export function ArchitectureProjectExplorer() {
+  const { t } = useLanguage();
   const [active, setActive] = useState(0);
   const project = architectureProjects[active];
 
@@ -314,9 +322,9 @@ export function ArchitectureProjectExplorer() {
     <section className="arch-projects arch-project-explorer" id="projects" aria-labelledby="arch-projects-heading">
       <header className="arch-project-head">
         <h2 id="arch-projects-heading">Selected<br />Spaces / 03</h2>
-        <p id="method">בחרו פרויקט כדי לראות לא רק תמונה סופית, אלא את השאלה, המגבלה והמהלך התכנוני שהובילו אליה.</p>
+        <p id="method">{t("בחרו פרויקט כדי לראות לא רק תמונה סופית, אלא את השאלה, המגבלה והמהלך התכנוני שהובילו אליה.")}</p>
       </header>
-      <div className="arch-explorer-tabs" role="tablist" aria-label="בחירת פרויקט אדריכלי">
+      <div className="arch-explorer-tabs" role="tablist" aria-label={t("בחירת פרויקט אדריכלי")}>
         {architectureProjects.map((item, index) => (
           <button
             id={`arch-project-tab-${index}`}
@@ -330,22 +338,22 @@ export function ArchitectureProjectExplorer() {
             onKeyDown={(event) => moveTab(event, index, architectureProjects.length, setActive, "arch-project-tab")}
             key={item.name}
           >
-            <span>0{index + 1}</span><strong>{item.name}</strong><small>{item.label} / {item.location}</small>
+            <span>0{index + 1}</span><strong>{t(item.name)}</strong><small>{t(item.label)} / {t(item.location)}</small>
           </button>
         ))}
       </div>
       <article key={active} className="arch-explorer-panel" id="arch-project-panel" role="tabpanel" aria-labelledby={`arch-project-tab-${active}`}>
         <div className="arch-explorer-media">
           {project.motion ? (
-            <><img src={project.image} alt={project.alt} /><video key={project.motion} autoPlay muted loop playsInline preload="metadata" poster={project.image} aria-hidden="true"><source src={project.motion} type="video/mp4" /></video></>
-          ) : <img src={project.image} alt={project.alt} />}
+            <><img src={project.image} alt={t(project.alt)} /><video key={project.motion} autoPlay muted loop playsInline preload="metadata" poster={project.image} aria-hidden="true"><source src={project.motion} type="video/mp4" /></video></>
+          ) : <img src={project.image} alt={t(project.alt)} />}
           <span>PROJECT / 0{active + 1}</span>
-          <h3>{project.name}</h3>
-          <p>{project.summary}</p>
+          <h3>{t(project.name)}</h3>
+          <p>{t(project.summary)}</p>
         </div>
         <div className="arch-explorer-facts">
-          {project.facts.map(([term, value], index) => <div key={term}><span>0{index + 1} / {term}</span><strong>{value}</strong></div>)}
-          <a href="#case-study">למקרה הבוחן המלא ←</a>
+          {project.facts.map(([term, value], index) => <div key={term}><span>0{index + 1} / {term}</span><strong>{t(value)}</strong></div>)}
+          <a href="#case-study">{t("למקרה הבוחן המלא ←")}</a>
         </div>
       </article>
     </section>
@@ -364,6 +372,7 @@ const dentalTimeOptions: ChoiceOption[] = [
 ];
 
 export function DentalBookingDemo() {
+  const { t } = useLanguage();
   const [visit, setVisit] = useState(dentalVisitOptions[0].value);
   const [time, setTime] = useState(dentalTimeOptions[0].value);
   const [confirmed, setConfirmed] = useState(false);
@@ -375,20 +384,20 @@ export function DentalBookingDemo() {
     <section className="dental-appointment dental-booking" id="appointment" aria-labelledby="dental-booking-heading">
       <div className="dental-booking-heading">
         <span>BOOKING DEMO / 03 STEPS</span>
-        <h2 id="dental-booking-heading">מתחילים בבדיקה.<br />לא בהחלטה גדולה.</h2>
-        <p>דוגמת הזמנה שמבקשת רק את ההחלטות הנחוצות עכשיו, מציגה סיכום לפני פרטים אישיים ומבהירה מה יקרה בהמשך.</p>
-        <ol aria-label="שלבי קביעת הבדיקה"><li className="active"><span>01</span>סוג פגישה</li><li><span>02</span>מועד נוח</li><li><span>03</span>אישור פרטים</li></ol>
+        <h2 id="dental-booking-heading">{t("מתחילים בבדיקה.")}<br />{t("לא בהחלטה גדולה.")}</h2>
+        <p>{t("דוגמת הזמנה שמבקשת רק את ההחלטות הנחוצות עכשיו, מציגה סיכום לפני פרטים אישיים ומבהירה מה יקרה בהמשך.")}</p>
+        <ol aria-label={t("שלבי קביעת הבדיקה")}><li className="active"><span>01</span>{t("סוג פגישה")}</li><li><span>02</span>{t("מועד נוח")}</li><li><span>03</span>{t("אישור פרטים")}</li></ol>
       </div>
-      <form className="dental-booking-form" onSubmit={submit} aria-label="הדגמת קביעת בדיקה">
+      <form className="dental-booking-form" onSubmit={submit} aria-label={t("הדגמת קביעת בדיקה")}>
         <ChoiceGroup legend="מה תרצו לקבוע?" name="dental-visit" options={dentalVisitOptions} value={visit} onChange={changeVisit} />
         <ChoiceGroup legend="איזה מועד מתאים?" name="dental-time" options={dentalTimeOptions} value={time} onChange={changeTime} />
         <aside className="dental-booking-summary" aria-live="polite">
-          <span>הסיכום שלכם</span>
-          <strong>{visit}</strong>
-          <dl><div><dt>מועד</dt><dd>{time}</dd></div><div><dt>משך</dt><dd>45 דקות</dd></div><div><dt>התחייבות</dt><dd>אין</dd></div></dl>
-          <button type="submit">{confirmed ? "השלב הבא מוכן ✓" : "ממשיכים לאישור פרטים ←"}</button>
-          {confirmed && <p className="concept-demo-success" role="status">הבחירה נשמרה בדוגמה. באתר פעיל, רק עכשיו מבקשים שם וטלפון ושולחים אישור מסודר.</p>}
-          <small>הדגמת UX בלבד · לא נקבע תור ולא נאספים פרטים.</small>
+          <span>{t("הסיכום שלכם")}</span>
+          <strong>{t(visit)}</strong>
+          <dl><div><dt>{t("מועד")}</dt><dd>{t(time)}</dd></div><div><dt>{t("משך")}</dt><dd>{t("45 דקות")}</dd></div><div><dt>{t("התחייבות")}</dt><dd>{t("אין")}</dd></div></dl>
+          <button type="submit">{confirmed ? t("השלב הבא מוכן ✓") : t("ממשיכים לאישור פרטים ←")}</button>
+          {confirmed && <p className="concept-demo-success" role="status">{t("הבחירה נשמרה בדוגמה. באתר פעיל, רק עכשיו מבקשים שם וטלפון ושולחים אישור מסודר.")}</p>}
+          <small>{t("הדגמת UX בלבד · לא נקבע תור ולא נאספים פרטים.")}</small>
         </aside>
       </form>
     </section>
@@ -412,6 +421,7 @@ const seatingOptions: ChoiceOption[] = [
 ];
 
 export function RestaurantReservationDemo() {
+  const { t } = useLanguage();
   const [party, setParty] = useState(partyOptions[0].value);
   const [evening, setEvening] = useState(eveningOptions[1].value);
   const [seating, setSeating] = useState(seatingOptions[1].value);
@@ -423,11 +433,11 @@ export function RestaurantReservationDemo() {
     <section className="restaurant-reservation-panel restaurant-booking" id="reserve" aria-labelledby="restaurant-booking-heading">
       <div className="restaurant-reservation-heading">
         <span>RESERVATION FLOW / LIVE DEMO</span>
-        <h2 id="restaurant-booking-heading">שולחן טוב מתחיל<br />בהזמנה ברורה.</h2>
-        <p>במקום טופס ארוך, בוחרים שלוש החלטות קצרות ורואים את כל התנאים לפני שמוסרים פרטים.</p>
+        <h2 id="restaurant-booking-heading">{t("שולחן טוב מתחיל")}<br />{t("בהזמנה ברורה.")}</h2>
+        <p>{t("במקום טופס ארוך, בוחרים שלוש החלטות קצרות ורואים את כל התנאים לפני שמוסרים פרטים.")}</p>
       </div>
-      <ol className="restaurant-reservation-steps"><li><span>1</span><strong>בוחרים הרכב</strong><small>רק מה שמשנה זמינות</small></li><li><span>2</span><strong>רואים זמן ומיקום</strong><small>בלי הפתעות באישור</small></li><li><span>3</span><strong>מאשרים פרטים</strong><small>רגישויות ונגישות בסוף</small></li></ol>
-      <form className="restaurant-booking-form" onSubmit={submit} aria-label="הדגמת שמירת שולחן">
+      <ol className="restaurant-reservation-steps"><li><span>1</span><strong>{t("בוחרים הרכב")}</strong><small>{t("רק מה שמשנה זמינות")}</small></li><li><span>2</span><strong>{t("רואים זמן ומיקום")}</strong><small>{t("בלי הפתעות באישור")}</small></li><li><span>3</span><strong>{t("מאשרים פרטים")}</strong><small>{t("רגישויות ונגישות בסוף")}</small></li></ol>
+      <form className="restaurant-booking-form" onSubmit={submit} aria-label={t("הדגמת שמירת שולחן")}>
         <div className="restaurant-booking-choices">
           <ChoiceGroup legend="כמה מגיעים?" name="restaurant-party" options={partyOptions} value={party} onChange={update(setParty)} />
           <ChoiceGroup legend="מתי?" name="restaurant-evening" options={eveningOptions} value={evening} onChange={update(setEvening)} />
@@ -435,12 +445,12 @@ export function RestaurantReservationDemo() {
         </div>
         <aside className="restaurant-booking-summary" aria-live="polite">
           <span>NURA / YOUR EVENING</span>
-          <strong>{evening}</strong>
-          <p>{party}<br />{seating}</p>
-          <ul><li>משך שולחן: שעתיים</li><li>רגישויות מוסיפים לפני האישור</li><li>אפשר לעדכן דרך קישור האישור</li></ul>
-          <button type="submit">{confirmed ? "השולחן מוכן לאישור ✓" : "ממשיכים לפרטים ←"}</button>
-          {confirmed && <p className="concept-demo-success" role="status">הזמן נשמר בדוגמה. באתר פעיל, השלב הבא אוסף פרטי קשר ומציג את מדיניות הביטול לפני האישור.</p>}
-          <small>הדגמת UX בלבד · לא נשלחת הזמנה ולא נשמרים פרטים.</small>
+          <strong>{t(evening)}</strong>
+          <p>{t(party)}<br />{t(seating)}</p>
+          <ul><li>{t("משך שולחן: שעתיים")}</li><li>{t("רגישויות מוסיפים לפני האישור")}</li><li>{t("אפשר לעדכן דרך קישור האישור")}</li></ul>
+          <button type="submit">{confirmed ? t("השולחן מוכן לאישור ✓") : t("ממשיכים לפרטים ←")}</button>
+          {confirmed && <p className="concept-demo-success" role="status">{t("הזמן נשמר בדוגמה. באתר פעיל, השלב הבא אוסף פרטי קשר ומציג את מדיניות הביטול לפני האישור.")}</p>}
+          <small>{t("הדגמת UX בלבד · לא נשלחת הזמנה ולא נשמרים פרטים.")}</small>
         </aside>
       </form>
     </section>
@@ -464,6 +474,7 @@ const projectNeedOptions: ChoiceOption[] = [
 ];
 
 export function ArchitectureInquiryDemo() {
+  const { t } = useLanguage();
   const [type, setType] = useState(projectTypeOptions[0].value);
   const [stage, setStage] = useState(projectStageOptions[1].value);
   const [need, setNeed] = useState(projectNeedOptions[0].value);
@@ -475,10 +486,10 @@ export function ArchitectureInquiryDemo() {
     <section className="arch-contact arch-inquiry" id="contact" aria-labelledby="arch-inquiry-heading">
       <div className="arch-inquiry-heading">
         <span>PROJECT INQUIRY / START HERE</span>
-        <h2 id="arch-inquiry-heading">לפני השיחה,<br />בונים בריף קצר.</h2>
-        <p>השאלות הראשונות לא מבקשות לספר הכול. הן עוזרות לסטודיו להבין התאמה ולחזור עם האדם והצעד הנכונים.</p>
+        <h2 id="arch-inquiry-heading">{t("לפני השיחה,")}<br />{t("בונים בריף קצר.")}</h2>
+        <p>{t("השאלות הראשונות לא מבקשות לספר הכול. הן עוזרות לסטודיו להבין התאמה ולחזור עם האדם והצעד הנכונים.")}</p>
       </div>
-      <form className="arch-inquiry-form" onSubmit={submit} aria-label="הדגמת בניית בריף לפרויקט">
+      <form className="arch-inquiry-form" onSubmit={submit} aria-label={t("הדגמת בניית בריף לפרויקט")}>
         <div className="arch-inquiry-choices">
           <ChoiceGroup legend="מה מתכננים?" name="architecture-type" options={projectTypeOptions} value={type} onChange={update(setType)} />
           <ChoiceGroup legend="באיזה שלב?" name="architecture-stage" options={projectStageOptions} value={stage} onChange={update(setStage)} />
@@ -486,11 +497,11 @@ export function ArchitectureInquiryDemo() {
         </div>
         <aside className="arch-inquiry-summary" aria-live="polite">
           <span>KAV / PROJECT BRIEF 01</span>
-          <strong>{type}</strong>
-          <dl><div><dt>שלב</dt><dd>{stage}</dd></div><div><dt>צורך</dt><dd>{need}</dd></div><div><dt>הצעד הבא</dt><dd>שיחת היכרות ממוקדת</dd></div></dl>
-          <button type="submit">{confirmed ? "הבריף לדוגמה מוכן ✓" : "יוצרים בריף לדוגמה ←"}</button>
-          {confirmed && <p className="concept-demo-success" role="status">הבריף מוכן. באתר פעיל, רק עכשיו מוסיפים מיקום, טווח שטח ופרטי קשר — בלי להקליד הכול מחדש.</p>}
-          <small>הדגמת UX בלבד · לא נשלחת פנייה ולא נשמרים פרטים.</small>
+          <strong>{t(type)}</strong>
+          <dl><div><dt>{t("שלב")}</dt><dd>{t(stage)}</dd></div><div><dt>{t("צורך")}</dt><dd>{t(need)}</dd></div><div><dt>{t("הצעד הבא")}</dt><dd>{t("שיחת היכרות ממוקדת")}</dd></div></dl>
+          <button type="submit">{confirmed ? t("הבריף לדוגמה מוכן ✓") : t("יוצרים בריף לדוגמה ←")}</button>
+          {confirmed && <p className="concept-demo-success" role="status">{t("הבריף מוכן. באתר פעיל, רק עכשיו מוסיפים מיקום, טווח שטח ופרטי קשר — בלי להקליד הכול מחדש.")}</p>}
+          <small>{t("הדגמת UX בלבד · לא נשלחת פנייה ולא נשמרים פרטים.")}</small>
         </aside>
       </form>
     </section>

@@ -8,13 +8,18 @@ async function source(path) {
   return readFile(new URL(path, root), "utf8");
 }
 
-test("keeps the customer experience Hebrew and RTL", async () => {
-  const [page, layout] = await Promise.all([
+test("supports professional Hebrew and English with synchronized RTL and LTR", async () => {
+  const [page, layout, i18n, styles] = await Promise.all([
     source("app/page.tsx"),
     source("app/layout.tsx"),
+    source("app/i18n.tsx"),
+    source("app/globals.css"),
   ]);
 
-  assert.match(layout, /<html lang="he" dir="rtl">/);
+  assert.match(layout, /<html lang={initialLanguage} dir={direction}>/);
+  assert.match(layout, /site-language/);
+  assert.match(layout, /<LanguageProvider initialLanguage={initialLanguage}>/);
+  assert.match(layout, /Michael \| Focused Wix fixes for businesses/);
   assert.match(layout, /michael-wix-fix\.michaelmishaev\.chatgpt\.site/);
   assert.match(layout, /summary_large_image/);
   assert.match(layout, /\/og\.png/);
@@ -24,6 +29,16 @@ test("keeps the customer experience Hebrew and RTL", async () => {
   assert.match(page, /חשבונית/);
   assert.match(page, /055-503-0766/);
   assert.match(page, /345287biz@gmail\.com/);
+  assert.match(page, /<LanguageSwitcher \/>/);
+  assert.match(i18n, /role="group" aria-label={label}/);
+  assert.match(i18n, /aria-pressed={language === "he"}/);
+  assert.match(i18n, /aria-pressed={language === "en"}/);
+  assert.match(i18n, /Your Wix site/);
+  assert.match(i18n, /UX demonstration only/);
+  assert.match(i18n, /document\.documentElement\.dir/);
+  assert.match(styles, /\.language-switcher-indicator/);
+  assert.match(styles, /html\[dir="ltr"\] \.hero-copy/);
+  assert.match(styles, /prefers-reduced-motion/);
 });
 
 test("includes the interactive proof and low-risk trust path", async () => {
@@ -38,7 +53,7 @@ test("includes the interactive proof and low-risk trust path", async () => {
   assert.match(page, /onInput=/);
   assert.match(page, /onPointerMove=\{handleComparisonPointerMove\}/);
   assert.match(page, /onPointerDown=\{handleComparisonPointerDown\}/);
-  assert.match(page, /aria-label="השוואה בין האתר לפני ואחרי"/);
+  assert.match(page, /aria-label={t\("השוואה בין האתר לפני ואחרי"\)\}/);
   assert.match(page, /aria-valuetext=/);
   assert.match(page, /<details>/);
   assert.match(page, /לא צריך סיסמה/);
@@ -122,7 +137,7 @@ test("presents three clearly disclosed, distinct interactive portfolio concept r
 
   assert.match(landing, /\/portfolio\/\$\{concept\.id\}/);
   assert.match(landing, /עבודות קונספט לתיק העבודות/);
-  assert.match(landing, /role="tablist" aria-label="בחירת דף קונספט"/);
+  assert.match(landing, /role="tablist" aria-label={t\("בחירת דף קונספט"\)\}/);
   assert.match(landing, /portfolio-feature/);
 
   for (const page of [dental, restaurant, architecture]) {
@@ -132,6 +147,8 @@ test("presents three clearly disclosed, distinct interactive portfolio concept r
     assert.match(page, /autoPlay muted loop playsInline preload="metadata" poster="\/media\/portfolio-[^"]+-poster\.webp" aria-hidden="true"/);
     assert.match(page, /className="concept-progress"/);
     assert.match(page, /<ConceptJourneyNav/);
+    assert.match(page, /<LanguageSwitcher \/>/);
+    assert.match(page, /dir={direction}/);
   }
 
   assert.match(dental, /portfolio-dental\.mp4/);
@@ -160,9 +177,9 @@ test("presents three clearly disclosed, distinct interactive portfolio concept r
   assert.match(explorers, /architecture-studio\.webp/);
   assert.match(explorers, /restaurant-tomato-motion\.mp4/);
   assert.match(explorers, /architecture-house-motion\.mp4/);
-  assert.match(explorers, /role="tablist" aria-label="בחירת מטרת הפגישה"/);
-  assert.match(explorers, /role="tablist" aria-label="בחירת רגע בארוחה"/);
-  assert.match(explorers, /role="tablist" aria-label="בחירת פרויקט אדריכלי"/);
+  assert.match(explorers, /role="tablist" aria-label={t\("בחירת מטרת הפגישה"\)\}/);
+  assert.match(explorers, /role="tablist" aria-label={t\("בחירת רגע בארוחה"\)\}/);
+  assert.match(explorers, /role="tablist" aria-label={t\("בחירת פרויקט אדריכלי"\)\}/);
   assert.match(explorers, /RESERVATION FLOW \/ LIVE DEMO/);
   assert.match(explorers, /PROJECT INQUIRY \/ START HERE/);
   assert.match(explorers, /aria-current=\{active === item\.href \? "location" : undefined\}/);

@@ -9,13 +9,17 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { LanguageSwitcher, useLanguage } from "./i18n";
 
 const MIN_REVEAL = 0;
 const MAX_REVEAL = 100;
 
 const whatsappNumber = "972555030766";
 const makeWhatsappUrl = (message: string) => `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
-const whatsappUrl = makeWhatsappUrl("שלום מיכאל, אשמח לשלוח את אתר ה-Wix שלי לבדיקה ראשונית ולקבל המלצה ממוקדת.");
+const defaultWhatsappMessages = {
+  he: "שלום מיכאל, אשמח לשלוח את אתר ה-Wix שלי לבדיקה ראשונית ולקבל המלצה ממוקדת.",
+  en: "Hi Michael, I would like to send my Wix site for an initial review and receive a focused recommendation.",
+};
 
 const examples = [
   {
@@ -163,6 +167,7 @@ const scopeOptions = [
 ];
 
 function QuickDiagnostic({ onVisibilityChange }: { onVisibilityChange?: (visible: boolean) => void }) {
+  const { language, t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [selectedIssues, setSelectedIssues] = useState<string[]>([]);
@@ -207,19 +212,21 @@ function QuickDiagnostic({ onVisibilityChange }: { onVisibilityChange?: (visible
   const result = diagnosticResults[Math.min(selectedIssues.length, diagnosticResults.length - 1)];
   const selectedLabels = auditOptions
     .filter((item) => selectedIssues.includes(item.id))
-    .map((item) => item.label);
+    .map((item) => t(item.label));
   const preparedWhatsappUrl = makeWhatsappUrl(
-    `שלום מיכאל, השלמתי את בדיקת הבזק וסימנתי: ${selectedLabels.join("; ")}. אשמח לשלוח קישור לאבחון ראשוני ולבדוק התאמה לספרינט.`,
+    language === "he"
+      ? `שלום מיכאל, השלמתי את בדיקת הבזק וסימנתי: ${selectedLabels.join("; ")}. אשמח לשלוח קישור לאבחון ראשוני ולבדוק התאמה לספרינט.`
+      : `Hi Michael, I completed the quick check and selected: ${selectedLabels.join("; ")}. I would like to send a link for an initial review and check whether a focused sprint is suitable.`,
   );
 
   return (
     <section ref={sectionRef} className="diagnostic-section" id="diagnostic" aria-labelledby="diagnostic-heading">
       <div className="diagnostic-intro">
         <div>
-          <p className="eyebrow">בדיקת בזק · 60 שניות</p>
-          <h2 id="diagnostic-heading">סמנו מה לא עובד.<br />קבלו פנייה מוכנה.</h2>
+          <p className="eyebrow">{t("בדיקת בזק · 60 שניות")}</p>
+          <h2 id="diagnostic-heading">{t("סמנו מה לא עובד.")}<br />{t("קבלו פנייה מוכנה.")}</h2>
         </div>
-        <p>בחרו את הסימנים שמופיעים באתר שלכם. מיד תקבלו כיוון ראשוני והודעת ווטסאפ מסודרת שאפשר לשלוח לבדיקה — בלי טופס ובלי הרשמה.</p>
+        <p>{t("בחרו את הסימנים שמופיעים באתר שלכם. מיד תקבלו כיוון ראשוני והודעת ווטסאפ מסודרת שאפשר לשלוח לבדיקה — בלי טופס ובלי הרשמה.")}</p>
       </div>
 
       <div className="diagnostic-shell">
@@ -239,18 +246,18 @@ function QuickDiagnostic({ onVisibilityChange }: { onVisibilityChange?: (visible
           </video>
           <div className="diagnostic-visual-shade" />
           <div className="diagnostic-visual-copy">
-            <span>הבדיקה נשארת אצלכם</span>
-            <h3>מסימן קטן<br />לבקשה ברורה.</h3>
-            <p>הווידאו נוצר ב־Higgsfield וממחיש מעבר ממסך עמוס למערכת מסודרת. הוא אינו מוצג כעבודת לקוח.</p>
+            <span>{t("הבדיקה נשארת אצלכם")}</span>
+            <h3>{t("מסימן קטן")}<br />{t("לבקשה ברורה.")}</h3>
+            <p>{t("הווידאו נוצר ב־Higgsfield וממחיש מעבר ממסך עמוס למערכת מסודרת. הוא אינו מוצג כעבודת לקוח.")}</p>
           </div>
-          <div className="diagnostic-assurances" aria-label="עקרונות בדיקת הבזק">
-            <span>ללא סיסמה</span><span>ללא שליחה אוטומטית</span><span>תוצאה מיידית</span>
+          <div className="diagnostic-assurances" aria-label={t("עקרונות בדיקת הבזק")}>
+            <span>{t("ללא סיסמה")}</span><span>{t("ללא שליחה אוטומטית")}</span><span>{t("תוצאה מיידית")}</span>
           </div>
         </div>
 
         <div className="diagnostic-form">
           <fieldset>
-            <legend>סמנו את כל מה שמתאים</legend>
+            <legend>{t("סמנו את כל מה שמתאים")}</legend>
             <div className="diagnostic-options">
               {auditOptions.map((option, index) => {
                 const selected = selectedIssues.includes(option.id);
@@ -262,8 +269,8 @@ function QuickDiagnostic({ onVisibilityChange }: { onVisibilityChange?: (visible
                       onChange={() => toggleIssue(option.id)}
                     />
                     <span className="diagnostic-option-number">0{index + 1}</span>
-                    <span className="diagnostic-option-copy"><strong>{option.label}</strong><small>{option.detail}</small></span>
-                    <span className="diagnostic-option-state">{selected ? "נבחר" : "לבחירה"}</span>
+                    <span className="diagnostic-option-copy"><strong>{t(option.label)}</strong><small>{t(option.detail)}</small></span>
+                    <span className="diagnostic-option-state">{selected ? t("נבחר") : t("לבחירה")}</span>
                   </label>
                 );
               })}
@@ -272,17 +279,17 @@ function QuickDiagnostic({ onVisibilityChange }: { onVisibilityChange?: (visible
 
           <div className="diagnostic-result" aria-live="polite" data-testid="diagnostic-result">
             <div className="diagnostic-result-copy">
-              <span>{result.eyebrow}</span>
-              <h3>{result.title}</h3>
-              <p>{result.text}</p>
+              <span>{t(result.eyebrow)}</span>
+              <h3>{t(result.title)}</h3>
+              <p>{t(result.text)}</p>
             </div>
             <div className="diagnostic-result-actions">
               {selectedIssues.length > 0 ? (
-                <a className="button button-accent" href={preparedWhatsappUrl} target="_blank" rel="noreferrer">פתחו פנייה מוכנה בווטסאפ</a>
+                <a className="button button-accent" href={preparedWhatsappUrl} target="_blank" rel="noreferrer">{t("פתחו פנייה מוכנה בווטסאפ")}</a>
               ) : (
-                <span className="diagnostic-empty-action">סמנו לפחות בעיה אחת כדי להכין פנייה</span>
+                <span className="diagnostic-empty-action">{t("סמנו לפחות בעיה אחת כדי להכין פנייה")}</span>
               )}
-              <button type="button" onClick={() => setSelectedIssues([])} disabled={selectedIssues.length === 0}>ניקוי הבחירה</button>
+              <button type="button" onClick={() => setSelectedIssues([])} disabled={selectedIssues.length === 0}>{t("ניקוי הבחירה")}</button>
             </div>
           </div>
         </div>
@@ -292,14 +299,17 @@ function QuickDiagnostic({ onVisibilityChange }: { onVisibilityChange?: (visible
 }
 
 function ScopeMatcher() {
+  const { language, t } = useLanguage();
   const [activeScope, setActiveScope] = useState(0);
   const scope = scopeOptions[activeScope];
 
   const selectScope = (index: number) => setActiveScope(index);
   const handleScopeKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
     let nextIndex: number | null = null;
-    if (event.key === "ArrowLeft") nextIndex = (index + 1) % scopeOptions.length;
-    if (event.key === "ArrowRight") nextIndex = (index - 1 + scopeOptions.length) % scopeOptions.length;
+    const forwardKey = language === "he" ? "ArrowLeft" : "ArrowRight";
+    const backKey = language === "he" ? "ArrowRight" : "ArrowLeft";
+    if (event.key === forwardKey) nextIndex = (index + 1) % scopeOptions.length;
+    if (event.key === backKey) nextIndex = (index - 1 + scopeOptions.length) % scopeOptions.length;
     if (event.key === "Home") nextIndex = 0;
     if (event.key === "End") nextIndex = scopeOptions.length - 1;
     if (nextIndex === null) return;
@@ -308,11 +318,13 @@ function ScopeMatcher() {
     selectScope(nextIndex);
     document.getElementById(`scope-tab-${scopeOptions[nextIndex].id}`)?.focus();
   };
-  const scopeWhatsappUrl = makeWhatsappUrl(`שלום מיכאל, אני מעוניין לבדוק התאמה לספרינט בנושא: ${scope.label}. אשמח לשלוח קישור לאבחון ראשוני.`);
+  const scopeWhatsappUrl = makeWhatsappUrl(language === "he"
+    ? `שלום מיכאל, אני מעוניין לבדוק התאמה לספרינט בנושא: ${scope.label}. אשמח לשלוח קישור לאבחון ראשוני.`
+    : `Hi Michael, I would like to check whether a focused sprint is suitable for: ${t(scope.label)}. I can send a link for an initial review.`);
 
   return (
     <div className="scope-matcher">
-      <div className="scope-tabs" role="tablist" aria-label="בחירת סוג הספרינט">
+      <div className="scope-tabs" role="tablist" aria-label={t("בחירת סוג הספרינט")}>
         {scopeOptions.map((item, index) => (
           <button
             id={`scope-tab-${item.id}`}
@@ -326,34 +338,35 @@ function ScopeMatcher() {
             onKeyDown={(event) => handleScopeKeyDown(event, index)}
             key={item.id}
           >
-            <span>0{index + 1}</span>{item.label}
+            <span>0{index + 1}</span>{t(item.label)}
           </button>
         ))}
       </div>
 
       <div id="scope-panel" className="scope-panel" role="tabpanel" aria-labelledby={`scope-tab-${scope.id}`} data-testid="scope-panel">
         <div className="scope-panel-heading">
-          <span>מתאים בדרך כלל לספרינט</span>
-          <h3>{scope.title}</h3>
-          <p>{scope.result}</p>
+          <span>{t("מתאים בדרך כלל לספרינט")}</span>
+          <h3>{t(scope.title)}</h3>
+          <p>{t(scope.result)}</p>
         </div>
         <div className="scope-panel-grid">
           <div>
-            <strong>מה כלול</strong>
-            <ol>{scope.included.map((item, index) => <li key={item}><span>0{index + 1}</span>{item}</li>)}</ol>
+            <strong>{t("מה כלול")}</strong>
+            <ol>{scope.included.map((item, index) => <li key={item}><span>0{index + 1}</span>{t(item)}</li>)}</ol>
           </div>
           <aside>
-            <strong>הגבול הברור</strong>
-            <p>{scope.boundary}</p>
+            <strong>{t("הגבול הברור")}</strong>
+            <p>{t(scope.boundary)}</p>
           </aside>
         </div>
-        <a className="button button-dark" href={scopeWhatsappUrl} target="_blank" rel="noreferrer">בדקו אם זה מתאים לאתר שלכם</a>
+        <a className="button button-dark" href={scopeWhatsappUrl} target="_blank" rel="noreferrer">{t("בדקו אם זה מתאים לאתר שלכם")}</a>
       </div>
     </div>
   );
 }
 
 function ScrollFilm({ onVisibilityChange }: { onVisibilityChange?: (visible: boolean) => void }) {
+  const { t } = useLanguage();
   const sectionRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [activeChapter, setActiveChapter] = useState(0);
@@ -435,7 +448,7 @@ function ScrollFilm({ onVisibilityChange }: { onVisibilityChange?: (visible: boo
       ref={sectionRef}
       className="scroll-film"
       id="proof-motion"
-      aria-label="תהליך העבודה בתנועה"
+      aria-label={t("תהליך העבודה בתנועה")}
       style={{ "--film-progress": 0 } as CSSProperties}
     >
       <div className="scroll-film-sticky">
@@ -456,14 +469,14 @@ function ScrollFilm({ onVisibilityChange }: { onVisibilityChange?: (visible: boo
         <div className="scroll-film-overlay" />
         <div className="scroll-film-layout">
           <div className="scroll-film-heading">
-            <p className="eyebrow eyebrow-accent">גללו כדי לראות את התהליך</p>
-            <h2>לא מבקשים מכם להאמין.<br />מראים בדיוק מה השתנה.</h2>
+            <p className="eyebrow eyebrow-accent">{t("גללו כדי לראות את התהליך")}</p>
+            <h2>{t("לא מבקשים מכם להאמין.")}<br />{t("מראים בדיוק מה השתנה.")}</h2>
           </div>
-          <ol className="scroll-film-chapters" aria-label="שלבי העבודה">
+          <ol className="scroll-film-chapters" aria-label={t("שלבי העבודה")}>
             {scrollFilmChapters.map((chapter, index) => (
               <li className={activeChapter === index ? "active" : ""} aria-current={activeChapter === index ? "step" : undefined} key={chapter.number}>
                 <span>{chapter.number}</span>
-                <div><h3>{chapter.title}</h3><p>{chapter.text}</p></div>
+                <div><h3>{t(chapter.title)}</h3><p>{t(chapter.text)}</p></div>
               </li>
             ))}
           </ol>
@@ -478,16 +491,18 @@ function ScrollFilm({ onVisibilityChange }: { onVisibilityChange?: (visible: boo
 }
 
 function LiveSiteScan() {
+  const { language, t } = useLanguage();
+  const whatsappUrl = makeWhatsappUrl(defaultWhatsappMessages[language]);
   return (
     <section className="signal-section" aria-labelledby="signal-heading">
       <div className="signal-copy">
-        <p className="eyebrow eyebrow-accent">בדיקה ממוקדת · תמונת מצב ברורה</p>
-        <h2 id="signal-heading">שולחים קישור.<br />מקבלים כיוון לפעולה.</h2>
-        <p>אני עובר על המסלול הציבורי, מזהה את נקודות החיכוך ומחזיר תשובה עניינית: מה כדאי לתקן עכשיו, מה יכול לחכות ומה העלות לפני שמתחילים.</p>
+        <p className="eyebrow eyebrow-accent">{t("בדיקה ממוקדת · תמונת מצב ברורה")}</p>
+        <h2 id="signal-heading">{t("שולחים קישור.")}<br />{t("מקבלים כיוון לפעולה.")}</h2>
+        <p>{t("אני עובר על המסלול הציבורי, מזהה את נקודות החיכוך ומחזיר תשובה עניינית: מה כדאי לתקן עכשיו, מה יכול לחכות ומה העלות לפני שמתחילים.")}</p>
         <a className="button button-accent" href={whatsappUrl} target="_blank" rel="noreferrer">
-          שלחו קישור לאבחון ראשוני <span aria-hidden="true">←</span>
+          {t("שלחו קישור לאבחון ראשוני")} <span aria-hidden="true">{language === "he" ? "←" : "→"}</span>
         </a>
-        <small>אין צורך בסיסמה · הבדיקה הראשונית ללא התחייבות</small>
+        <small>{t("אין צורך בסיסמה · הבדיקה הראשונית ללא התחייבות")}</small>
       </div>
 
       <div className="signal-visual" aria-hidden="true">
@@ -495,9 +510,9 @@ function LiveSiteScan() {
         <div className="signal-orbit signal-orbit-outer"><i /><i /><i /></div>
         <div className="signal-orbit signal-orbit-inner"><i /><i /></div>
         <div className="signal-core"><span>LIVE</span><strong>SCAN</strong><small>WIX / MOBILE / CTA</small></div>
-        <div className="signal-card signal-card-a"><span>01</span><strong>מסלול</strong><i /></div>
-        <div className="signal-card signal-card-b"><span>02</span><strong>שפה</strong><i /></div>
-        <div className="signal-card signal-card-c"><span>03</span><strong>פנייה</strong><i /></div>
+        <div className="signal-card signal-card-a"><span>01</span><strong>{t("מסלול")}</strong><i /></div>
+        <div className="signal-card signal-card-b"><span>02</span><strong>{t("שפה")}</strong><i /></div>
+        <div className="signal-card signal-card-c"><span>03</span><strong>{t("פנייה")}</strong><i /></div>
         <div className="signal-sweep" />
       </div>
     </section>
@@ -553,12 +568,15 @@ const portfolioConcepts = [
 ];
 
 function PortfolioConcepts() {
+  const { language, t } = useLanguage();
   const [activeConcept, setActiveConcept] = useState(0);
   const concept = portfolioConcepts[activeConcept];
   const selectByKey = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
     let next = index;
-    if (event.key === "ArrowLeft") next = (index + 1) % portfolioConcepts.length;
-    else if (event.key === "ArrowRight") next = (index - 1 + portfolioConcepts.length) % portfolioConcepts.length;
+    const forwardKey = language === "he" ? "ArrowLeft" : "ArrowRight";
+    const backKey = language === "he" ? "ArrowRight" : "ArrowLeft";
+    if (event.key === forwardKey) next = (index + 1) % portfolioConcepts.length;
+    else if (event.key === backKey) next = (index - 1 + portfolioConcepts.length) % portfolioConcepts.length;
     else if (event.key === "Home") next = 0;
     else if (event.key === "End") next = portfolioConcepts.length - 1;
     else return;
@@ -575,10 +593,10 @@ function PortfolioConcepts() {
   return (
     <section className={`portfolio-section portfolio-theme-${concept.id}`} id="portfolio" aria-labelledby="portfolio-heading" style={theme}>
       <div className="portfolio-heading">
-        <div><p className="eyebrow">תיק עבודות · חוויות אינטראקטיביות</p><h2 id="portfolio-heading">לא אותה תבנית.<br />החלטה אחרת לכל עסק.</h2></div>
-        <div className="portfolio-heading-note"><strong>בחרו עסק וגלו את ההיגיון שמאחורי העיצוב.</strong><p>כל קונספט משנה צבע, קצב, תוכן ופעולה מרכזית לפי השאלה שהלקוח צריך לפתור.</p></div>
+        <div><p className="eyebrow">{t("תיק עבודות · חוויות אינטראקטיביות")}</p><h2 id="portfolio-heading">{t("לא אותה תבנית.")}<br />{t("החלטה אחרת לכל עסק.")}</h2></div>
+        <div className="portfolio-heading-note"><strong>{t("בחרו עסק וגלו את ההיגיון שמאחורי העיצוב.")}</strong><p>{t("כל קונספט משנה צבע, קצב, תוכן ופעולה מרכזית לפי השאלה שהלקוח צריך לפתור.")}</p></div>
       </div>
-      <div className="portfolio-tabs" role="tablist" aria-label="בחירת דף קונספט">
+      <div className="portfolio-tabs" role="tablist" aria-label={t("בחירת דף קונספט")}>
         {portfolioConcepts.map((item, index) => (
           <button
             id={`portfolio-tab-${index}`}
@@ -592,7 +610,7 @@ function PortfolioConcepts() {
             onKeyDown={(event) => selectByKey(event, index)}
             key={item.id}
           >
-            <span>{item.index}</span><strong>{item.title}</strong><small>{item.category}</small><i aria-hidden="true">←</i>
+            <span>{item.index}</span><strong>{item.title}</strong><small>{t(item.category)}</small><i aria-hidden="true">{language === "he" ? "←" : "→"}</i>
           </button>
         ))}
       </div>
@@ -609,28 +627,30 @@ function PortfolioConcepts() {
           <img src={concept.poster} alt="" aria-hidden="true" />
           <video key={concept.video} muted loop autoPlay playsInline preload="metadata" poster={concept.poster} aria-hidden="true"><source src={concept.video} type="video/mp4" /></video>
           <span className="portfolio-feature-shade" />
-          <span className="portfolio-feature-top"><span>{concept.index} / SELECTED CONCEPT</span><span>דף מלא · גלילה · תנועה</span></span>
+          <span className="portfolio-feature-top"><span>{concept.index} / SELECTED CONCEPT</span><span>{t("דף מלא · גלילה · תנועה")}</span></span>
           <span className="portfolio-feature-copy">
-            <small>{concept.category}</small>
+            <small>{t(concept.category)}</small>
             <strong>{concept.title}</strong>
-            <p>{concept.description}</p>
-            <span>פתחו את החוויה המלאה <i aria-hidden="true">↗</i></span>
+            <p>{t(concept.description)}</p>
+            <span>{t("פתחו את החוויה המלאה")} <i aria-hidden="true">↗</i></span>
           </span>
         </a>
-        <aside className="portfolio-brief" aria-label={`עקרונות החוויה של ${concept.title}`}>
+        <aside className="portfolio-brief" aria-label={language === "he" ? `עקרונות החוויה של ${concept.title}` : `Experience principles for ${concept.title}`}>
           <div className="portfolio-brief-number"><span>{concept.index}</span><small>UX BRIEF</small></div>
-          <div><span>המטרה</span><h3>{concept.objective}</h3></div>
-          <div><span>מסלול ההחלטה</span><strong>{concept.flow}</strong></div>
-          <div><span>מה בנוי בפנים</span><ul>{concept.built.map((item) => <li key={item}>{item}</li>)}</ul></div>
-          <a href={`/portfolio/${concept.id}`}>צפו בכל העמוד ←</a>
+          <div><span>{t("המטרה")}</span><h3>{t(concept.objective)}</h3></div>
+          <div><span>{t("מסלול ההחלטה")}</span><strong>{t(concept.flow)}</strong></div>
+          <div><span>{t("מה בנוי בפנים")}</span><ul>{concept.built.map((item) => <li key={item}>{t(item)}</li>)}</ul></div>
+          <a href={`/portfolio/${concept.id}`}>{t("צפו בכל העמוד ←")}</a>
         </aside>
       </div>
-      <p className="portfolio-disclosure">העמודים הם עבודות קונספט לתיק העבודות ואינם מוצגים כאתרי לקוחות.</p>
+      <p className="portfolio-disclosure">{t("העמודים הם עבודות קונספט לתיק העבודות ואינם מוצגים כאתרי לקוחות.")}</p>
     </section>
   );
 }
 
 export default function Home() {
+  const { language, direction, t } = useLanguage();
+  const whatsappUrl = makeWhatsappUrl(defaultWhatsappMessages[language]);
   const closingRef = useRef<HTMLDivElement>(null);
   const offerRef = useRef<HTMLElement>(null);
   const comparisonRef = useRef<HTMLDivElement>(null);
@@ -755,8 +775,10 @@ export default function Home() {
 
   const handleTabKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
     let nextIndex: number | null = null;
-    if (event.key === "ArrowLeft") nextIndex = (index + 1) % examples.length;
-    if (event.key === "ArrowRight") nextIndex = (index - 1 + examples.length) % examples.length;
+    const forwardKey = language === "he" ? "ArrowLeft" : "ArrowRight";
+    const backKey = language === "he" ? "ArrowRight" : "ArrowLeft";
+    if (event.key === forwardKey) nextIndex = (index + 1) % examples.length;
+    if (event.key === backKey) nextIndex = (index - 1 + examples.length) % examples.length;
     if (event.key === "Home") nextIndex = 0;
     if (event.key === "End") nextIndex = examples.length - 1;
     if (nextIndex === null) return;
@@ -767,20 +789,21 @@ export default function Home() {
   };
 
   return (
-    <main>
-      <a className="skip-link" href="#content">דילוג לתוכן</a>
+    <main dir={direction}>
+      <a className="skip-link" href="#content">{t("דילוג לתוכן")}</a>
 
-      <header className="site-header" aria-label="כותרת האתר">
-        <a className="brand" href="#top" aria-label="מיכאל — תיקוני אתרי וויקס">
-          <span className="brand-mark">מ</span>
-          <span><strong>מיכאל</strong><small>תיקוני אתרי וויקס</small></span>
+      <header className="site-header" aria-label={t("כותרת האתר")}>
+        <a className="brand" href="#top" aria-label={t("מיכאל — תיקוני אתרי וויקס")}>
+          <span className="brand-mark">{language === "he" ? "מ" : "M"}</span>
+          <span><strong>{t("מיכאל")}</strong><small>{t("תיקוני אתרי וויקס")}</small></span>
         </a>
-        <nav aria-label="ניווט ראשי">
-          <a href="#work">הדגמה חיה</a>
-          <a href="#diagnostic">בדיקת בזק</a>
-          <a href="#process">איך זה עובד</a>
-          <a href="#price">מה מקבלים</a>
-          <a className="nav-cta" href={whatsappUrl} target="_blank" rel="noreferrer">שלחו אתר לבדיקה</a>
+        <nav aria-label={t("ניווט ראשי")}>
+          <a href="#work">{t("הדגמה חיה")}</a>
+          <a href="#diagnostic">{t("בדיקת בזק")}</a>
+          <a href="#process">{t("איך זה עובד")}</a>
+          <a href="#price">{t("מה מקבלים")}</a>
+          <LanguageSwitcher />
+          <a className="nav-cta" href={whatsappUrl} target="_blank" rel="noreferrer">{t("שלחו אתר לבדיקה")}</a>
         </nav>
       </header>
 
@@ -789,39 +812,39 @@ export default function Home() {
           <img
             className="hero-media"
             src="/media/hero-studio.webp"
-            alt="סביבת עבודה לעיצוב ותיקון אתרים עם מחשב וטלפון"
+            alt={t("סביבת עבודה לעיצוב ותיקון אתרים עם מחשב וטלפון")}
           />
           <div className="hero-shade" />
           <div className="hero-copy">
-            <p className="eyebrow eyebrow-light"><span />תיקון ממוקד לאתר קיים</p>
-            <h1>אתר ה-Wix שלכם<br /><em>יכול לעבוד מדויק יותר</em><br />כבר בתוך 48 שעות.</h1>
-            <p className="hero-lead">שלחו קישור וקבלו אבחון ממוקד לשאריות תבנית, ערבוב שפות ומסלולי קשר שמפספסים פניות — עם מחיר קבוע וברור לפני שמתחילים.</p>
+            <p className="eyebrow eyebrow-light"><span />{t("תיקון ממוקד לאתר קיים")}</p>
+            <h1>{t("אתר ה-Wix שלכם")}<br /><em>{t("יכול לעבוד מדויק יותר")}</em><br />{t("כבר בתוך 48 שעות.")}</h1>
+            <p className="hero-lead">{t("שלחו קישור וקבלו אבחון ממוקד לשאריות תבנית, ערבוב שפות ומסלולי קשר שמפספסים פניות — עם מחיר קבוע וברור לפני שמתחילים.")}</p>
             <div className="hero-actions">
               <a className="button button-accent" href={whatsappUrl} target="_blank" rel="noreferrer">
-                שלחו קישור לאבחון ראשוני <span aria-hidden="true">←</span>
+                {t("שלחו קישור לאבחון ראשוני")} <span aria-hidden="true">{language === "he" ? "←" : "→"}</span>
               </a>
-              <a className="button button-ghost" href="#work">ראו לפני ואחרי</a>
+              <a className="button button-ghost" href="#work">{t("ראו לפני ואחרי")}</a>
             </div>
-            <p className="hero-micro">ללא סיסמה · ללא התחייבות · תשובה ברורה לפני כל שינוי</p>
+            <p className="hero-micro">{t("ללא סיסמה · ללא התחייבות · תשובה ברורה לפני כל שינוי")}</p>
           </div>
-          <div className="hero-facts" aria-label="פרטי השירות המרכזיים">
-            <div><strong>₪650</strong><span>מחיר קבוע</span></div>
-            <div><strong>48 שעות</strong><span>למסירה</span></div>
-            <div><strong>חשבונית</strong><span>כנגד כל תשלום</span></div>
-            <div><strong>עסק רשום</strong><span>ומדווח כחוק</span></div>
+          <div className="hero-facts" aria-label={t("פרטי השירות המרכזיים")}>
+            <div><strong>₪650</strong><span>{t("מחיר קבוע")}</span></div>
+            <div><strong>{t("48 שעות")}</strong><span>{t("למסירה")}</span></div>
+            <div><strong>{t("חשבונית")}</strong><span>{t("כנגד כל תשלום")}</span></div>
+            <div><strong>{t("עסק רשום")}</strong><span>{t("ומדווח כחוק")}</span></div>
           </div>
-          <a className="scroll-cue" href="#work" aria-label="מעבר להדגמה"><span />גלו מה משתנה</a>
+          <a className="scroll-cue" href="#work" aria-label={t("מעבר להדגמה")}><span />{t("גלו מה משתנה")}</a>
         </section>
 
         <section className="work-section" id="work">
           <div className="section-intro inverted">
-            <p className="eyebrow eyebrow-accent">המחשה אינטראקטיבית</p>
-            <h2>גררו את הקו.<br />ראו מה תיקון ממוקד משנה.</h2>
-            <p>בחרו תקלה נפוצה והשוו בין החוויה לפני ואחרי. ההדגמות להמחשה ואינן מוצגות כעבודות של לקוחות; לפני כל עבודה תקבלו רשימת תיקונים מדויקת לאתר שלכם.</p>
+            <p className="eyebrow eyebrow-accent">{t("המחשה אינטראקטיבית")}</p>
+            <h2>{t("גררו את הקו.")}<br />{t("ראו מה תיקון ממוקד משנה.")}</h2>
+            <p>{t("בחרו תקלה נפוצה והשוו בין החוויה לפני ואחרי. ההדגמות להמחשה ואינן מוצגות כעבודות של לקוחות; לפני כל עבודה תקבלו רשימת תיקונים מדויקת לאתר שלכם.")}</p>
           </div>
 
           <div className="showcase">
-            <div className="example-tabs" role="tablist" aria-label="בחירת סוג תיקון">
+            <div className="example-tabs" role="tablist" aria-label={t("בחירת סוג תיקון")}>
               {examples.map((item, index) => (
                 <button
                   type="button"
@@ -835,7 +858,7 @@ export default function Home() {
                   onKeyDown={(event) => handleTabKeyDown(event, index)}
                   key={item.id}
                 >
-                  <span>0{index + 1}</span>{item.label}
+                  <span>0{index + 1}</span>{t(item.label)}
                 </button>
               ))}
             </div>
@@ -856,66 +879,66 @@ export default function Home() {
               onLostPointerCapture={finishComparisonPointer}
             >
               <div className={`stage-page stage-before before-${example.id}`} data-testid="comparison-before" aria-hidden="true">
-                <div className="before-site" dir="rtl">
+                <div className="before-site" dir={direction}>
                   <div className="before-sale">
-                    {example.id === "template" && "מבצע!!! 20% הנחה עד סוף החודש — לחצו כאן"}
-                    {example.id === "language" && "NEW! עכשיו גם בעברית / English available"}
-                    {example.id === "mobile" && "צריכים אותנו? חפשו את מספר הטלפון למטה"}
+                    {example.id === "template" && t("מבצע!!! 20% הנחה עד סוף החודש — לחצו כאן")}
+                    {example.id === "language" && t("NEW! עכשיו גם בעברית / English available")}
+                    {example.id === "mobile" && t("צריכים אותנו? חפשו את מספר הטלפון למטה")}
                   </div>
                   <header className="before-header">
                     <strong>NUR STUDIO</strong>
-                    <span>HOME&nbsp; | &nbsp;שירותים&nbsp; | &nbsp;ABOUT&nbsp; | &nbsp;CONTACT</span>
-                    <b>לפרטים</b>
+                    <span>{t("HOME | שירותים | ABOUT | CONTACT")}</span>
+                    <b>{t("לפרטים")}</b>
                   </header>
                   <div className="before-hero">
                     <p>WELCOME TO OUR WEBSITE</p>
-                    <h3>הכי טובים בעיצוב אירועים!!!!!</h3>
-                    <span>אנחנו עושים עיצוב לכל סוגי האירועים. איכות, שירות ומחירים טובים. לפרטים צרו קשר.</span>
-                    <div className="before-actions"><b>לחצו כאן</b><b>LEARN MORE</b></div>
+                    <h3>{t("הכי טובים בעיצוב אירועים!!!!!")}</h3>
+                    <span>{t("אנחנו עושים עיצוב לכל סוגי האירועים. איכות, שירות ומחירים טובים. לפרטים צרו קשר.")}</span>
+                    <div className="before-actions"><b>{t("לחצו כאן")}</b><b>LEARN MORE</b></div>
                     <img src="/media/hero-studio.webp" alt="" />
                   </div>
                   <div className="before-services">
-                    <span><b>עיצוב אירועים</b>הפתרון המושלם עבורכם</span>
-                    <span><b>ימי הולדת</b>לכל גיל ולכל תקציב</span>
-                    <span><b>השירותים שלנו</b>לחצו לפרטים נוספים</span>
+                    <span><b>{t("עיצוב אירועים")}</b>{t("הפתרון המושלם עבורכם")}</span>
+                    <span><b>{t("ימי הולדת")}</b>{t("לכל גיל ולכל תקציב")}</span>
+                    <span><b>{t("השירותים שלנו")}</b>{t("לחצו לפרטים נוספים")}</span>
                   </div>
                   <footer>© 2021 YOUR BUSINESS · Template by Website Builder</footer>
-                  <div className="before-status"><span aria-hidden="true">!</span>{example.issue}</div>
+                  <div className="before-status"><span aria-hidden="true">!</span>{t(example.issue)}</div>
                 </div>
               </div>
 
               <div className={`stage-page stage-after after-${example.id}`} data-testid="comparison-after" aria-hidden="true">
-                <div className="after-site" dir="rtl">
+                <div className="after-site" dir={direction}>
                   <header className="after-header">
-                    <div className="after-brand"><strong>נוּר</strong><span>עיצוב והפקת אירועים</span></div>
-                    <nav>פרויקטים&nbsp;&nbsp; שירותים&nbsp;&nbsp; על הסטודיו</nav>
-                    <b>בואו נתכנן</b>
+                    <div className="after-brand"><strong>{language === "he" ? "נוּר" : "NUR"}</strong><span>{t("עיצוב והפקת אירועים")}</span></div>
+                    <nav>{t("פרויקטים · שירותים · על הסטודיו")}</nav>
+                    <b>{t("בואו נתכנן")}</b>
                   </header>
                   <div className="after-hero">
                     <div className="after-copy-block">
-                      <p>סטודיו בוטיק לאירוח</p>
-                      <h3>אירוח יפה מתחיל<br />בפרטים הנכונים.</h3>
-                      <span>קונספט, סטיילינג והפקה מדויקת — מהרגע הראשון ועד האור האחרון.</span>
-                      <div className="after-actions"><b>לצפייה בפרויקטים <i aria-hidden="true">←</i></b><span>איך אנחנו עובדים</span></div>
+                      <p>{t("סטודיו בוטיק לאירוח")}</p>
+                      <h3>{t("אירוח יפה מתחיל")}<br />{t("בפרטים הנכונים.")}</h3>
+                      <span>{t("קונספט, סטיילינג והפקה מדויקת — מהרגע הראשון ועד האור האחרון.")}</span>
+                      <div className="after-actions"><b>{t("לצפייה בפרויקטים")} <i aria-hidden="true">{language === "he" ? "←" : "→"}</i></b><span>{t("איך אנחנו עובדים")}</span></div>
                     </div>
                     <figure>
                       <img src="/media/portfolio-board.webp" alt="" />
-                      <figcaption><span>פרויקט נבחר</span><strong>אירוח אביב · 2026</strong></figcaption>
+                      <figcaption><span>{t("פרויקט נבחר")}</span><strong>{t("אירוח אביב · 2026")}</strong></figcaption>
                     </figure>
                   </div>
                   <div className="after-services">
-                    <span><b>01</b>קונספט מותאם</span>
-                    <span><b>02</b>סטיילינג מלא</span>
-                    <span><b>03</b>ליווי ביום האירוע</span>
+                    <span><b>01</b>{t("קונספט מותאם")}</span>
+                    <span><b>02</b>{t("סטיילינג מלא")}</span>
+                    <span><b>03</b>{t("ליווי ביום האירוע")}</span>
                   </div>
-                  <div className="after-status"><span aria-hidden="true">✓</span>{example.fixed}</div>
+                  <div className="after-status"><span aria-hidden="true">✓</span>{t(example.fixed)}</div>
                 </div>
               </div>
 
-              <button className="stage-switch after-switch" type="button" onPointerDown={(event) => event.stopPropagation()} onPointerMove={(event) => event.stopPropagation()} onClick={() => showComparisonState(MAX_REVEAL)} aria-label="הצגת האתר שאחרי"><strong>אחרי</strong><span>עיצוב מקצועי</span></button>
-              <button className="stage-switch before-switch" type="button" onPointerDown={(event) => event.stopPropagation()} onPointerMove={(event) => event.stopPropagation()} onClick={() => showComparisonState(MIN_REVEAL)} aria-label="הצגת האתר שלפני"><strong>לפני</strong><span>אתר לא ממוקד</span></button>
+              <button className="stage-switch after-switch" type="button" onPointerDown={(event) => event.stopPropagation()} onPointerMove={(event) => event.stopPropagation()} onClick={() => showComparisonState(MAX_REVEAL)} aria-label={t("הצגת האתר שאחרי")}><strong>{t("אחרי")}</strong><span>{t("עיצוב מקצועי")}</span></button>
+              <button className="stage-switch before-switch" type="button" onPointerDown={(event) => event.stopPropagation()} onPointerMove={(event) => event.stopPropagation()} onClick={() => showComparisonState(MIN_REVEAL)} aria-label={t("הצגת האתר שלפני")}><strong>{t("לפני")}</strong><span>{t("אתר לא ממוקד")}</span></button>
               <div className="drag-line" data-testid="comparison-handle" aria-hidden="true"><span>↔</span></div>
-              <p id="comparison-instructions" className="comparison-instructions"><span className="desktop-instruction">הזיזו את העכבר כדי להשוות</span><span className="touch-instruction">החליקו לצדדים כדי להשוות</span></p>
+              <p id="comparison-instructions" className="comparison-instructions"><span className="desktop-instruction">{t("הזיזו את העכבר כדי להשוות")}</span><span className="touch-instruction">{t("החליקו לצדדים כדי להשוות")}</span></p>
               <input
                 ref={comparisonRangeRef}
                 className="reveal-range"
@@ -928,17 +951,17 @@ export default function Home() {
                 value={Math.round(reveal)}
                 onInput={(event) => setReveal(Number(event.currentTarget.value))}
                 onKeyDown={handleRevealKeyDown}
-                aria-label="השוואה בין האתר לפני ואחרי"
+                aria-label={t("השוואה בין האתר לפני ואחרי")}
                 aria-describedby="comparison-instructions"
-                aria-valuetext={`אחרי ${Math.round(reveal)} אחוז, לפני ${Math.round(100 - reveal)} אחוז`}
+                aria-valuetext={language === "he" ? `אחרי ${Math.round(reveal)} אחוז, לפני ${Math.round(100 - reveal)} אחוז` : `After ${Math.round(reveal)} percent, before ${Math.round(100 - reveal)} percent`}
               />
             </div>
 
             <div className="example-copy" aria-live="polite">
-              <p className="result-pill">{example.result}</p>
-              <h3>{example.title}</h3>
-              <div><span>לפני</span><p>{example.before}</p></div>
-              <div className="after-copy"><span>אחרי</span><p>{example.after}</p></div>
+              <p className="result-pill">{t(example.result)}</p>
+              <h3>{t(example.title)}</h3>
+              <div><span>{t("לפני")}</span><p>{t(example.before)}</p></div>
+              <div className="after-copy"><span>{t("אחרי")}</span><p>{t(example.after)}</p></div>
             </div>
           </div>
         </section>
@@ -949,13 +972,13 @@ export default function Home() {
 
         <section className="process-section" id="process">
           <div className="section-intro">
-            <p className="eyebrow">איך מתחילים</p>
-            <h2>שלושה צעדים.<br />מתחילים בקישור, לא בשיחת מכירה.</h2>
+            <p className="eyebrow">{t("איך מתחילים")}</p>
+            <h2>{t("שלושה צעדים.")}<br />{t("מתחילים בקישור, לא בשיחת מכירה.")}</h2>
           </div>
           <div className="steps">
             {steps.map(([number, title, text]) => (
               <article key={number}>
-                <span>{number}</span><h3>{title}</h3><p>{text}</p>
+                <span>{number}</span><h3>{t(title)}</h3><p>{t(text)}</p>
               </article>
             ))}
           </div>
@@ -967,57 +990,57 @@ export default function Home() {
 
         <section ref={offerRef} className="offer-section" id="price">
           <div className="offer-visual">
-            <img src="/media/hero-studio.webp" alt="בדיקת אתר במחשב ובטלפון" />
-            <div className="offer-sticker"><strong>48</strong><span>שעות<br />למסירה</span></div>
+            <img src="/media/hero-studio.webp" alt={t("בדיקת אתר במחשב ובטלפון")} />
+            <div className="offer-sticker"><strong>48</strong><span>{t("שעות")}<br />{t("למסירה")}</span></div>
           </div>
           <div className="offer-copy">
-            <p className="eyebrow eyebrow-accent">ספרינט ניקוי וויקס</p>
-            <h2>בחרו את הבעיה.<br />קבלו היקף עבודה ברור.</h2>
+            <p className="eyebrow eyebrow-accent">{t("ספרינט ניקוי וויקס")}</p>
+            <h2>{t("בחרו את הבעיה.")}<br />{t("קבלו היקף עבודה ברור.")}</h2>
             <div className="price-line">
               <strong><small>₪</small>650</strong>
-              <span>מחיר קבוע<br />כולל חשבונית</span>
-              <a className="price-inline-cta" href={whatsappUrl} target="_blank" rel="noreferrer">בדקו התאמה לספרינט</a>
+              <span>{t("מחיר קבוע")}<br />{language === "he" ? "כולל חשבונית" : "Invoice included"}</span>
+              <a className="price-inline-cta" href={whatsappUrl} target="_blank" rel="noreferrer">{t("בדקו התאמה לספרינט")}</a>
             </div>
             <ScopeMatcher />
-            <p className="offer-note">העבודה מתחילה רק אחרי אישור בכתב של הרשימה, המחיר והגישה.</p>
+            <p className="offer-note">{t("העבודה מתחילה רק אחרי אישור בכתב של הרשימה, המחיר והגישה.")}</p>
           </div>
         </section>
 
         <section className="faq-section" aria-labelledby="faq-heading">
-          <div className="section-intro compact"><p className="eyebrow">שאלות שמורידות חשש</p><h2 id="faq-heading">לפני שנותנים גישה</h2></div>
+          <div className="section-intro compact"><p className="eyebrow">{t("שאלות שמורידות חשש")}</p><h2 id="faq-heading">{t("לפני שנותנים גישה")}</h2></div>
           <div className="faq-list">
-            <details><summary>צריך למסור סיסמה?</summary><p>לא. אם מאשרים עבודה, מוסיפים אותי כשותף בוויקס עם ההרשאות הנדרשות בלבד. הסיסמה נשארת אצלכם.</p></details>
-            <details><summary>מה קורה אם צריך יותר מתיקון אחד?</summary><p>תקבלו רשימה והצעה נפרדת לפני שמתחילים. אין תוספות מחיר שלא אושרו בכתב.</p></details>
-            <details><summary>האתר יורד בזמן העבודה?</summary><p>לא. עובדים בעורך ורק שינוי שאושר נפרסם. בסיום נבדקים קישורים, מובייל ומחשב.</p></details>
-            <details><summary>מקבלים חשבונית?</summary><p>כן. העסק רשום ומדווח, וחשבונית ניתנת כנגד כל תשלום.</p></details>
+            <details><summary>{t("צריך למסור סיסמה?")}</summary><p>{t("לא. אם מאשרים עבודה, מוסיפים אותי כשותף בוויקס עם ההרשאות הנדרשות בלבד. הסיסמה נשארת אצלכם.")}</p></details>
+            <details><summary>{t("מה קורה אם צריך יותר מתיקון אחד?")}</summary><p>{t("תקבלו רשימה והצעה נפרדת לפני שמתחילים. אין תוספות מחיר שלא אושרו בכתב.")}</p></details>
+            <details><summary>{t("האתר יורד בזמן העבודה?")}</summary><p>{t("לא. עובדים בעורך ורק שינוי שאושר נפרסם. בסיום נבדקים קישורים, מובייל ומחשב.")}</p></details>
+            <details><summary>{t("מקבלים חשבונית?")}</summary><p>{t("כן. העסק רשום ומדווח, וחשבונית ניתנת כנגד כל תשלום.")}</p></details>
           </div>
         </section>
 
         <div ref={closingRef} className="closing-region">
           <section className="contact-section" id="contact" aria-labelledby="contact-heading">
             <div className="contact-copy">
-              <p className="eyebrow eyebrow-accent">הצעד הבא קטן</p>
-              <h2 id="contact-heading">שלחו את הקישור עכשיו.<br />קבלו אבחון לפני שמתחייבים.</h2>
-              <p>אבדוק את העמודים הציבוריים ואחזיר תשובה ממוקדת לגבי הצעד הנכון, היקף העבודה והמחיר.</p>
+              <p className="eyebrow eyebrow-accent">{t("הצעד הבא קטן")}</p>
+              <h2 id="contact-heading">{t("שלחו את הקישור עכשיו.")}<br />{t("קבלו אבחון לפני שמתחייבים.")}</h2>
+              <p>{t("אבדוק את העמודים הציבוריים ואחזיר תשובה ממוקדת לגבי הצעד הנכון, היקף העבודה והמחיר.")}</p>
             </div>
             <div className="contact-actions">
-              <a className="button button-accent" href={whatsappUrl} target="_blank" rel="noreferrer">שלחו קישור לאבחון <span className="contact-phone">055-503-0766</span></a>
-              <a className="contact-email" href="mailto:345287biz@gmail.com"><span>מעדיפים מייל?</span><strong>345287biz@gmail.com</strong></a>
+              <a className="button button-accent" href={whatsappUrl} target="_blank" rel="noreferrer">{t("שלחו קישור לאבחון")} <span className="contact-phone">055-503-0766</span></a>
+              <a className="contact-email" href="mailto:345287biz@gmail.com"><span>{t("מעדיפים מייל?")}</span><strong>345287biz@gmail.com</strong></a>
             </div>
-            <div className="contact-assurances" aria-label="מה קורה אחרי הפנייה">
-              <span>בלי סיסמה</span><span>מחיר לפני שמתחילים</span><span>תשובה עניינית וללא התחייבות</span>
+            <div className="contact-assurances" aria-label={t("מה קורה אחרי הפנייה")}>
+              <span>{t("בלי סיסמה")}</span><span>{t("מחיר לפני שמתחילים")}</span><span>{t("תשובה עניינית וללא התחייבות")}</span>
             </div>
           </section>
 
           <footer className="site-footer">
-            <a className="brand footer-brand" href="#top" aria-label="מיכאל — חזרה לראש העמוד"><span className="brand-mark">מ</span><span><strong>מיכאל</strong><small>תיקוני אתרי וויקס</small></span></a>
-            <nav className="footer-nav" aria-label="ניווט תחתון"><a href="#work">הדגמה</a><a href="#diagnostic">בדיקת בזק</a><a href="#process">התהליך</a><a href="#price">המחיר</a><a href="#top">למעלה ↑</a></nav>
-            <div className="footer-meta"><p>עסק רשום ומדווח · חשבונית כנגד כל תשלום</p><p>© 2026 מיכאל. כל הזכויות שמורות.</p></div>
+            <a className="brand footer-brand" href="#top" aria-label={t("מיכאל — חזרה לראש העמוד")}><span className="brand-mark">{language === "he" ? "מ" : "M"}</span><span><strong>{t("מיכאל")}</strong><small>{t("תיקוני אתרי וויקס")}</small></span></a>
+            <nav className="footer-nav" aria-label={t("ניווט תחתון")}><a href="#work">{t("הדגמה")}</a><a href="#diagnostic">{t("בדיקת בזק")}</a><a href="#process">{t("התהליך")}</a><a href="#price">{t("המחיר")}</a><a href="#top">{t("למעלה ↑")}</a></nav>
+            <div className="footer-meta"><p>{t("עסק רשום ומדווח · חשבונית כנגד כל תשלום")}</p><p>{t("© 2026 מיכאל. כל הזכויות שמורות.")}</p></div>
           </footer>
         </div>
       </div>
 
-      <a className={`mobile-cta${showSticky && !diagnosticVisible && !filmVisible && !offerVisible && !closingVisible ? " visible" : ""}`} href={whatsappUrl} target="_blank" rel="noreferrer">שלחו קישור לאבחון <span aria-hidden="true">←</span></a>
+      <a className={`mobile-cta${showSticky && !diagnosticVisible && !filmVisible && !offerVisible && !closingVisible ? " visible" : ""}`} href={whatsappUrl} target="_blank" rel="noreferrer">{t("שלחו קישור לאבחון")} <span aria-hidden="true">{language === "he" ? "←" : "→"}</span></a>
     </main>
   );
 }
