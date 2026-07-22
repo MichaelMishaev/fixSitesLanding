@@ -86,4 +86,40 @@ export const portfolioCatalog: PortfolioCatalogItem[] = [
       en: { category: "Professional advisory", promise: "Turn a complex question into a focused first call.", interaction: "Topic · urgency · call summary" },
     },
   },
+  {
+    id: "hotel",
+    index: "07",
+    title: "MARÉ House",
+    group: "experience",
+    image: "/media/portfolio-hotel.webp",
+    accent: "#b55b3d",
+    copy: {
+      he: { category: "מלון בוטיק", promise: "להפוך רשימת חדרים להתאמת שהייה רגועה.", interaction: "אווירה · לילות ואורחים · התאמת חדר" },
+      en: { category: "Boutique hotel", promise: "Turn a room list into a calm stay match.", interaction: "Mood · nights and guests · room match" },
+    },
+  },
+  {
+    id: "fashion",
+    index: "08",
+    title: "FORM Edit",
+    group: "commerce",
+    image: "/media/portfolio-fashion.webp",
+    accent: "#3157f1",
+    copy: {
+      he: { category: "מותג אופנה", promise: "להפוך קולקציה לבחירה אחת עם הקשר.", interaction: "רגע · מידה · הוספה לבחירה" },
+      en: { category: "Fashion brand", promise: "Turn a collection into one contextual choice.", interaction: "Moment · size · add to selection" },
+    },
+  },
+  {
+    id: "real-estate",
+    index: "09",
+    title: "HABITAT Homes",
+    group: "services",
+    image: "/media/portfolio-real-estate.webp",
+    accent: "#48765c",
+    copy: {
+      he: { category: "נדל״ן למגורים", promise: "להפוך אלפי נכסים להתאמה שאפשר להבין.", interaction: "סגנון חיים · חדרים · הכנת סיור" },
+      en: { category: "Residential property", promise: "Turn thousands of listings into one understandable match.", interaction: "Lifestyle · rooms · prepare a tour" },
+    },
+  },
 ];

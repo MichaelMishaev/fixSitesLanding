@@ -249,7 +249,7 @@ test("adds a filterable portfolio index and three new interactive concept routes
   assert.match(expansion, /disabled=\{ready\}/);
   assert.match(expansion, /nextHref="\/portfolio\/skincare"/);
   assert.match(expansion, /nextHref="\/portfolio\/advisory"/);
-  assert.match(expansion, /nextHref="\/portfolio\/dental"/);
+  assert.match(expansion, /nextHref="\/portfolio\/hotel"/);
   assert.match(expansion, /href="\/portfolio"/);
   assert.match(expansion, /role="tabpanel"/);
   assert.match(expansion, /UX demonstration only/);
@@ -292,6 +292,57 @@ test("ships the lightweight Higgsfield motion study used by the portfolio index"
   ]);
   assert.ok(video.size > 150_000 && video.size < 500_000);
   assert.ok(poster.size > 3_000 && poster.size < 30_000);
+});
+
+test("adds three portfolio-only interactive concepts without changing the main page", async () => {
+  const [landing, index, catalog, additional, hotel, fashion, realEstate, styles] = await Promise.all([
+    source("app/page.tsx"),
+    source("app/portfolio/PortfolioIndex.tsx"),
+    source("app/portfolio/portfolioCatalog.ts"),
+    source("app/portfolio/AdditionalConcepts.tsx"),
+    source("app/portfolio/hotel/page.tsx"),
+    source("app/portfolio/fashion/page.tsx"),
+    source("app/portfolio/real-estate/page.tsx"),
+    source("app/portfolio/expansion.css"),
+  ]);
+
+  assert.doesNotMatch(landing, /MARÉ House|FORM Edit|HABITAT Homes/);
+  assert.match(index, /תשעה דפי קונספט/);
+  assert.match(index, /Portfolio · nine concept pages/);
+  for (const route of ["hotel", "fashion", "real-estate"]) {
+    assert.match(catalog, new RegExp(`id: "${route}"`));
+  }
+  assert.match(catalog, /portfolio-hotel\.webp/);
+  assert.match(catalog, /portfolio-fashion\.webp/);
+  assert.match(catalog, /portfolio-real-estate\.webp/);
+  assert.match(additional, /<HotelStayFinder \/>/);
+  assert.match(additional, /<FashionEdit \/>/);
+  assert.match(additional, /<HomeMatcher \/>/);
+  assert.match(additional, /<ExperienceProgress/);
+  assert.match(additional, /<DemoConfirmation/);
+  assert.match(additional, /UX demonstration only/);
+  assert.match(additional, /no booking or payment is made/);
+  assert.match(additional, /no purchase is made and size is not stored/);
+  assert.match(additional, /no request is sent and no details are collected/);
+  assert.match(hotel, /HotelConceptPage/);
+  assert.match(fashion, /FashionConceptPage/);
+  assert.match(realEstate, /RealEstateConceptPage/);
+  assert.match(styles, /\.hotel-finder/);
+  assert.match(styles, /\.fashion-edit/);
+  assert.match(styles, /\.home-matcher/);
+});
+
+test("ships optimized imagery for the three additional portfolio concepts", async () => {
+  const assets = [
+    "public/media/portfolio-hotel.webp",
+    "public/media/portfolio-fashion.webp",
+    "public/media/portfolio-real-estate.webp",
+  ];
+  const sizes = await Promise.all(assets.map((path) => stat(new URL(path, root))));
+  for (const item of sizes) {
+    assert.ok(item.size > 50_000);
+    assert.ok(item.size < 250_000);
+  }
 });
 
 test("ships clear, optimized project imagery for restaurant and architecture explorers", async () => {

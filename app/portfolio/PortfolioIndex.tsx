@@ -22,7 +22,7 @@ export default function PortfolioIndex() {
   const visibleItems = activeFilter === "all" ? portfolioCatalog : portfolioCatalog.filter((item) => item.group === activeFilter);
   const activeFilterLabel = filters.find((filter) => filter.id === activeFilter)?.[language] ?? filters[0][language];
   const text = language === "he" ? {
-    kicker: "תיק עבודות · שישה דפי קונספט",
+    kicker: "תיק עבודות · תשעה דפי קונספט",
     title: "לא עוד עיצוב יפה.",
     titleAccent: "מסלול שמוביל להחלטה.",
     intro: "כל עמוד מתחיל בשאלה אחרת של הלקוח וממשיך לחוויה פעילה שאפשר לנסות. אלו עבודות קונספט לתיק העבודות, לא אתרי לקוחות.",
@@ -32,7 +32,7 @@ export default function PortfolioIndex() {
     open: "פתיחת הדף האינטראקטיבי",
     interaction: "מה אפשר לנסות",
     start: "התחילו לבחור",
-    startHint: "שישה מסלולים אינטראקטיביים, לפי סוג העסק",
+    startHint: "תשעה מסלולים אינטראקטיביים, לפי סוג העסק",
     results: "עבודות מוצגות",
     viewing: "מציגים עכשיו",
     ctaTitle: "יש לכם אתר קיים שצריך לעבוד מדויק יותר?",
@@ -40,7 +40,7 @@ export default function PortfolioIndex() {
     cta: "שלחו אתר לבדיקה",
     trust: ["בדיקה של האתר הציבורי בלבד", "ללא סיסמה", "היקף ומחיר לפני כל שינוי"],
   } : {
-    kicker: "Portfolio · six concept pages",
+    kicker: "Portfolio · nine concept pages",
     title: "Not just a beautiful page.",
     titleAccent: "A journey that helps people decide.",
     intro: "Each page starts with a different customer question and turns it into a working experience you can try. These are portfolio concepts, not client websites.",
@@ -50,7 +50,7 @@ export default function PortfolioIndex() {
     open: "Open the interactive page",
     interaction: "What you can try",
     start: "Start exploring",
-    startHint: "Six interactive journeys, organized by business type",
+    startHint: "Nine interactive journeys, organized by business type",
     results: "projects shown",
     viewing: "Now viewing",
     ctaTitle: "Does your existing website need a more precise customer journey?",
