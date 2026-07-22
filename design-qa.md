@@ -1,50 +1,54 @@
-# Design QA — conversion widgets and polish
+# Design QA — expanded interactive portfolio
 
-Date: 2026-07-21
+Date: 2026-07-22
 
 ## Source visual truth
 
-- Existing customer site before this iteration: `https://michael-wix-fix.michaelmishaev.chatgpt.site/`.
-- Same-state source capture: `output/design-qa/widgets-source-price-1280x720.png` at the `#price` anchor, 1280 × 720.
-- Mobbin fit-test reference: [Humble 60-Second Fit Test](https://mobbin.com/sites/sections/159badc2-b7f7-4fe1-a40e-461072e213cd).
-- Mobbin scope/pricing references: [Parker AI pricing](https://mobbin.com/sites/sections/240ebeb3-dfb9-4fe3-8bc0-9f069adab348) and [Humble plan comparison](https://mobbin.com/sites/sections/e9df3537-2b5d-4399-883b-f916424c6e3d).
-- The existing site’s ink, ivory, lime, cobalt, radius, type scale, and split-media section system remained the visual target; the Mobbin examples informed interaction structure, not a new visual language.
+- Current public concept page: `https://michael-wix-fix.michaelmishaev.chatgpt.site/portfolio/dental`.
+- Source capture: `output/design-qa/portfolio-reference-dental-1280x720.png`.
+- The existing dental, restaurant, and architecture pages define the visual system: ivory editorial canvas, fixed dark concept disclosure, large RTL display type, product-specific accent color, split text/media hero, rounded real imagery, compact pill actions, and deliberate vertical rhythm.
+- Mobbin references informed the portfolio information architecture: [Unseen Studio selected projects](https://mobbin.com/sites/sections/79d328bc-800b-4830-9de1-7ef8fd2dd00f), [Fiasco selected work](https://mobbin.com/sites/sections/4ed7c118-a866-41fa-824c-32a24323c927), [FLORA case-study cards](https://mobbin.com/sites/sections/2971fcd4-d3c4-457f-aadd-3841b9b1d33d), and [Trawelt case-study navigation](https://mobbin.com/sites/sections/f39cc6bc-f8ec-442b-a2f0-f608b07ac8d9).
+- Mobbin informed filtering, project-card hierarchy, and clear route entry; it did not replace the site’s existing visual language.
 
 ## Browser-rendered implementation evidence
 
-- Price and scope matcher: `output/design-qa/widgets-price-1280x720.png`, 1280 × 720, default “עמוד בעייתי” state.
-- Quick diagnostic: `output/design-qa/widgets-diagnostic-1280x720.png`, 1280 × 720, empty/default state.
-- Mobile diagnostic: `output/design-qa/widgets-diagnostic-390x844.png`, 390 × 844, first issue selected.
-- Mobile scope matcher: `output/design-qa/widgets-scope-390x844.png`, 390 × 844, “שפה לא אחידה” selected.
-- Browser: local implementation in the Codex in-app browser.
-- Full-view comparison evidence: the source price capture and final price capture were emitted in one comparison input at the same viewport and anchor state.
-- Focused comparison evidence: the Mobbin Humble checklist reference and the local diagnostic capture were emitted in one comparison input; the pricing capture was also compared against the existing live pricing section at matching dimensions.
+- Same-viewport concept comparison: `output/design-qa/portfolio-comparison-side-by-side.png`.
+- Implementation hero: `output/design-qa/portfolio-implementation-wellness-1280x720.png`.
+- Final portfolio index: `output/design-qa/portfolio-index-final-1280x720.png`.
+- Final portfolio index mobile: `output/design-qa/portfolio-index-final-mobile-390x844.png`.
+- Final wellness mobile: `output/design-qa/portfolio-wellness-mobile-390x844.png`.
+- Desktop source and implementation were both captured at 1280 × 720 CSS px and 1280 × 720 image px, density-normalized at 1:1.
+- Mobile implementation captures were 390 × 844 CSS px and 390 × 844 image px, density-normalized at 1:1.
+- State: Hebrew RTL, default hero/index state for visual comparison; explicit selected/success states were tested separately.
+- Full-view comparison evidence: the live dental source and local wellness implementation were emitted together and also combined in the side-by-side artifact above.
+- Focused region comparison was not needed because the hero typography, disclosure bar, navigation, imagery, and CTA are legible in the same-size comparison. Interactive controls were inspected separately in live DOM states at desktop and mobile sizes.
 
 ## Fidelity review
 
-- Fonts and typography: passed. The widgets use the site’s Arial / Noto Sans Hebrew fallback, display scale, heavy CTA weights, compact labels, and RTL wrapping. No truncation or cramped interactive copy was found at 1280 px or 390 px.
-- Spacing and layout rhythm: passed. The diagnostic preserves the site’s wide editorial intro followed by one strong framed experience. The pricing section keeps the established split-media proportion while adding progressive detail. Mobile cards remain 362 px or narrower inside a 390 px viewport.
-- Colors and tokens: passed. Ink, ivory, paper, cobalt, and electric lime continue to carry hierarchy and state. Selected and disabled states remain distinguishable without introducing a competing palette.
-- Image quality and asset fidelity: passed. The diagnostic uses a real 960 × 540 Higgsfield video, optimized to approximately 248 KB, plus a 26 KB poster. The generated pseudo-interface is softened and toned as ambient media, labelled as an illustration, and is never presented as customer work.
-- Copy and content: passed. The diagnostic explicitly says selections remain local, the WhatsApp message is prepared only after selection, and the scope matcher separates included work from boundaries. No fake customer results, testimonials, or performance claims were added.
-- Icons and controls: passed. New controls use native checkboxes, numbered labels, text buttons, and existing brand treatments; no custom SVG, emoji, or placeholder icon set was introduced.
+- Fonts and typography: passed. The new pages retain the existing heavy Hebrew display scale, compact uppercase system labels, dense CTA weight, and readable body rhythm. SOMA intentionally uses a sans display face rather than LUMA’s editorial serif to signal a distinct business identity while preserving the same hierarchy. No truncation or broken RTL/LTR wrapping was found.
+- Spacing and layout rhythm: passed. The 1280 px comparison preserves the reference’s dark disclosure bar, secondary brand navigation, split hero proportions, large quiet margins, curved real-image treatment, and restrained pill actions. The portfolio index uses the same editorial whitespace and introduces a two-column project grid only below the hero.
+- Colors and visual tokens: passed. Ink, ivory, cobalt, and electric lime remain global anchors. Each new concept adds one restrained business-specific color: burgundy for wellness, cobalt for skincare, and cobalt/lime for advisory.
+- Image quality and asset fidelity: passed. Three project-specific 1600 px WebP assets were generated and optimized to 98–119 KB. Crops are sharp at desktop and mobile sizes, without stretching, logos, placeholder graphics, transparency artifacts, or CSS-drawn substitutes.
+- Copy and content: passed. All new pages clearly state that they are portfolio demonstrations rather than client websites. Each interaction explains that no booking, purchase, enquiry, or personal data transfer occurs. Hebrew CTA copy is action-oriented and the English view is complete.
+- Icons and controls: passed. The concepts rely on semantic text controls, native buttons, selected states, and existing brand treatments; no fake icons, emoji, inline SVG illustrations, or placeholder UI art were added.
 
 ## Responsive, accessibility, and interaction checks
 
-- Desktop 1280 × 720 and mobile 390 × 844 both reported `scrollWidth === clientWidth`; no horizontal overflow was present.
-- Diagnostic: native checkbox selection updated the live result and created a WhatsApp URL containing the selected issue. The empty state did not expose a misleading active CTA.
-- Scope matcher: pointer selection changed the panel, and ArrowLeft keyboard navigation moved from “שפה לא אחידה” to “פנייה במובייל” with `aria-selected="true"` on the new tab.
-- Motion: the Higgsfield loop played while the diagnostic was visible (`readyState 4`) and paused after the section left the viewport. Reduced motion replaces it with the poster.
-- Mobile persistent CTA: hidden while the diagnostic and scope matcher are visible, so it does not obstruct checkboxes, tabs, boundaries, or contextual CTAs.
-- Browser console: zero warnings and zero errors in the final local QA pass.
+- Portfolio index desktop and mobile reported `scrollWidth === clientWidth`; the mobile viewport remained exactly 390 px with no horizontal overflow.
+- All index filter targets measured 44 px high on mobile. The “מסחר” filter changed from six cards to the single VELA Skin card with `aria-selected="true"`.
+- SOMA goal selection changed the recommendation from FORM 55 to FLOW 45, and “שומרים מקום” produced explicit non-transactional success feedback.
+- VELA concern selection changed the recommendation to EASE / 02, and “הוסיפו את השגרה” produced an in-page success state without a purchase.
+- NORTH topic selection changed the live call brief to “מיפוי מצב ואפשרויות”, and the summary action produced an in-page ready state without sending data.
+- Hebrew and English modes were tested at 390 px; direction and copy changed correctly and both remained free of overflow.
+- The Higgsfield index motion study loaded at `readyState 4` and played normally. The component pauses it when `prefers-reduced-motion` is enabled and retains a 21 KB poster.
+- Generated images loaded with zero broken assets. Application-source console warnings and errors were zero; the controlled Chrome profile injected a Grammarly attribute warning from `chrome-extension://`, which is external to the app and does not reproduce in the in-app browser.
+- Focus, tab roles, `aria-selected`, pressed states, status messaging, alt text, disclosure copy, and reduced-motion handling are present.
 
 ## Comparison history and resolved findings
 
-- [P2] Mobile persistent CTA obscured the lower diagnostic media and the scope panel. Fixed by tracking diagnostic and offer visibility and suppressing the persistent CTA across both interactive sections. Post-fix evidence: `widgets-diagnostic-390x844.png` and `widgets-scope-390x844.png`.
-- [P2] The first scope iteration moved the only pricing CTA below the first desktop viewport. Fixed by adding a compact inline “שלחו קישור לבדיקה” action beside the fixed price while retaining the context-specific CTA inside the selected scope panel. Post-fix evidence: `widgets-price-1280x720.png`.
-- [P2] Anchor navigation retained a 90 px strip of the previous section although the header is not sticky. Fixed by removing unnecessary scroll padding; anchored sections now start at the viewport edge and rely on their own intentional section padding.
-- [P3] The generated motion contained visible pseudo-interface lettering. Reduced its visual prominence with a subtle blur, desaturation, brightness reduction, dark overlay, and an explicit illustrative-media disclaimer.
+- [P2] The inherited mobile concept bar hid the “portfolio demonstration, not client website” disclosure. Fixed by restoring the disclosure text for the expansion pages, keeping it visible in a 104 px mobile bar, and increasing language-switch touch targets to 44 px. Post-fix evidence: `portfolio-wellness-mobile-390x844.png`; measured disclosure height is non-zero and page width remains 390 px.
+- [P3] The first portfolio-index composition left too much passive space beside the introduction. Added a compact, real Higgsfield motion study that follows the ink/ivory/cobalt/lime art direction and includes a reduced-motion poster. Post-fix evidence: `portfolio-index-final-1280x720.png` and `portfolio-index-final-mobile-390x844.png`.
 
-No P0, P1, or P2 findings remain.
+No actionable P0, P1, or P2 findings remain.
 
 final result: passed

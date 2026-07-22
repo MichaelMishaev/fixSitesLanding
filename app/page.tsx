@@ -18,7 +18,7 @@ const whatsappNumber = "972555030766";
 const makeWhatsappUrl = (message: string) => `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 const defaultWhatsappMessages = {
   he: "שלום מיכאל, אשמח לשלוח את אתר ה-Wix שלי לבדיקה ראשונית ולקבל המלצה ממוקדת.",
-  en: "Hi Michael, I would like to send my Wix site for an initial review and receive a focused recommendation.",
+  en: "Hi Michael, I’d like to send you my Wix website for an initial review and receive a clear recommendation.",
 };
 
 const examples = [
@@ -216,7 +216,7 @@ function QuickDiagnostic({ onVisibilityChange }: { onVisibilityChange?: (visible
   const preparedWhatsappUrl = makeWhatsappUrl(
     language === "he"
       ? `שלום מיכאל, השלמתי את בדיקת הבזק וסימנתי: ${selectedLabels.join("; ")}. אשמח לשלוח קישור לאבחון ראשוני ולבדוק התאמה לספרינט.`
-      : `Hi Michael, I completed the quick check and selected: ${selectedLabels.join("; ")}. I would like to send a link for an initial review and check whether a focused sprint is suitable.`,
+      : `Hi Michael, I completed the 60-second site check and selected: ${selectedLabels.join("; ")}. I’d like to send you the link for an initial review and find out whether these issues fit a focused sprint.`,
   );
 
   return (
@@ -320,7 +320,7 @@ function ScopeMatcher() {
   };
   const scopeWhatsappUrl = makeWhatsappUrl(language === "he"
     ? `שלום מיכאל, אני מעוניין לבדוק התאמה לספרינט בנושא: ${scope.label}. אשמח לשלוח קישור לאבחון ראשוני.`
-    : `Hi Michael, I would like to check whether a focused sprint is suitable for: ${t(scope.label)}. I can send a link for an initial review.`);
+    : `Hi Michael, I’d like to know whether my website is a good fit for this service: ${t(scope.label)}. I can send you the link for an initial review.`);
 
   return (
     <div className="scope-matcher">
@@ -594,7 +594,11 @@ function PortfolioConcepts() {
     <section className={`portfolio-section portfolio-theme-${concept.id}`} id="portfolio" aria-labelledby="portfolio-heading" style={theme}>
       <div className="portfolio-heading">
         <div><p className="eyebrow">{t("תיק עבודות · חוויות אינטראקטיביות")}</p><h2 id="portfolio-heading">{t("לא אותה תבנית.")}<br />{t("החלטה אחרת לכל עסק.")}</h2></div>
-        <div className="portfolio-heading-note"><strong>{t("בחרו עסק וגלו את ההיגיון שמאחורי העיצוב.")}</strong><p>{t("כל קונספט משנה צבע, קצב, תוכן ופעולה מרכזית לפי השאלה שהלקוח צריך לפתור.")}</p></div>
+        <div className="portfolio-heading-note">
+          <strong>{t("בחרו עסק וגלו את ההיגיון שמאחורי העיצוב.")}</strong>
+          <p>{t("כל קונספט משנה צבע, קצב, תוכן ופעולה מרכזית לפי השאלה שהלקוח צריך לפתור.")}</p>
+          <a className="portfolio-all-link" href="/portfolio">{language === "he" ? "לכל ששת הדפים האינטראקטיביים" : "Explore all six interactive pages"}</a>
+        </div>
       </div>
       <div className="portfolio-tabs" role="tablist" aria-label={t("בחירת דף קונספט")}>
         {portfolioConcepts.map((item, index) => (
@@ -798,6 +802,7 @@ export default function Home() {
           <span><strong>{t("מיכאל")}</strong><small>{t("תיקוני אתרי וויקס")}</small></span>
         </a>
         <nav aria-label={t("ניווט ראשי")}>
+          <a href="/portfolio">{language === "he" ? "תיק עבודות" : "Portfolio"}</a>
           <a href="#work">{t("הדגמה חיה")}</a>
           <a href="#diagnostic">{t("בדיקת בזק")}</a>
           <a href="#process">{t("איך זה עובד")}</a>
@@ -1034,7 +1039,7 @@ export default function Home() {
 
           <footer className="site-footer">
             <a className="brand footer-brand" href="#top" aria-label={t("מיכאל — חזרה לראש העמוד")}><span className="brand-mark">{language === "he" ? "מ" : "M"}</span><span><strong>{t("מיכאל")}</strong><small>{t("תיקוני אתרי וויקס")}</small></span></a>
-            <nav className="footer-nav" aria-label={t("ניווט תחתון")}><a href="#work">{t("הדגמה")}</a><a href="#diagnostic">{t("בדיקת בזק")}</a><a href="#process">{t("התהליך")}</a><a href="#price">{t("המחיר")}</a><a href="#top">{t("למעלה ↑")}</a></nav>
+            <nav className="footer-nav" aria-label={t("ניווט תחתון")}><a href="/portfolio">{language === "he" ? "תיק עבודות" : "Portfolio"}</a><a href="#work">{t("הדגמה")}</a><a href="#diagnostic">{t("בדיקת בזק")}</a><a href="#process">{t("התהליך")}</a><a href="#price">{t("המחיר")}</a><a href="#top">{t("למעלה ↑")}</a></nav>
             <div className="footer-meta"><p>{t("עסק רשום ומדווח · חשבונית כנגד כל תשלום")}</p><p>{t("© 2026 מיכאל. כל הזכויות שמורות.")}</p></div>
           </footer>
         </div>

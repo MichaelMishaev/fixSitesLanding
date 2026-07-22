@@ -34,7 +34,11 @@ test("supports professional Hebrew and English with synchronized RTL and LTR", a
   assert.match(i18n, /role="group" aria-label={label}/);
   assert.match(i18n, /aria-pressed={language === "he"}/);
   assert.match(i18n, /aria-pressed={language === "en"}/);
-  assert.match(i18n, /Your Wix site/);
+  assert.match(i18n, /Your Wix website/);
+  assert.match(i18n, /could be easier to trust and contact/);
+  assert.match(i18n, /Request an initial review/);
+  assert.match(i18n, /Receive a written scope and fixed price/);
+  assert.doesNotMatch(i18n, /can work much harder|initial direction|unapproved price additions/);
   assert.match(i18n, /UX demonstration only/);
   assert.match(i18n, /site-language/);
   assert.match(i18n, /document\.documentElement\.dir/);
@@ -131,7 +135,7 @@ test("ships optimized OpenAI images, a lightweight Higgsfield loop, and a reduce
   assert.ok(sizes[6].size > 100_000 && sizes[6].size < 2_000_000);
 });
 
-test("presents three clearly disclosed, distinct interactive portfolio concept routes", async () => {
+test("keeps the first three clearly disclosed, distinct interactive portfolio concept routes", async () => {
   const [landing, dental, restaurant, architecture, explorers, styles] = await Promise.all([
     source("app/page.tsx"),
     source("app/portfolio/dental/page.tsx"),
@@ -203,6 +207,74 @@ test("presents three clearly disclosed, distinct interactive portfolio concept r
   assert.match(styles, /animation-timeline: scroll/);
   assert.match(styles, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(styles, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+});
+
+test("adds a filterable portfolio index and three new interactive concept routes", async () => {
+  const [landing, index, catalog, expansion, wellness, skincare, advisory, styles] = await Promise.all([
+    source("app/page.tsx"),
+    source("app/portfolio/PortfolioIndex.tsx"),
+    source("app/portfolio/portfolioCatalog.ts"),
+    source("app/portfolio/ExpansionConcepts.tsx"),
+    source("app/portfolio/wellness/page.tsx"),
+    source("app/portfolio/skincare/page.tsx"),
+    source("app/portfolio/advisory/page.tsx"),
+    source("app/portfolio/expansion.css"),
+  ]);
+
+  assert.match(landing, /href="\/portfolio"/);
+  assert.match(landing, /לכל ששת הדפים האינטראקטיביים/);
+  assert.match(index, /role="tablist"/);
+  assert.match(index, /aria-live="polite"/);
+  assert.match(index, /portfolio-index-loop\.mp4/);
+  assert.match(index, /prefers-reduced-motion: reduce/);
+  assert.match(index, /href=\{`\/portfolio\/\$\{item\.id\}`\}/);
+  for (const route of ["dental", "restaurant", "architecture", "wellness", "skincare", "advisory"]) {
+    assert.match(catalog, new RegExp(`id: "${route}"`));
+  }
+  assert.match(catalog, /portfolio-wellness\.webp/);
+  assert.match(catalog, /portfolio-skincare\.webp/);
+  assert.match(catalog, /portfolio-advisory\.webp/);
+  assert.match(expansion, /Concept page · portfolio demonstration, not a client website/);
+  assert.match(expansion, /<WellnessFinder \/>/);
+  assert.match(expansion, /<RoutineBuilder \/>/);
+  assert.match(expansion, /<AdvisoryPlanner \/>/);
+  assert.match(expansion, /role="tabpanel"/);
+  assert.match(expansion, /UX demonstration only/);
+  assert.match(expansion, /no class is booked and no details are collected/);
+  assert.match(expansion, /no purchase is made/);
+  assert.match(expansion, /nothing is sent or stored/);
+  assert.match(wellness, /WellnessConceptPage/);
+  assert.match(skincare, /SkincareConceptPage/);
+  assert.match(advisory, /AdvisoryConceptPage/);
+  assert.match(styles, /\.portfolio-index-grid/);
+  assert.match(styles, /\.wellness-finder/);
+  assert.match(styles, /\.skin-builder/);
+  assert.match(styles, /\.advisory-planner/);
+  assert.match(styles, /@media\(max-width:720px\)/);
+  assert.match(styles, /prefers-reduced-motion/);
+});
+
+test("ships optimized hero imagery for the three new portfolio concepts", async () => {
+  const assets = [
+    "public/media/portfolio-wellness.webp",
+    "public/media/portfolio-skincare.webp",
+    "public/media/portfolio-advisory.webp",
+  ];
+
+  const sizes = await Promise.all(assets.map((path) => stat(new URL(path, root))));
+  for (const item of sizes) {
+    assert.ok(item.size > 60_000);
+    assert.ok(item.size < 250_000);
+  }
+});
+
+test("ships the lightweight Higgsfield motion study used by the portfolio index", async () => {
+  const [video, poster] = await Promise.all([
+    stat(new URL("public/media/portfolio-index-loop.mp4", root)),
+    stat(new URL("public/media/portfolio-index-loop-poster.webp", root)),
+  ]);
+  assert.ok(video.size > 300_000 && video.size < 1_000_000);
+  assert.ok(poster.size > 10_000 && poster.size < 100_000);
 });
 
 test("ships clear, optimized project imagery for restaurant and architecture explorers", async () => {
