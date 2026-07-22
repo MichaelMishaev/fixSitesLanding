@@ -225,7 +225,10 @@ test("adds a filterable portfolio index and three new interactive concept routes
   assert.match(landing, /לכל ששת הדפים האינטראקטיביים/);
   assert.match(index, /role="tablist"/);
   assert.match(index, /aria-live="polite"/);
-  assert.match(index, /portfolio-index-loop\.mp4/);
+  assert.match(index, /portfolio-index-start/);
+  assert.match(index, /portfolio-index-workbar/);
+  assert.match(index, /portfolio-index-loop-v2\.mp4/);
+  assert.match(index, /portfolio-index-loop-v2-poster\.webp/);
   assert.match(index, /prefers-reduced-motion: reduce/);
   assert.match(index, /href=\{`\/portfolio\/\$\{item\.id\}`\}/);
   for (const route of ["dental", "restaurant", "architecture", "wellness", "skincare", "advisory"]) {
@@ -238,6 +241,16 @@ test("adds a filterable portfolio index and three new interactive concept routes
   assert.match(expansion, /<WellnessFinder \/>/);
   assert.match(expansion, /<RoutineBuilder \/>/);
   assert.match(expansion, /<AdvisoryPlanner \/>/);
+  assert.match(expansion, /<ExperienceProgress/);
+  assert.match(expansion, /<DemoConfirmation/);
+  assert.match(expansion, /DEMO \/ COMPLETE/);
+  assert.match(expansion, /disabled=\{reserved\}/);
+  assert.match(expansion, /disabled=\{added\}/);
+  assert.match(expansion, /disabled=\{ready\}/);
+  assert.match(expansion, /nextHref="\/portfolio\/skincare"/);
+  assert.match(expansion, /nextHref="\/portfolio\/advisory"/);
+  assert.match(expansion, /nextHref="\/portfolio\/dental"/);
+  assert.match(expansion, /href="\/portfolio"/);
   assert.match(expansion, /role="tabpanel"/);
   assert.match(expansion, /UX demonstration only/);
   assert.match(expansion, /no class is booked and no details are collected/);
@@ -250,6 +263,10 @@ test("adds a filterable portfolio index and three new interactive concept routes
   assert.match(styles, /\.wellness-finder/);
   assert.match(styles, /\.skin-builder/);
   assert.match(styles, /\.advisory-planner/);
+  assert.match(styles, /\.expansion-demo-progress/);
+  assert.match(styles, /\.expansion-demo-confirmation/);
+  assert.match(styles, /\.expansion-footer-actions/);
+  assert.match(styles, /scroll-margin-top:112px/);
   assert.match(styles, /@media\(max-width:720px\)/);
   assert.match(styles, /prefers-reduced-motion/);
 });
@@ -270,11 +287,11 @@ test("ships optimized hero imagery for the three new portfolio concepts", async 
 
 test("ships the lightweight Higgsfield motion study used by the portfolio index", async () => {
   const [video, poster] = await Promise.all([
-    stat(new URL("public/media/portfolio-index-loop.mp4", root)),
-    stat(new URL("public/media/portfolio-index-loop-poster.webp", root)),
+    stat(new URL("public/media/portfolio-index-loop-v2.mp4", root)),
+    stat(new URL("public/media/portfolio-index-loop-v2-poster.webp", root)),
   ]);
-  assert.ok(video.size > 300_000 && video.size < 1_000_000);
-  assert.ok(poster.size > 10_000 && poster.size < 100_000);
+  assert.ok(video.size > 150_000 && video.size < 500_000);
+  assert.ok(poster.size > 3_000 && poster.size < 30_000);
 });
 
 test("ships clear, optimized project imagery for restaurant and architecture explorers", async () => {

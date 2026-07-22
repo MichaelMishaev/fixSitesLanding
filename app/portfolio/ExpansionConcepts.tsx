@@ -89,6 +89,24 @@ function ChoiceTabs({
   );
 }
 
+function ExperienceProgress({ current, labels }: { current: number; labels: Localized[] }) {
+  const { language } = useLanguage();
+  return (
+    <ol className="expansion-demo-progress" aria-label={language === "he" ? "התקדמות בהדגמה" : "Demo progress"}>
+      {labels.map((label, index) => {
+        const step = index + 1;
+        const state = current > step ? "complete" : current === step ? "active" : "upcoming";
+        return <li className={state} aria-current={state === "active" ? "step" : undefined} key={label.en}><span>{String(step).padStart(2, "0")}</span><strong>{label[language]}</strong></li>;
+      })}
+    </ol>
+  );
+}
+
+function DemoConfirmation({ active, title, body, resetLabel, onReset }: { active: boolean; title: string; body: string; resetLabel: string; onReset: () => void }) {
+  if (!active) return null;
+  return <div className="expansion-demo-confirmation" role="status"><span>DEMO / COMPLETE</span><div><strong>{title}</strong><p>{body}</p></div><button type="button" onClick={onReset}>{resetLabel}</button></div>;
+}
+
 const wellnessGoals: Choice[] = [
   { id: "reset", label: { he: "להירגע", en: "Reset" }, detail: { he: "נשימה ותנועה רכה", en: "Breath and gentle movement" } },
   { id: "strength", label: { he: "להתחזק", en: "Build strength" }, detail: { he: "פילאטיס מדויק", en: "Focused Pilates" } },
@@ -106,26 +124,29 @@ function WellnessFinder() {
   const [goal, setGoal] = useState("strength");
   const [day, setDay] = useState("sun");
   const [reserved, setReserved] = useState(false);
+  const [progress, setProgress] = useState(1);
   const classInfo = wellnessClasses[goal as keyof typeof wellnessClasses][language];
   const days = language === "he" ? [{ id: "sun", label: "א׳ 24" }, { id: "mon", label: "ב׳ 25" }, { id: "tue", label: "ג׳ 26" }] : [{ id: "sun", label: "Sun 24" }, { id: "mon", label: "Mon 25" }, { id: "tue", label: "Tue 26" }];
   return (
     <section className="wellness-finder" id="classes" aria-labelledby="wellness-finder-heading">
       <div className="expansion-section-heading"><span>CLASS FINDER / LIVE DEMO</span><h2 id="wellness-finder-heading">{language === "he" ? "לא מחפשים בלוח. מתחילים במה שצריך." : "Don’t search a timetable. Start with what you need."}</h2><p>{language === "he" ? "בחרו מטרה ויום. ההמלצה מתעדכנת מיד ומקצרת את הדרך לשיעור שמתאים עכשיו." : "Choose a goal and a day. The recommendation updates immediately and shortens the path to the right class."}</p></div>
+      <ExperienceProgress current={progress} labels={[{ he: "בוחרים מטרה", en: "Choose a goal" }, { he: "מתאימים זמן", en: "Match a time" }, { he: "בודקים את התוצאה", en: "Try the result" }]} />
       <div className="wellness-finder-grid">
         <div>
           <span className="expansion-field-label">{language === "he" ? "מה תרצו להרגיש?" : "How do you want to feel?"}</span>
-          <ChoiceTabs id="wellness-goal" label={language === "he" ? "בחירת מטרת השיעור" : "Choose a class goal"} items={wellnessGoals} value={goal} onChange={(next) => { setGoal(next); setReserved(false); }} />
+          <ChoiceTabs id="wellness-goal" label={language === "he" ? "בחירת מטרת השיעור" : "Choose a class goal"} items={wellnessGoals} value={goal} onChange={(next) => { setGoal(next); setReserved(false); setProgress((value) => Math.max(value, 2)); }} />
         </div>
         <div className="wellness-day-picker">
           <span className="expansion-field-label">{language === "he" ? "מתי נוח?" : "Which day works?"}</span>
-          <div role="group" aria-label={language === "he" ? "בחירת יום" : "Choose a day"}>{days.map((item) => <button type="button" aria-pressed={day === item.id} onClick={() => { setDay(item.id); setReserved(false); }} key={item.id}>{item.label}</button>)}</div>
+          <div role="group" aria-label={language === "he" ? "בחירת יום" : "Choose a day"}>{days.map((item) => <button type="button" aria-pressed={day === item.id} onClick={() => { setDay(item.id); setReserved(false); setProgress((value) => Math.max(value, 3)); }} key={item.id}>{item.label}</button>)}</div>
         </div>
         <article className="wellness-match" id="wellness-goal-panel" role="tabpanel" aria-live="polite">
           <span>{language === "he" ? "ההתאמה שלכם" : "Your match"}</span><strong>{classInfo[0]}</strong><p>{classInfo[1]}</p><div><b>{classInfo[2]}</b><small>{days.find((item) => item.id === day)?.label}</small></div>
-          <button type="button" onClick={() => setReserved(true)}>{reserved ? (language === "he" ? "המקום נשמר בהדגמה" : "Demo place reserved") : (language === "he" ? "שומרים מקום" : "Reserve a place")}</button>
+          <button type="button" disabled={reserved} onClick={() => { setReserved(true); setProgress(4); }}>{reserved ? (language === "he" ? "המקום נשמר בהדגמה" : "Demo place reserved") : (language === "he" ? "שומרים מקום" : "Reserve a place")}</button>
           <small role="status">{language === "he" ? "הדגמת UX בלבד · לא נקבע שיעור ולא נאספים פרטים" : "UX demonstration only · no class is booked and no details are collected"}</small>
         </article>
       </div>
+      <DemoConfirmation active={reserved} title={language === "he" ? "המסלול הושלם — בלי למלא טופס." : "Journey complete—without filling a form."} body={language === "he" ? "כך נראית נקודת סיום ברורה: בחירה, התאמה ואישור שמסביר בדיוק מה קרה." : "This is a clear finish: choice, match and confirmation that explains exactly what happened."} resetLabel={language === "he" ? "נסו התאמה אחרת" : "Try another match"} onReset={() => { setReserved(false); setProgress(1); }} />
     </section>
   );
 }
@@ -141,7 +162,7 @@ export function WellnessConceptPage() {
       <section className="wellness-method" id="method"><div><span>01</span><h2>{language === "he" ? "פחות רעש. יותר הקשבה." : "Less noise. More attention."}</h2></div><ol><li><strong>{language === "he" ? "מתחילים במטרה" : "Start with a goal"}</strong><p>{language === "he" ? "לא בשם של שיעור שלא מכירים." : "Not with an unfamiliar class name."}</p></li><li><strong>{language === "he" ? "רואים התאמה" : "See the fit"}</strong><p>{language === "he" ? "רמה, קצב וגודל קבוצה לפני שנרשמים." : "Level, pace and group size before booking."}</p></li><li><strong>{language === "he" ? "שומרים מקום" : "Reserve a place"}</strong><p>{language === "he" ? "פעולה אחת, בלי להסתבך בלוח מלא." : "One action without searching a crowded timetable."}</p></li></ol></section>
       <WellnessFinder />
       <section className="expansion-steps" id="visit"><span>FIRST VISIT / 60 MIN</span><h2>{language === "he" ? "כבר מהרגע הראשון יודעים למה לצפות." : "Know what to expect from the first moment."}</h2><div><article><b>01</b><h3>{language === "he" ? "שיחת היכרות" : "Quick introduction"}</h3><p>{language === "he" ? "מטרות, מגבלות ומה חשוב להרגיש בסוף." : "Goals, constraints and how you want to feel."}</p></article><article><b>02</b><h3>{language === "he" ? "היכרות עם הציוד" : "Meet the equipment"}</h3><p>{language === "he" ? "הסבר קצר לפני שמתחילים לזוז." : "A clear explanation before movement begins."}</p></article><article><b>03</b><h3>{language === "he" ? "המלצה להמשך" : "A plan for next time"}</h3><p>{language === "he" ? "שיעור וקצב שמתאימים לנקודת הפתיחה." : "A class and pace matched to your starting point."}</p></article></div></section>
-      <ConceptFooter language={language} />
+      <ConceptFooter language={language} nextHref="/portfolio/skincare" nextTitle="VELA Skin" />
     </ConceptShell>
   );
 }
@@ -163,14 +184,17 @@ function RoutineBuilder() {
   const [concern, setConcern] = useState("hydrate");
   const [time, setTime] = useState("am");
   const [added, setAdded] = useState(false);
+  const [progress, setProgress] = useState(1);
   const routine = routines[concern as keyof typeof routines][language];
   return (
     <section className="skin-builder" id="routine" aria-labelledby="skin-builder-heading">
       <div className="expansion-section-heading"><span>ROUTINE BUILDER / LIVE DEMO</span><h2 id="skin-builder-heading">{language === "he" ? "פחות מוצרים. שגרה שאפשר להבין." : "Fewer products. A routine you can understand."}</h2><p>{language === "he" ? "בחרו צורך ורגע ביום. המערכת מצמצמת את הקטלוג לשילוב אחד ברור." : "Choose a concern and time of day. The system narrows the catalogue to one clear combination."}</p></div>
+      <ExperienceProgress current={progress} labels={[{ he: "בוחרים צורך", en: "Choose a need" }, { he: "מתאימים רגע", en: "Match the moment" }, { he: "בונים שגרה", en: "Build the routine" }]} />
       <div className="skin-builder-stage">
-        <div className="skin-builder-controls"><span className="expansion-field-label">{language === "he" ? "מה העור צריך עכשיו?" : "What does your skin need now?"}</span><ChoiceTabs id="skin-concern" label={language === "he" ? "בחירת צורך" : "Choose a skin concern"} items={skinConcerns} value={concern} onChange={(next) => { setConcern(next); setAdded(false); }} /><span className="expansion-field-label">{language === "he" ? "מתי משתמשים?" : "When will you use it?"}</span><div className="skin-time" role="group" aria-label={language === "he" ? "בחירת זמן ביום" : "Choose time of day"}><button type="button" aria-pressed={time === "am"} onClick={() => { setTime("am"); setAdded(false); }}>AM / {language === "he" ? "בוקר" : "Morning"}</button><button type="button" aria-pressed={time === "pm"} onClick={() => { setTime("pm"); setAdded(false); }}>PM / {language === "he" ? "ערב" : "Evening"}</button></div></div>
-        <article className="skin-routine-card" id="skin-concern-panel" role="tabpanel" aria-live="polite"><img src="/media/portfolio-skincare.webp" alt="" /><div><span>{time.toUpperCase()} / 2 STEPS</span><strong>{routine[0]}</strong><p>{routine[1]}</p><b>{routine[2]}</b><button type="button" onClick={() => setAdded(true)}>{added ? (language === "he" ? "נוסף לשגרה" : "Added to routine") : (language === "he" ? "הוסיפו את השגרה" : "Add this routine")}</button><small role="status">{language === "he" ? "הדגמת UX בלבד · לא מתבצעת רכישה" : "UX demonstration only · no purchase is made"}</small></div></article>
+        <div className="skin-builder-controls"><span className="expansion-field-label">{language === "he" ? "מה העור צריך עכשיו?" : "What does your skin need now?"}</span><ChoiceTabs id="skin-concern" label={language === "he" ? "בחירת צורך" : "Choose a skin concern"} items={skinConcerns} value={concern} onChange={(next) => { setConcern(next); setAdded(false); setProgress((value) => Math.max(value, 2)); }} /><span className="expansion-field-label">{language === "he" ? "מתי משתמשים?" : "When will you use it?"}</span><div className="skin-time" role="group" aria-label={language === "he" ? "בחירת זמן ביום" : "Choose time of day"}><button type="button" aria-pressed={time === "am"} onClick={() => { setTime("am"); setAdded(false); setProgress((value) => Math.max(value, 3)); }}>AM / {language === "he" ? "בוקר" : "Morning"}</button><button type="button" aria-pressed={time === "pm"} onClick={() => { setTime("pm"); setAdded(false); setProgress((value) => Math.max(value, 3)); }}>PM / {language === "he" ? "ערב" : "Evening"}</button></div></div>
+        <article className="skin-routine-card" id="skin-concern-panel" role="tabpanel" aria-live="polite"><img src="/media/portfolio-skincare.webp" alt="" /><div><span>{time.toUpperCase()} / 2 STEPS</span><strong>{routine[0]}</strong><p>{routine[1]}</p><b>{routine[2]}</b><button type="button" disabled={added} onClick={() => { setAdded(true); setProgress(4); }}>{added ? (language === "he" ? "נוסף לשגרה" : "Added to routine") : (language === "he" ? "הוסיפו את השגרה" : "Add this routine")}</button><small role="status">{language === "he" ? "הדגמת UX בלבד · לא מתבצעת רכישה" : "UX demonstration only · no purchase is made"}</small></div></article>
       </div>
+      <DemoConfirmation active={added} title={language === "he" ? "השגרה ברורה ומוכנה לבדיקה." : "The routine is clear and ready to review."} body={language === "he" ? "האישור מסכם את הבחירה ומבהיר שלא התבצעה רכישה." : "The confirmation summarizes the choice and makes it clear that no purchase was made."} resetLabel={language === "he" ? "בנו שגרה אחרת" : "Build another routine"} onReset={() => { setAdded(false); setProgress(1); }} />
     </section>
   );
 }
@@ -183,7 +207,7 @@ export function SkincareConceptPage() {
       <section className="skin-principles" id="principles"><span>SKINCARE / EDITED</span><h2>{language === "he" ? "כל מוצר צריך להסביר למה הוא כאן." : "Every product should explain why it is here."}</h2><div><article><b>01</b><strong>{language === "he" ? "צורך לפני מוצר" : "Concern before product"}</strong><p>{language === "he" ? "מתחילים במה שמרגישים, לא בשם של רכיב." : "Start with how skin feels, not an ingredient name."}</p></article><article><b>02</b><strong>{language === "he" ? "שגרה לפני סל" : "Routine before cart"}</strong><p>{language === "he" ? "מבינים סדר ושימוש לפני שמוסיפים." : "Understand order and use before adding anything."}</p></article><article><b>03</b><strong>{language === "he" ? "פחות החלטות" : "Fewer decisions"}</strong><p>{language === "he" ? "המלצה אחת ברורה במקום עשרים כרטיסים." : "One clear recommendation instead of twenty cards."}</p></article></div></section>
       <RoutineBuilder />
       <section className="skin-proof" id="proof"><div><span>FORMULA / TRANSPARENCY</span><h2>{language === "he" ? "יודעים מה בפנים. מבינים מה עושים." : "Know what is inside. Understand what to do."}</h2></div><div><details open><summary>{language === "he" ? "איך משתמשים?" : "How do I use it?"}</summary><p>{language === "he" ? "סדר קצר וברור, כמות מומלצת ומתי לעצור אם העור מגיב." : "A short order, recommended amount and when to pause if skin reacts."}</p></details><details><summary>{language === "he" ? "למי זה מתאים?" : "Who is it for?"}</summary><p>{language === "he" ? "סימנים פשוטים להבנה לצד הסתייגויות ברורות." : "Simple fit signals alongside clear limitations."}</p></details><details><summary>{language === "he" ? "מה לא צריך לשלב?" : "What should not be combined?"}</summary><p>{language === "he" ? "מידע שימושי מופיע לפני ההוספה לשגרה, לא אחרי התשלום." : "Useful guidance appears before adding the routine, not after checkout."}</p></details></div></section>
-      <ConceptFooter language={language} />
+      <ConceptFooter language={language} nextHref="/portfolio/advisory" nextTitle="NORTH Advisory" />
     </ConceptShell>
   );
 }
@@ -206,15 +230,18 @@ function AdvisoryPlanner() {
   const [urgency, setUrgency] = useState("week");
   const [channel, setChannel] = useState("call");
   const [ready, setReady] = useState(false);
+  const [progress, setProgress] = useState(1);
   const urgencyLabel = urgency === "today" ? (language === "he" ? "היום" : "Today") : (language === "he" ? "השבוע" : "This week");
   const channelLabel = channel === "call" ? (language === "he" ? "שיחת טלפון" : "Phone call") : (language === "he" ? "וידאו" : "Video call");
   return (
     <section className="advisory-planner" id="fit" aria-labelledby="advisory-planner-heading">
       <div className="expansion-section-heading"><span>FIRST CALL PLANNER / LIVE DEMO</span><h2 id="advisory-planner-heading">{language === "he" ? "השיחה הראשונה מתחילה כבר עם הקשר." : "The first call starts with context."}</h2><p>{language === "he" ? "שלוש בחירות קצרות יוצרות סיכום ענייני ומסבירות מה להכין, בלי לבקש מידע רגיש." : "Three short choices create a useful summary and explain what to prepare—without asking for sensitive information."}</p></div>
+      <ExperienceProgress current={progress} labels={[{ he: "בוחרים נושא", en: "Choose a topic" }, { he: "מוסיפים הקשר", en: "Add context" }, { he: "מכינים סיכום", en: "Prepare a brief" }]} />
       <div className="advisory-planner-grid">
-        <div className="advisory-planner-controls"><span className="expansion-field-label">01 / {language === "he" ? "על מה תרצו לדבר?" : "What would you like to discuss?"}</span><ChoiceTabs id="advisory-topic" label={language === "he" ? "בחירת נושא" : "Choose a topic"} items={advisoryTopics} value={topic} onChange={(next) => { setTopic(next); setReady(false); }} /><span className="expansion-field-label">02 / {language === "he" ? "מה רמת הדחיפות?" : "How urgent is it?"}</span><div className="advisory-inline-options" role="group" aria-label={language === "he" ? "בחירת דחיפות" : "Choose urgency"}><button type="button" aria-pressed={urgency === "week"} onClick={() => { setUrgency("week"); setReady(false); }}>{language === "he" ? "השבוע" : "This week"}</button><button type="button" aria-pressed={urgency === "today"} onClick={() => { setUrgency("today"); setReady(false); }}>{language === "he" ? "היום" : "Today"}</button></div><span className="expansion-field-label">03 / {language === "he" ? "איך נוח לדבר?" : "How should we talk?"}</span><div className="advisory-inline-options" role="group" aria-label={language === "he" ? "בחירת ערוץ" : "Choose a channel"}><button type="button" aria-pressed={channel === "call"} onClick={() => { setChannel("call"); setReady(false); }}>{language === "he" ? "טלפון" : "Phone"}</button><button type="button" aria-pressed={channel === "video"} onClick={() => { setChannel("video"); setReady(false); }}>{language === "he" ? "וידאו" : "Video"}</button></div></div>
-        <article className="advisory-summary" id="advisory-topic-panel" role="tabpanel" aria-live="polite"><span>CALL BRIEF / READY</span><strong>{advisorySummaries[topic as keyof typeof advisorySummaries][language]}</strong><dl><div><dt>{language === "he" ? "דחיפות" : "Urgency"}</dt><dd>{urgencyLabel}</dd></div><div><dt>{language === "he" ? "ערוץ" : "Channel"}</dt><dd>{channelLabel}</dd></div><div><dt>{language === "he" ? "מה להכין" : "Prepare"}</dt><dd>{language === "he" ? "תאריכים, מסמכים רלוונטיים ושאלה מרכזית" : "Dates, relevant documents and one key question"}</dd></div></dl><button type="button" onClick={() => setReady(true)}>{ready ? (language === "he" ? "הסיכום מוכן בהדגמה" : "Demo summary ready") : (language === "he" ? "מכינים סיכום לשיחה" : "Prepare the call summary")}</button><small role="status">{language === "he" ? "הדגמת UX בלבד · לא נשלחת פנייה ולא נשמר מידע" : "UX demonstration only · nothing is sent or stored"}</small></article>
+        <div className="advisory-planner-controls"><span className="expansion-field-label">01 / {language === "he" ? "על מה תרצו לדבר?" : "What would you like to discuss?"}</span><ChoiceTabs id="advisory-topic" label={language === "he" ? "בחירת נושא" : "Choose a topic"} items={advisoryTopics} value={topic} onChange={(next) => { setTopic(next); setReady(false); setProgress((value) => Math.max(value, 2)); }} /><span className="expansion-field-label">02 / {language === "he" ? "מה רמת הדחיפות?" : "How urgent is it?"}</span><div className="advisory-inline-options" role="group" aria-label={language === "he" ? "בחירת דחיפות" : "Choose urgency"}><button type="button" aria-pressed={urgency === "week"} onClick={() => { setUrgency("week"); setReady(false); setProgress((value) => Math.max(value, 3)); }}>{language === "he" ? "השבוע" : "This week"}</button><button type="button" aria-pressed={urgency === "today"} onClick={() => { setUrgency("today"); setReady(false); setProgress((value) => Math.max(value, 3)); }}>{language === "he" ? "היום" : "Today"}</button></div><span className="expansion-field-label">03 / {language === "he" ? "איך נוח לדבר?" : "How should we talk?"}</span><div className="advisory-inline-options" role="group" aria-label={language === "he" ? "בחירת ערוץ" : "Choose a channel"}><button type="button" aria-pressed={channel === "call"} onClick={() => { setChannel("call"); setReady(false); setProgress((value) => Math.max(value, 3)); }}>{language === "he" ? "טלפון" : "Phone"}</button><button type="button" aria-pressed={channel === "video"} onClick={() => { setChannel("video"); setReady(false); setProgress((value) => Math.max(value, 3)); }}>{language === "he" ? "וידאו" : "Video"}</button></div></div>
+        <article className="advisory-summary" id="advisory-topic-panel" role="tabpanel" aria-live="polite"><span>CALL BRIEF / READY</span><strong>{advisorySummaries[topic as keyof typeof advisorySummaries][language]}</strong><dl><div><dt>{language === "he" ? "דחיפות" : "Urgency"}</dt><dd>{urgencyLabel}</dd></div><div><dt>{language === "he" ? "ערוץ" : "Channel"}</dt><dd>{channelLabel}</dd></div><div><dt>{language === "he" ? "מה להכין" : "Prepare"}</dt><dd>{language === "he" ? "תאריכים, מסמכים רלוונטיים ושאלה מרכזית" : "Dates, relevant documents and one key question"}</dd></div></dl><button type="button" disabled={ready} onClick={() => { setReady(true); setProgress(4); }}>{ready ? (language === "he" ? "הסיכום מוכן בהדגמה" : "Demo summary ready") : (language === "he" ? "מכינים סיכום לשיחה" : "Prepare the call summary")}</button><small role="status">{language === "he" ? "הדגמת UX בלבד · לא נשלחת פנייה ולא נשמר מידע" : "UX demonstration only · nothing is sent or stored"}</small></article>
       </div>
+      <DemoConfirmation active={ready} title={language === "he" ? "יש הקשר ברור לשיחה הראשונה." : "The first call now has clear context."} body={language === "he" ? "האישור מסכם את ההעדפות ומחדד שלא נשלח או נשמר מידע." : "The confirmation summarizes the preferences and confirms that nothing was sent or stored."} resetLabel={language === "he" ? "הכינו סיכום אחר" : "Prepare another brief"} onReset={() => { setReady(false); setProgress(1); }} />
     </section>
   );
 }
@@ -227,11 +254,12 @@ export function AdvisoryConceptPage() {
       <section className="advisory-principles" id="principles"><div><span>01 / ORIENT</span><h2>{language === "he" ? "מורכבות לא צריכה להרגיש כמו ערפל." : "Complexity should not feel like fog."}</h2></div><div><article><b>{language === "he" ? "ממפים" : "Map"}</b><p>{language === "he" ? "מה קרה, מה דחוף ומה עדיין לא ברור." : "What happened, what is urgent and what remains unclear."}</p></article><article><b>{language === "he" ? "מפרידים" : "Separate"}</b><p>{language === "he" ? "עובדות, הנחות והחלטות שלא צריך לקבל עדיין." : "Facts, assumptions and decisions that can wait."}</p></article><article><b>{language === "he" ? "מתקדמים" : "Move"}</b><p>{language === "he" ? "לצעד אחד ברור עם מסגרת וציפיות." : "To one clear next step with scope and expectations."}</p></article></div></section>
       <AdvisoryPlanner />
       <section className="expansion-steps advisory-process" id="process"><span>PROCESS / THREE MOMENTS</span><h2>{language === "he" ? "יודעים מה קורה לפני, במהלך ואחרי." : "Know what happens before, during and after."}</h2><div><article><b>01</b><h3>{language === "he" ? "לפני השיחה" : "Before the call"}</h3><p>{language === "he" ? "מקבלים רשימה קצרה של מה להכין ומה לא לשלוח." : "Receive a short list of what to prepare and what not to send."}</p></article><article><b>02</b><h3>{language === "he" ? "במהלך השיחה" : "During the call"}</h3><p>{language === "he" ? "מגדירים שאלה מרכזית וממפים אפשרויות." : "Define the central question and map the options."}</p></article><article><b>03</b><h3>{language === "he" ? "אחרי השיחה" : "After the call"}</h3><p>{language === "he" ? "מקבלים סיכום והצעת המשך לפני כל התחייבות." : "Receive a summary and next-step scope before committing."}</p></article></div></section>
-      <ConceptFooter language={language} />
+      <ConceptFooter language={language} nextHref="/portfolio/dental" nextTitle="LUMA Dental" />
     </ConceptShell>
   );
 }
 
-function ConceptFooter({ language }: { language: Language }) {
-  return <section className="expansion-footer-cta"><span>NEXT / YOUR BUSINESS</span><h2>{language === "he" ? "זהו דף קונספט. העסק שלכם צריך מסלול משלו." : "This is a concept page. Your business needs its own journey."}</h2><Link href="/#contact">{language === "he" ? "בואו נבנה אותו" : "Let’s build it"}</Link></section>;
+function ConceptFooter({ language, nextHref, nextTitle }: { language: Language; nextHref: string; nextTitle: string }) {
+  const trust = language === "he" ? ["בודקים רק את האתר הציבורי", "לא צריך סיסמה", "מקבלים היקף לפני שינוי"] : ["Public website review only", "No password required", "Scope before any change"];
+  return <section className="expansion-footer-cta"><span>NEXT / YOUR BUSINESS</span><div className="expansion-footer-copy"><h2>{language === "he" ? "זהו דף קונספט. העסק שלכם צריך מסלול משלו." : "This is a concept page. Your business needs its own journey."}</h2><ul>{trust.map((item) => <li key={item}>{item}</li>)}</ul></div><div className="expansion-footer-actions"><Link className="primary" href="/#contact">{language === "he" ? "בואו נבנה אותו" : "Let’s build it"}</Link><Link href={nextHref}>{language === "he" ? `הקונספט הבא · ${nextTitle}` : `Next concept · ${nextTitle}`}</Link><Link href="/portfolio">{language === "he" ? "כל העבודות" : "All work"}</Link></div></section>;
 }

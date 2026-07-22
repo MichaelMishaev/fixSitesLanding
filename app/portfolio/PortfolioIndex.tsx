@@ -20,6 +20,7 @@ export default function PortfolioIndex() {
   const [activeFilter, setActiveFilter] = useState<Filter>("all");
   const motionRef = useRef<HTMLVideoElement>(null);
   const visibleItems = activeFilter === "all" ? portfolioCatalog : portfolioCatalog.filter((item) => item.group === activeFilter);
+  const activeFilterLabel = filters.find((filter) => filter.id === activeFilter)?.[language] ?? filters[0][language];
   const text = language === "he" ? {
     kicker: "תיק עבודות · שישה דפי קונספט",
     title: "לא עוד עיצוב יפה.",
@@ -30,9 +31,14 @@ export default function PortfolioIndex() {
     filter: "סינון דפי קונספט",
     open: "פתיחת הדף האינטראקטיבי",
     interaction: "מה אפשר לנסות",
+    start: "התחילו לבחור",
+    startHint: "שישה מסלולים אינטראקטיביים, לפי סוג העסק",
+    results: "עבודות מוצגות",
+    viewing: "מציגים עכשיו",
     ctaTitle: "יש לכם אתר קיים שצריך לעבוד מדויק יותר?",
     ctaBody: "שלחו קישור. אבדוק את המסלול הציבורי ואחזיר הצעה ממוקדת לפני כל שינוי.",
     cta: "שלחו אתר לבדיקה",
+    trust: ["בדיקה של האתר הציבורי בלבד", "ללא סיסמה", "היקף ומחיר לפני כל שינוי"],
   } : {
     kicker: "Portfolio · six concept pages",
     title: "Not just a beautiful page.",
@@ -43,9 +49,14 @@ export default function PortfolioIndex() {
     filter: "Filter concept pages",
     open: "Open the interactive page",
     interaction: "What you can try",
+    start: "Start exploring",
+    startHint: "Six interactive journeys, organized by business type",
+    results: "projects shown",
+    viewing: "Now viewing",
     ctaTitle: "Does your existing website need a more precise customer journey?",
     ctaBody: "Send the link. I’ll review the public journey and return a focused scope before anything changes.",
     cta: "Request a site review",
+    trust: ["Public website review only", "No password required", "Scope and price before changes"],
   };
 
   useEffect(() => {
@@ -85,26 +96,32 @@ export default function PortfolioIndex() {
       <section className="portfolio-index-hero" aria-labelledby="portfolio-index-title">
         <p>{text.kicker}</p>
         <h1 id="portfolio-index-title">{text.title}<br /><em>{text.titleAccent}</em></h1>
-        <div className="portfolio-index-intro"><span>06 / 2026</span><p>{text.intro}</p><div className="portfolio-index-motion"><video ref={motionRef} autoPlay muted loop playsInline preload="metadata" poster="/media/portfolio-index-loop-poster.webp" aria-hidden="true"><source src="/media/portfolio-index-loop.mp4" type="video/mp4" /></video><small>HIGGSFIELD / MOTION STUDY</small></div></div>
+        <div className="portfolio-index-intro"><span>06 / 2026</span><p>{text.intro}</p><a className="portfolio-index-start" href="#portfolio-index-work"><b>01</b><span><strong>{text.start}</strong><small>{text.startHint}</small></span><i aria-hidden="true">↓</i></a><div className="portfolio-index-motion"><video ref={motionRef} autoPlay muted loop playsInline preload="metadata" poster="/media/portfolio-index-loop-v2-poster.webp" aria-hidden="true"><source src="/media/portfolio-index-loop-v2.mp4" type="video/mp4" /></video><small>HIGGSFIELD / INTERFACE STUDY</small></div></div>
       </section>
 
-      <section className="portfolio-index-work" aria-label={text.kicker}>
-        <div className="portfolio-index-filters" role="tablist" aria-label={text.filter}>
-          {filters.map((filter, index) => (
-            <button
-              id={`portfolio-filter-${filter.id}`}
-              type="button"
-              role="tab"
-              aria-selected={activeFilter === filter.id}
-              aria-controls="portfolio-index-grid"
-              tabIndex={activeFilter === filter.id ? 0 : -1}
-              onClick={() => setActiveFilter(filter.id)}
-              onKeyDown={(event) => handleFilterKey(event, index)}
-              key={filter.id}
-            >
-              {filter[language]}
-            </button>
-          ))}
+      <section className="portfolio-index-work" id="portfolio-index-work" aria-label={text.kicker}>
+        <div className="portfolio-index-controls">
+          <div className="portfolio-index-workbar">
+            <div><span>{text.viewing}</span><strong>{activeFilterLabel}</strong></div>
+            <p aria-live="polite"><b>{String(visibleItems.length).padStart(2, "0")}</b> {text.results}</p>
+          </div>
+          <div className="portfolio-index-filters" role="tablist" aria-label={text.filter}>
+            {filters.map((filter, index) => (
+              <button
+                id={`portfolio-filter-${filter.id}`}
+                type="button"
+                role="tab"
+                aria-selected={activeFilter === filter.id}
+                aria-controls="portfolio-index-grid"
+                tabIndex={activeFilter === filter.id ? 0 : -1}
+                onClick={() => setActiveFilter(filter.id)}
+                onKeyDown={(event) => handleFilterKey(event, index)}
+                key={filter.id}
+              >
+                {filter[language]}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="portfolio-index-grid" id="portfolio-index-grid" role="tabpanel" aria-live="polite">
@@ -115,6 +132,7 @@ export default function PortfolioIndex() {
               <Link
                 className="portfolio-index-card"
                 href={`/portfolio/${item.id}`}
+                aria-label={`${item.title} — ${itemCopy.promise} ${text.open}`}
                 style={style}
                 key={item.id}
                 onPointerMove={(event) => {
@@ -136,7 +154,7 @@ export default function PortfolioIndex() {
       </section>
 
       <section className="portfolio-index-cta">
-        <span>YOUR SITE / NEXT</span><div><h2>{text.ctaTitle}</h2><p>{text.ctaBody}</p></div><Link href="/#contact">{text.cta}</Link>
+        <span>YOUR SITE / NEXT</span><div><h2>{text.ctaTitle}</h2><p>{text.ctaBody}</p><ul>{text.trust.map((item) => <li key={item}>{item}</li>)}</ul></div><Link href="/#contact">{text.cta}</Link>
       </section>
     </main>
   );
