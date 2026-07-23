@@ -9,163 +9,82 @@ import {
 } from "../../../portfolio/portfolioCatalog";
 import styles from "./PortfolioFilters.module.css";
 
-type FilterDimension = "goal" | "projectType" | "business" | "platform";
-type FilterValue =
-  | "leads" | "bookings" | "sales" | "trust" | "operations"
-  | "landing" | "website" | "commerce" | "app" | "dashboard"
-  | "local" | "professional" | "hospitality" | "brand"
-  | "wix" | "custom" | "shopify" | "wordpress";
-
 type Localized = { he: string; en: string };
-type Selection = Record<FilterDimension, FilterValue[]>;
+type CategoryId = "all" | "websites" | "systems" | "commerce" | "mobile";
 
-const emptySelection: Selection = {
-  goal: [],
-  projectType: [],
-  business: [],
-  platform: [],
-};
-
-const dimensions: Array<{
-  id: FilterDimension;
+const categories: Array<{
+  id: CategoryId;
   label: Localized;
-  options: Array<{ id: FilterValue; label: Localized }>;
+  matches: (item: PortfolioCatalogItem) => boolean;
 }> = [
+  { id: "all", label: { he: "הכל", en: "All projects" }, matches: () => true },
   {
-    id: "goal",
-    label: { he: "יעד עסקי", en: "Business goal" },
-    options: [
-      { id: "leads", label: { he: "פניות", en: "Leads" } },
-      { id: "bookings", label: { he: "הזמנות", en: "Bookings" } },
-      { id: "sales", label: { he: "מכירות", en: "Sales" } },
-      { id: "trust", label: { he: "אמון", en: "Trust" } },
-      { id: "operations", label: { he: "תפעול", en: "Operations" } },
-    ],
+    id: "websites",
+    label: { he: "אתרים לעסקים", en: "Business websites" },
+    matches: (item) => ["marketing-site", "booking", "workflow"].includes(item.kind),
   },
   {
-    id: "projectType",
-    label: { he: "סוג פרויקט", en: "Project type" },
-    options: [
-      { id: "landing", label: { he: "דף נחיתה", en: "Landing page" } },
-      { id: "website", label: { he: "אתר מלא", en: "Full website" } },
-      { id: "commerce", label: { he: "חנות", en: "Commerce" } },
-      { id: "app", label: { he: "אפליקציה", en: "Application" } },
-      { id: "dashboard", label: { he: "דאשבורד", en: "Dashboard" } },
-    ],
+    id: "systems",
+    label: { he: "מערכות ואפליקציות", en: "Apps & systems" },
+    matches: (item) => item.capabilities.some((capability) =>
+      ["web-apps", "dashboards", "automation", "data-systems"].includes(capability)),
   },
   {
-    id: "business",
-    label: { he: "סוג עסק", en: "Business type" },
-    options: [
-      { id: "local", label: { he: "עסק מקומי", en: "Local business" } },
-      { id: "professional", label: { he: "שירות מקצועי", en: "Professional service" } },
-      { id: "hospitality", label: { he: "אירוח ופנאי", en: "Hospitality" } },
-      { id: "brand", label: { he: "מותג ומסחר", en: "Brand and retail" } },
-    ],
+    id: "commerce",
+    label: { he: "מסחר והזמנות", en: "Commerce & booking" },
+    matches: (item) => ["commerce", "marketplace", "booking"].includes(item.kind),
   },
   {
-    id: "platform",
-    label: { he: "פלטפורמה", en: "Platform" },
-    options: [
-      { id: "wix", label: { he: "Wix", en: "Wix" } },
-      { id: "custom", label: { he: "פיתוח מותאם", en: "Custom code" } },
-      { id: "shopify", label: { he: "Shopify", en: "Shopify" } },
-      { id: "wordpress", label: { he: "WordPress", en: "WordPress" } },
-    ],
+    id: "mobile",
+    label: { he: "מובייל", en: "Mobile" },
+    matches: (item) => item.capabilities.includes("mobile-products"),
   },
 ];
 
-const itemTags: Record<string, Partial<Record<FilterDimension, FilterValue[]>>> = {
-  dental: { goal: ["leads", "bookings", "trust"], projectType: ["website", "landing"], business: ["local", "professional"], platform: ["wix", "custom", "wordpress"] },
-  restaurant: { goal: ["bookings", "sales"], projectType: ["website", "commerce"], business: ["local", "hospitality"], platform: ["wix", "custom", "wordpress"] },
-  architecture: { goal: ["leads", "trust"], projectType: ["website", "landing"], business: ["professional"], platform: ["wix", "custom", "wordpress"] },
-  wellness: { goal: ["bookings", "trust"], projectType: ["website", "app"], business: ["local", "hospitality"], platform: ["wix", "custom", "wordpress"] },
-  skincare: { goal: ["sales", "trust"], projectType: ["commerce", "website"], business: ["brand"], platform: ["shopify", "custom", "wix"] },
-  advisory: { goal: ["leads", "trust", "operations"], projectType: ["website", "landing", "dashboard"], business: ["professional"], platform: ["wix", "custom", "wordpress"] },
-  hotel: { goal: ["bookings", "sales", "trust"], projectType: ["website", "commerce"], business: ["hospitality"], platform: ["wix", "custom", "wordpress"] },
-  fashion: { goal: ["sales", "trust"], projectType: ["commerce", "website"], business: ["brand"], platform: ["shopify", "custom", "wix"] },
-  "real-estate": { goal: ["leads", "trust", "operations"], projectType: ["website", "app", "dashboard"], business: ["professional"], platform: ["custom", "wix", "wordpress"] },
-  saas: { goal: ["operations", "leads"], projectType: ["app", "dashboard"], business: ["professional"], platform: ["custom"] },
-  education: { goal: ["trust", "operations"], projectType: ["app", "dashboard"], business: ["professional"], platform: ["custom"] },
-  event: { goal: ["bookings", "sales"], projectType: ["website", "commerce", "app"], business: ["hospitality", "brand"], platform: ["custom", "wordpress"] },
-  "local-service": { goal: ["leads", "bookings", "operations"], projectType: ["website", "app", "dashboard"], business: ["local", "professional"], platform: ["custom", "wix", "wordpress"] },
-  nonprofit: { goal: ["trust", "operations"], projectType: ["website", "app", "dashboard"], business: ["professional"], platform: ["custom", "wordpress"] },
-  b2b: { goal: ["sales", "leads", "operations"], projectType: ["commerce", "app", "dashboard"], business: ["professional", "brand"], platform: ["custom"] },
-  marketplace: { goal: ["sales", "operations"], projectType: ["commerce", "app", "dashboard"], business: ["brand"], platform: ["custom"] },
-  "mobile-app": { goal: ["operations"], projectType: ["app", "dashboard"], business: ["local", "professional"], platform: ["custom"] },
-};
-
 export type PortfolioFiltersProps = {
   items?: PortfolioCatalogItem[];
-  initialSelection?: Partial<Selection>;
+  initialCategory?: CategoryId;
 };
 
 export function PortfolioFilters({
   items = portfolioCatalog,
-  initialSelection,
+  initialCategory = "all",
 }: PortfolioFiltersProps) {
   const { language, direction } = useLanguage();
-  const [selection, setSelection] = useState<Selection>(() => ({
-    goal: initialSelection?.goal ?? [],
-    projectType: initialSelection?.projectType ?? [],
-    business: initialSelection?.business ?? [],
-    platform: initialSelection?.platform ?? [],
-  }));
+  const [category, setCategory] = useState<CategoryId>(initialCategory);
 
-  const activeCount = Object.values(selection).reduce((total, values) => total + values.length, 0);
   const filteredItems = useMemo(() => {
-    return items.filter((item) => {
-      const tags = itemTags[item.id] ?? {};
-      return dimensions.every((dimension) => {
-        const selected = selection[dimension.id];
-        if (selected.length === 0) return true;
-        return selected.some((value) => tags[dimension.id]?.includes(value));
-      });
-    });
-  }, [items, selection]);
-
-  const toggle = (dimension: FilterDimension, value: FilterValue) => {
-    setSelection((current) => {
-      const exists = current[dimension].includes(value);
-      return {
-        ...current,
-        [dimension]: exists
-          ? current[dimension].filter((item) => item !== value)
-          : [...current[dimension], value],
-      };
-    });
-  };
+    const selectedCategory = categories.find((option) => option.id === category) ?? categories[0];
+    return items.filter(selectedCategory.matches);
+  }, [category, items]);
 
   const copy = language === "he"
     ? {
-        eyebrow: "02 / סינון מדויק",
-        title: "בחרו לפי מה",
-        accent: "שצריך לעבוד.",
-        intro: "אפשר לשלב כמה מסננים. בתוך כל קבוצה מספיקה התאמה אחת; בין הקבוצות התוצאות מצטמצמות.",
-        clear: "ניקוי כל המסננים",
-        showing: "פרויקטים מתאימים",
-        active: "מסננים פעילים",
+        eyebrow: "01 / פרויקטים",
+        title: "בוחרים סוג.",
+        accent: "פותחים פרויקט.",
+        intro: "בלי שאלון ובלי מסננים מורכבים. בחרו קטגוריה אחת וראו מיד דוגמאות שאפשר לפתוח ולנסות.",
+        categoryLabel: "סינון לפי סוג פרויקט",
+        showing: "פרויקטים להצגה",
         open: "לצפייה בפרויקט",
-        emptyTitle: "אין כרגע התאמה מדויקת.",
-        emptyBody: "נקו מסנן אחד או שלחו בריף — אפשר לבנות שילוב חדש שלא מופיע בתיק העבודות.",
-        emptyCta: "שליחת בריף לפרויקט",
       }
     : {
-        eyebrow: "02 / Precise filtering",
-        title: "Choose by what",
-        accent: "needs to work.",
-        intro: "Combine several filters. A project can match any choice within a group, while additional groups narrow the results.",
-        clear: "Clear all filters",
-        showing: "matching projects",
-        active: "active filters",
+        eyebrow: "01 / Selected projects",
+        title: "Choose a type.",
+        accent: "Open a project.",
+        intro: "No questionnaire and no complex filters. Pick one category and immediately browse examples you can open and try.",
+        categoryLabel: "Filter by project type",
+        showing: "projects shown",
         open: "View project",
-        emptyTitle: "There isn’t an exact match yet.",
-        emptyBody: "Remove one filter or send a brief—we can build a combination that is not represented in the portfolio yet.",
-        emptyCta: "Send a project brief",
       };
 
   return (
-    <section className={styles.filters} dir={direction} aria-labelledby="portfolio-filter-heading">
+    <section
+      className={styles.filters}
+      dir={direction}
+      id="project-finder"
+      aria-labelledby="portfolio-filter-heading"
+    >
       <header className={styles.header}>
         <div>
           <p>{copy.eyebrow}</p>
@@ -174,63 +93,55 @@ export function PortfolioFilters({
         <p>{copy.intro}</p>
       </header>
 
-      <div className={styles.filterPanel}>
-        {dimensions.map((dimension) => (
-          <fieldset key={dimension.id}>
-            <legend>{dimension.label[language]}</legend>
-            <div>
-              {dimension.options.map((option) => {
-                const pressed = selection[dimension.id].includes(option.id);
-                return (
-                  <button
-                    type="button"
-                    aria-pressed={pressed}
-                    onClick={() => toggle(dimension.id, option.id)}
-                    key={option.id}
-                  >
-                    <span aria-hidden="true">{pressed ? "✓" : "+"}</span>
-                    {option.label[language]}
-                  </button>
-                );
-              })}
-            </div>
-          </fieldset>
+      <div className={styles.controls}>
+        <div className={styles.tabs} role="tablist" aria-label={copy.categoryLabel}>
+          {categories.map((option) => {
+            const selected = category === option.id;
+            const count = items.filter(option.matches).length;
+            return (
+              <button
+                type="button"
+                role="tab"
+                id={`portfolio-category-${option.id}`}
+                aria-controls="portfolio-project-grid"
+                aria-selected={selected}
+                onClick={() => setCategory(option.id)}
+                key={option.id}
+              >
+                <span>{option.label[language]}</span>
+                <small>{String(count).padStart(2, "0")}</small>
+              </button>
+            );
+          })}
+        </div>
+        <p className={styles.resultCount} aria-live="polite">
+          <strong>{String(filteredItems.length).padStart(2, "0")}</strong>
+          <span>{copy.showing}</span>
+        </p>
+      </div>
+
+      <div
+        className={styles.grid}
+        id="portfolio-project-grid"
+        role="tabpanel"
+        aria-labelledby={`portfolio-category-${category}`}
+      >
+        {filteredItems.map((item) => (
+          <Link href={`/portfolio/${item.id}`} className={styles.card} key={item.id}>
+            <span className={styles.media}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={item.image} alt="" />
+              <b>{item.index}</b>
+            </span>
+            <span className={styles.cardCopy}>
+              <small>{item.copy[language].category}</small>
+              <strong>{item.title}</strong>
+              <p>{item.copy[language].promise}</p>
+              <em>{copy.open} <span aria-hidden="true">↗</span></em>
+            </span>
+          </Link>
         ))}
       </div>
-
-      <div className={styles.resultBar} aria-live="polite">
-        <p><strong>{String(filteredItems.length).padStart(2, "0")}</strong> {copy.showing}</p>
-        <p><strong>{String(activeCount).padStart(2, "0")}</strong> {copy.active}</p>
-        <button type="button" onClick={() => setSelection(emptySelection)} disabled={activeCount === 0}>
-          {copy.clear}
-        </button>
-      </div>
-
-      {filteredItems.length > 0 ? (
-        <div className={styles.grid}>
-          {filteredItems.map((item) => (
-            <Link href={`/portfolio/${item.id}`} className={styles.card} key={item.id}>
-              <span className={styles.media}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={item.image} alt="" />
-                <b>{item.index}</b>
-              </span>
-              <span className={styles.cardCopy}>
-                <small>{item.copy[language].category}</small>
-                <strong>{item.title}</strong>
-                <p>{item.copy[language].promise}</p>
-                <em>{copy.open} <span aria-hidden="true">↗</span></em>
-              </span>
-            </Link>
-          ))}
-        </div>
-      ) : (
-        <div className={styles.empty} role="status">
-          <span>00</span>
-          <div><h3>{copy.emptyTitle}</h3><p>{copy.emptyBody}</p></div>
-          <Link href="/#contact">{copy.emptyCta}</Link>
-        </div>
-      )}
     </section>
   );
 }

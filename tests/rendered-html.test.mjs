@@ -230,7 +230,10 @@ test("adds a filterable portfolio index and three new interactive concept routes
   assert.match(index, /<PortfolioFilters \/>/);
   assert.match(filters, /aria-live="polite"/);
   assert.match(index, /portfolio-index-start/);
-  assert.match(index, /GoalProjectFinder/);
+  assert.doesNotMatch(index, /GoalProjectFinder/);
+  assert.match(filters, /role="tablist"/);
+  assert.match(filters, /aria-selected=\{selected\}/);
+  assert.match(filters, /role="tabpanel"/);
   assert.match(index, /portfolio-index-loop-v2\.mp4/);
   assert.match(index, /portfolio-index-loop-v2-poster\.webp/);
   assert.match(index, /prefers-reduced-motion: reduce/);
@@ -315,11 +318,12 @@ test("surfaces all seventeen interactive concepts through the homepage portfolio
   assert.match(landing, /href=\{`\/portfolio\/\$\{item\.id\}`\}/);
   assert.match(landing, /portfolioCatalog\.length/);
   assert.match(index, /projectCount = portfolioCatalog\.length/);
-  assert.match(index, /GoalProjectFinder/);
   assert.match(index, /PortfolioFilters/);
-  assert.match(index, /CapabilityMatrix/);
-  assert.match(index, /ExperienceLab/);
-  assert.match(index, /ProjectIntake/);
+  assert.match(index, /portfolio-index-cta/);
+  assert.doesNotMatch(index, /GoalProjectFinder/);
+  assert.doesNotMatch(index, /CapabilityMatrix/);
+  assert.doesNotMatch(index, /ExperienceLab/);
+  assert.doesNotMatch(index, /ProjectIntake/);
   for (const route of ["hotel", "fashion", "real-estate", "saas", "education", "event", "local-service", "nonprofit", "b2b", "marketplace", "mobile-app"]) {
     assert.match(catalog, new RegExp(`id: "${route}"`));
   }

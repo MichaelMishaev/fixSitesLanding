@@ -2,11 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { ProjectIntake } from "../../features/intake/ProjectIntake";
-import { ExperienceLab } from "../features/portfolio/comparison";
 import { PortfolioFilters } from "../features/portfolio/filters";
-import { GoalProjectFinder } from "../features/portfolio/goal-finder";
-import { CapabilityMatrix } from "../features/portfolio/services";
 import { LanguageSwitcher, useLanguage } from "../i18n";
 import { portfolioCatalog } from "./portfolioCatalog";
 
@@ -22,8 +18,12 @@ export default function PortfolioIndex() {
         intro: "אתרים, מערכות, אפליקציות, אוטומציות וכלים חכמים — כל עמוד מציג מוצר אחר שאפשר לפתוח, לנסות ולהבין.",
         back: "חזרה לעמוד הראשי",
         contact: "רוצים חוויה כזאת?",
-        start: "התחילו לפי המטרה",
-        startHint: `${projectCount} מסלולים אינטראקטיביים, מאתר ועד מערכת מלאה`,
+        start: "לכל הפרויקטים",
+        startHint: "בוחרים קטגוריה אחת ופותחים דוגמה",
+        ctaEyebrow: "השלב הבא",
+        ctaTitle: "ראיתם כיוון שמתאים?",
+        ctaBody: "ספרו בקצרה מה אתם רוצים לבנות. נמשיך משם בשיחה אחת ממוקדת.",
+        ctaAction: "דברו איתי על הפרויקט",
       }
     : {
         kicker: `Portfolio · ${projectCount} concept pages`,
@@ -32,8 +32,12 @@ export default function PortfolioIndex() {
         intro: "Websites, systems, apps, automations and smart tools—each page presents a different product you can open, try and understand.",
         back: "Back to the main page",
         contact: "Want an experience like this?",
-        start: "Start with your goal",
-        startHint: `${projectCount} interactive journeys, from website to full product`,
+        start: "Browse all projects",
+        startHint: "Choose one category, then open an example",
+        ctaEyebrow: "Next step",
+        ctaTitle: "Found a direction that fits?",
+        ctaBody: "Tell me briefly what you want to build. We’ll continue from there in one focused conversation.",
+        ctaAction: "Talk about your project",
       };
 
   useEffect(() => {
@@ -59,7 +63,7 @@ export default function PortfolioIndex() {
         <div>
           <LanguageSwitcher />
           <Link href="/">{text.back}</Link>
-          <Link className="portfolio-index-contact" href="#portfolio-intake">{text.contact}</Link>
+          <Link className="portfolio-index-contact" href="/#contact">{text.contact}</Link>
         </div>
       </header>
 
@@ -83,11 +87,15 @@ export default function PortfolioIndex() {
         </div>
       </section>
 
-      <div id="project-finder"><GoalProjectFinder contactHref="#portfolio-intake" /></div>
       <PortfolioFilters />
-      <CapabilityMatrix contactHref="#portfolio-intake" />
-      <ExperienceLab contactHref="#portfolio-intake" />
-      <ProjectIntake language={language} compact id="portfolio-intake" />
+      <section className="portfolio-index-cta" aria-labelledby="portfolio-index-cta-title">
+        <span>{text.ctaEyebrow}</span>
+        <div>
+          <h2 id="portfolio-index-cta-title">{text.ctaTitle}</h2>
+          <p>{text.ctaBody}</p>
+        </div>
+        <Link href="/#contact">{text.ctaAction}</Link>
+      </section>
     </main>
   );
 }
