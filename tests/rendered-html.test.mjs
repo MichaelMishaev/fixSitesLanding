@@ -406,8 +406,8 @@ test("ships lightweight Higgsfield motion only for the three additional portfoli
   }
 });
 
-test("gives every portfolio concept a large interactive story and direct project deck", async () => {
-  const [experience, styles, dental, restaurant, architecture, expansion, additional, layout] = await Promise.all([
+test("gives all 17 portfolio concepts a purpose-specific three-part story", async () => {
+  const [experience, styles, dental, restaurant, architecture, expansion, additional, programmatic, layout] = await Promise.all([
     source("app/portfolio/PortfolioExperienceLayer.tsx"),
     source("app/portfolio/experience-layer.css"),
     source("app/portfolio/dental/page.tsx"),
@@ -415,20 +415,33 @@ test("gives every portfolio concept a large interactive story and direct project
     source("app/portfolio/architecture/page.tsx"),
     source("app/portfolio/ExpansionConcepts.tsx"),
     source("app/portfolio/AdditionalConcepts.tsx"),
+    source("features/portfolio/programmatic-pages/ProgrammaticConceptPage.tsx"),
     source("app/portfolio/layout.tsx"),
   ]);
 
-  for (const id of ["dental", "restaurant", "architecture", "wellness", "skincare", "advisory", "hotel", "fashion", "real-estate"]) {
+  const projectIds = [
+    "dental", "restaurant", "architecture", "wellness", "skincare", "advisory", "hotel", "fashion", "real-estate",
+    "saas", "education", "event", "local-service", "nonprofit", "b2b", "marketplace", "mobile-app",
+  ];
+  for (const id of projectIds) {
     assert.match(experience, new RegExp(`${id.replace("-", "\\-")}:|projectId="${id}"|"${id}":`));
-    assert.match(`${dental}${restaurant}${architecture}${expansion}${additional}`, new RegExp(`projectId="${id}"`));
+    assert.match(`${dental}${restaurant}${architecture}${expansion}${additional}${programmatic}`, new RegExp(`projectId=(?:\\{projectId\\}|"${id}")`));
   }
+  assert.equal((experience.match(/chapters: \[/g) ?? []).length, projectIds.length);
   assert.match(experience, /role="tablist"/);
   assert.match(experience, /role="tabpanel"/);
   assert.match(experience, /aria-selected=\{active === index\}/);
   assert.match(experience, /portfolioCatalog\.map/);
   assert.match(experience, /href=\{`\/portfolio\/\$\{item\.id\}`\}/);
   assert.match(experience, /motionByProject/);
+  assert.doesNotMatch(experience, /portfolio-(?:wellness|skincare|advisory)-motion\.mp4/);
+  assert.match(experience, /className=\{motionByProject\[projectId\] \? "" : "is-primary"\}/);
+  assert.match(programmatic, /interactionLabels\[projectId\]\[language\]/);
+  assert.match(programmatic, /showProjectDeck=\{false\}/);
   assert.match(styles, /\.portfolio-experience-stage/);
+  for (const id of ["saas", "education", "event", "local-service", "nonprofit", "b2b", "marketplace", "mobile-app"]) {
+    assert.match(styles, new RegExp(`\\.portfolio-experience-project--${id}`));
+  }
   assert.match(styles, /\.portfolio-project-deck nav/);
   assert.match(styles, /prefers-reduced-motion: reduce/);
   assert.match(styles, /@media \(max-width: 600px\)/);

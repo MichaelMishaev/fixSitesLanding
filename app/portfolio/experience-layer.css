@@ -105,6 +105,13 @@
 .portfolio-experience-media video,
 .portfolio-experience-media img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
 .portfolio-experience-media img { display: none; }
+.portfolio-experience-media img.is-primary {
+  display: block;
+  scale: 1.06;
+  animation: portfolio-image-drift 12s cubic-bezier(.2,.8,.2,1) infinite alternate;
+}
+.portfolio-experience-stage[data-chapter="2"] .portfolio-experience-media img.is-primary { object-position: 62% center; }
+.portfolio-experience-stage[data-chapter="3"] .portfolio-experience-media img.is-primary { object-position: 36% center; }
 .portfolio-experience-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 60%, rgba(0,0,0,0.58)); }
 .portfolio-experience-scan { position: absolute; inset: 2rem auto auto 2rem; z-index: 1; border: 1px solid rgba(255,255,255,0.5); border-radius: 100%; width: 66px; height: 66px; display: grid; place-items: center; font-size: 0.66rem; letter-spacing: 0.1em; }
 
@@ -157,6 +164,127 @@
 .portfolio-experience--commerce .portfolio-experience-heading h2 { text-transform: uppercase; }
 .portfolio-experience--commerce .portfolio-project-deck nav { transform: rotate(-0.3deg); }
 
+.portfolio-experience-project--saas {
+  --experience-ink: #07110c;
+  --experience-paper: #e2f8e8;
+  background-image:
+    linear-gradient(rgba(108, 255, 145, .055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(108, 255, 145, .055) 1px, transparent 1px);
+  background-size: 42px 42px;
+}
+.portfolio-experience-project--saas .portfolio-experience-heading h2 { font-family: "Arial Narrow", Arial, sans-serif; text-transform: uppercase; }
+.portfolio-experience-project--saas .portfolio-experience-stage { border: 1px solid rgba(108,255,145,.32); border-radius: 22px; box-shadow: 0 0 80px rgba(61,255,120,.08); }
+.portfolio-experience-project--saas .portfolio-experience-story { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background: rgba(5,14,9,.94); }
+.portfolio-experience-project--saas .portfolio-experience-tabs button { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+.portfolio-experience-project--education {
+  --experience-ink: #17182e;
+  --experience-paper: #f3f0ff;
+  background:
+    radial-gradient(circle at 80% 8%, rgba(126, 144, 255, .2), transparent 34%),
+    var(--experience-ink);
+}
+.portfolio-experience-project--education .portfolio-experience-heading h2 { max-width: 12ch; }
+.portfolio-experience-project--education .portfolio-experience-heading h2 em { font-family: Arial, sans-serif; font-weight: 800; }
+.portfolio-experience-project--education .portfolio-experience-tabs,
+.portfolio-experience-project--education .portfolio-experience-stage { border-radius: 44px; overflow: hidden; }
+.portfolio-experience-project--education .portfolio-experience-tabs button { border-radius: 42px; }
+.portfolio-experience-project--education .portfolio-experience-story { background: rgba(23,24,46,.93); }
+
+.portfolio-experience-project--event {
+  --experience-ink: #160d0b;
+  --experience-paper: #fff0db;
+  background:
+    repeating-linear-gradient(-8deg, transparent 0 110px, rgba(255,91,54,.08) 110px 112px),
+    var(--experience-ink);
+}
+.portfolio-experience-project--event .portfolio-experience-heading h2 { max-width: 11ch; text-transform: uppercase; transform: rotate(-1.5deg); }
+.portfolio-experience-project--event .portfolio-experience-heading h2 em { color: #ff6242; font-family: Arial, sans-serif; font-weight: 900; }
+.portfolio-experience-project--event .portfolio-experience-tabs { transform: rotate(.55deg); }
+.portfolio-experience-project--event .portfolio-experience-tabs button[aria-selected="true"] { transform: translateY(-6px) rotate(-1.5deg); }
+.portfolio-experience-project--event .portfolio-experience-stage { border-radius: 6px; box-shadow: 18px 18px 0 #ff6242; }
+
+.portfolio-experience-project--local-service {
+  --experience-ink: #151512;
+  --experience-paper: #fff8d9;
+  background: #151512;
+}
+.portfolio-experience-project--local-service::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(135deg, transparent 0 28px, rgba(246,204,66,.06) 28px 42px);
+}
+.portfolio-experience-project--local-service .portfolio-experience-heading,
+.portfolio-experience-project--local-service .portfolio-experience-tabs,
+.portfolio-experience-project--local-service .portfolio-experience-stage { border: 2px solid #f6cc42; }
+.portfolio-experience-project--local-service .portfolio-experience-tabs { gap: 2px; background: #f6cc42; }
+.portfolio-experience-project--local-service .portfolio-experience-tabs button[aria-selected="true"] { background: #f6cc42; }
+.portfolio-experience-project--local-service .portfolio-experience-stage { box-shadow: 14px 14px 0 #f6cc42; }
+.portfolio-experience-project--local-service .portfolio-experience-story h3 { text-transform: uppercase; }
+
+.portfolio-experience-project--nonprofit {
+  --experience-ink: #1c3026;
+  --experience-paper: #fff4e7;
+  background:
+    radial-gradient(circle at 12% 16%, rgba(236,109,75,.2) 0 9%, transparent 9.2%),
+    radial-gradient(circle at 88% 70%, rgba(255,204,130,.15) 0 14%, transparent 14.2%),
+    var(--experience-ink);
+}
+.portfolio-experience-project--nonprofit .portfolio-experience-heading h2,
+.portfolio-experience-project--nonprofit .portfolio-experience-story h3 { font-family: Georgia, serif; font-weight: 400; }
+.portfolio-experience-project--nonprofit .portfolio-experience-tabs { border-radius: 999px; overflow: hidden; }
+.portfolio-experience-project--nonprofit .portfolio-experience-tabs button { justify-content: center; border-radius: 999px; }
+.portfolio-experience-project--nonprofit .portfolio-experience-stage { border-radius: 46% 46% 28px 28px / 12% 12% 28px 28px; }
+
+.portfolio-experience-project--b2b {
+  --experience-ink: #161a17;
+  --experience-paper: #e8ebe8;
+  background:
+    linear-gradient(120deg, rgba(255,255,255,.05), transparent 30%),
+    #161a17;
+}
+.portfolio-experience-project--b2b .portfolio-experience-heading h2 { max-width: 13ch; letter-spacing: -.045em; }
+.portfolio-experience-project--b2b .portfolio-experience-tabs,
+.portfolio-experience-project--b2b .portfolio-experience-stage { border: 1px solid #727b75; }
+.portfolio-experience-project--b2b .portfolio-experience-tabs button,
+.portfolio-experience-project--b2b .portfolio-experience-story { background: #1b201c; }
+.portfolio-experience-project--b2b .portfolio-experience-tabs button[aria-selected="true"] { background: #8ef0b3; }
+.portfolio-experience-project--b2b .portfolio-experience-story > span,
+.portfolio-experience-project--b2b .portfolio-experience-story li i { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+.portfolio-experience-project--marketplace {
+  --experience-ink: #10152b;
+  --experience-paper: #f1f3ff;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(105,124,255,.24), transparent 28%),
+    var(--experience-ink);
+}
+.portfolio-experience-project--marketplace .portfolio-experience-heading h2 em { font-family: Arial, sans-serif; font-weight: 800; }
+.portfolio-experience-project--marketplace .portfolio-experience-tabs { padding: .55rem; gap: .55rem; border-radius: 24px; background: rgba(255,255,255,.07); }
+.portfolio-experience-project--marketplace .portfolio-experience-tabs button { border: 1px solid rgba(255,255,255,.12); border-radius: 17px; }
+.portfolio-experience-project--marketplace .portfolio-experience-stage { border-radius: 32px; border: 1px solid rgba(156,169,255,.35); }
+.portfolio-experience-project--marketplace .portfolio-experience-story { background: rgba(16,21,43,.92); }
+
+.portfolio-experience-project--mobile-app {
+  --experience-ink: #0d140f;
+  --experience-paper: #eff8ee;
+  background:
+    radial-gradient(circle at 50% 0, rgba(172,255,118,.13), transparent 38%),
+    var(--experience-ink);
+}
+.portfolio-experience-project--mobile-app .portfolio-experience-heading { max-width: 1180px; margin-inline: auto; }
+.portfolio-experience-project--mobile-app .portfolio-experience-heading h2 { max-width: 10ch; }
+.portfolio-experience-project--mobile-app .portfolio-experience-tabs { max-width: 920px; margin-inline: auto; border-radius: 999px; overflow: hidden; }
+.portfolio-experience-project--mobile-app .portfolio-experience-stage { max-width: 1180px; margin-inline: auto; grid-template-columns: minmax(320px, .85fr) minmax(360px, 1.15fr); border: 8px solid #020403; border-radius: 54px; box-shadow: 0 40px 100px rgba(0,0,0,.55); }
+.portfolio-experience-project--mobile-app .portfolio-experience-media { border-radius: 44px 0 0 44px; }
+
+@keyframes portfolio-image-drift {
+  from { transform: translate3d(-1.5%, 0, 0) scale(1.06); }
+  to { transform: translate3d(1.5%, -1%, 0) scale(1.12); }
+}
+
 @keyframes portfolio-story-in {
   from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: none; }
@@ -175,6 +303,9 @@
   .portfolio-experience-story { min-height: 540px; }
   .portfolio-project-deck nav { grid-template-columns: repeat(2, 1fr); }
   .portfolio-project-deck nav a { min-height: 270px; }
+  .portfolio-experience-project--event .portfolio-experience-stage { box-shadow: 8px 8px 0 #ff6242; }
+  .portfolio-experience-project--mobile-app .portfolio-experience-stage { grid-template-columns: 1fr; }
+  .portfolio-experience-project--mobile-app .portfolio-experience-media { border-radius: 44px 44px 0 0; }
 }
 
 @media (max-width: 600px) {
@@ -189,11 +320,17 @@
   .portfolio-project-deck nav { grid-template-columns: 1fr; }
   .portfolio-project-deck nav a { min-height: 235px; }
   .portfolio-experience--commerce .portfolio-project-deck nav { transform: none; }
+  .portfolio-experience-project--nonprofit .portfolio-experience-tabs { border-radius: 22px; }
+  .portfolio-experience-project--nonprofit .portfolio-experience-stage { border-radius: 32px; }
+  .portfolio-experience-project--local-service .portfolio-experience-stage { box-shadow: 7px 7px 0 #f6cc42; }
+  .portfolio-experience-project--mobile-app .portfolio-experience-tabs { border-radius: 20px; }
+  .portfolio-experience-project--mobile-app .portfolio-experience-stage { border-width: 5px; border-radius: 34px !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .portfolio-experience-media video { display: none; }
   .portfolio-experience-media img { display: block; }
+  .portfolio-experience-media img.is-primary { scale: 1; animation: none; }
   .portfolio-experience-story { animation: none; }
   .portfolio-project-deck nav img,
   .portfolio-experience-story > a b { transition: none; }

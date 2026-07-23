@@ -3,12 +3,49 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { LanguageSwitcher, useLanguage } from "../../../app/i18n";
+import { PortfolioExperienceLayer } from "../../../app/portfolio/PortfolioExperienceLayer";
 import { portfolioProjectById } from "../portfolio.data";
 import { programmaticProjectSpecs } from "../portfolio-specs";
 import type { ProgrammaticProjectSpec, WorkflowOption } from "../portfolio.types";
 import styles from "./programmatic-pages.module.css";
 
 type ProgrammaticProjectId = ProgrammaticProjectSpec["id"];
+type InteractionLabels = Record<"he" | "en", { explore: string; primary: string; secondary: string; state: string }>;
+
+const interactionLabels: Record<ProgrammaticProjectId, InteractionLabels> = {
+  saas: {
+    he: { explore: "פתחו את מרכז השליטה", primary: "בחרו נקודת מבט", secondary: "בחרו תהליך", state: "מצב הריצה" },
+    en: { explore: "Open the control centre", primary: "Choose a lens", secondary: "Choose a workflow", state: "Run status" },
+  },
+  education: {
+    he: { explore: "עברו למסלול הלמידה", primary: "מי נכנס?", secondary: "מה לומדים?", state: "מצב המסלול" },
+    en: { explore: "Enter the learning path", primary: "Who is entering?", secondary: "What are they learning?", state: "Path status" },
+  },
+  event: {
+    he: { explore: "בנו כרטיס", primary: "איך משתתפים?", secondary: "למי הכרטיס?", state: "מצב הכרטיס" },
+    en: { explore: "Build a pass", primary: "How are you joining?", secondary: "Who is the pass for?", state: "Pass status" },
+  },
+  "local-service": {
+    he: { explore: "אבחון בקשת שירות", primary: "מה צריך לעשות?", secondary: "מתי זה נדרש?", state: "מצב הבקשה" },
+    en: { explore: "Diagnose a service request", primary: "What needs doing?", secondary: "When is it needed?", state: "Request status" },
+  },
+  nonprofit: {
+    he: { explore: "מצאו דרך להשתתף", primary: "איך תרצו לעזור?", secondary: "איזה קצב מתאים?", state: "מצב ההתאמה" },
+    en: { explore: "Find a way to contribute", primary: "How would you like to help?", secondary: "What cadence works?", state: "Match status" },
+  },
+  b2b: {
+    he: { explore: "הרכיבו מפרט", primary: "מהו היישום?", secondary: "מהו היקף הפרויקט?", state: "מצב המפרט" },
+    en: { explore: "Configure a specification", primary: "What is the application?", secondary: "What is the project volume?", state: "Specification status" },
+  },
+  marketplace: {
+    he: { explore: "פתחו השוואה", primary: "מה מחפשים?", secondary: "מה חשוב בהחלטה?", state: "מצב ההשוואה" },
+    en: { explore: "Open the comparison", primary: "What are you looking for?", secondary: "What matters most?", state: "Comparison status" },
+  },
+  "mobile-app": {
+    he: { explore: "נסו עבודה באופליין", primary: "איזו משימה?", secondary: "מה מצב הרשת?", state: "מצב הסנכרון" },
+    en: { explore: "Try the offline workflow", primary: "Which task?", secondary: "What is the network state?", state: "Sync status" },
+  },
+};
 
 function ChoiceRail({
   id,
@@ -186,14 +223,15 @@ export function ProgrammaticConceptPage({ projectId }: { projectId: Programmatic
   const selectedPrimary = spec.workflow.primaryOptions.find((option) => option.id === primary)!;
   const selectedSecondary = spec.workflow.secondaryOptions.find((option) => option.id === secondary)!;
   const currentState = spec.workflow.states[status];
+  const interactionText = interactionLabels[projectId][language];
   const text = language === "he" ? {
     notice: "קונספט אינטראקטיבי · הדגמת יכולת, לא אתר לקוח",
     allWork: "כל הפרויקטים",
     build: "יש לכם מערכת לבנות?",
-    explore: "נסו את המערכת",
-    choose: "בחירה ראשונה",
-    refine: "עוד הקשר",
-    state: "מצב המערכת",
+    explore: interactionText.explore,
+    choose: interactionText.primary,
+    refine: interactionText.secondary,
+    state: interactionText.state,
     demo: "הדגמה בלבד · לא נשמר ולא נשלח מידע",
     complete: "הפעולה הושלמה",
     capability: "יכולת מערכת",
@@ -203,10 +241,10 @@ export function ProgrammaticConceptPage({ projectId }: { projectId: Programmatic
     notice: "Interactive concept · capability demonstration, not a client website",
     allWork: "All projects",
     build: "Have a system to build?",
-    explore: "Try the system",
-    choose: "First choice",
-    refine: "Add context",
-    state: "System state",
+    explore: interactionText.explore,
+    choose: interactionText.primary,
+    refine: interactionText.secondary,
+    state: interactionText.state,
     demo: "Demonstration only · no information is stored or sent",
     complete: "Action complete",
     capability: "System capability",
@@ -217,12 +255,13 @@ export function ProgrammaticConceptPage({ projectId }: { projectId: Programmatic
   return (
     <main
       className={`${styles.page} ${styles[spec.theme]}`}
+      data-portfolio-project={projectId}
       dir={direction}
       style={{ "--program-accent": project.accent } as CSSProperties}
     >
       <aside className={styles.demoBar}>
         <span>{text.notice}</span>
-        <div><LanguageSwitcher /><Link href="/portfolio">{text.allWork}</Link><Link href="/#contact">{text.build}</Link></div>
+        <div><LanguageSwitcher className={styles.portfolioLanguageSwitcher} /><Link href="/portfolio">{text.allWork}</Link><Link href="/#contact">{text.build}</Link></div>
       </aside>
 
       <header className={styles.nav}>
@@ -295,6 +334,8 @@ export function ProgrammaticConceptPage({ projectId }: { projectId: Programmatic
         <div>{spec.system.capabilities.map((item) => <article key={item.code}><span>{text.capability} / {item.code}</span><h3>{item.title[language]}</h3><p>{item.detail[language]}</p><i aria-hidden="true">↗</i></article>)}</div>
         <ul aria-label={language === "he" ? "טכנולוגיות ותחומי יכולת" : "Technology and capability tags"}>{project.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
       </section>
+
+      <PortfolioExperienceLayer projectId={projectId} showProjectDeck={false} />
 
       <section className={styles.next} id="next">
         <div><span>{text.next} / {nextProject.index}</span><p>{nextProject.copy[language].category}</p><h2>{nextProject.title}</h2></div>

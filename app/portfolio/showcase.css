@@ -11,9 +11,10 @@
 .concept-demo-bar strong { color: #dfff00; }
 .concept-demo-actions { display: flex; align-items: center; gap: 8px; }
 .concept-demo-actions a { min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 999px; font-weight: 800; }
-.concept-demo-actions .language-switcher { width: 68px; min-height: 38px; padding: 3px; }
-.concept-demo-actions .language-switcher-indicator { top: 3px; left: 3px; width: 30px; height: 30px; }
-.concept-demo-actions .language-switcher[data-language="en"] .language-switcher-indicator { transform: translateX(29px); }
+.concept-demo-actions .language-switcher { width: 98px; min-height: 50px; padding: 3px; }
+.concept-demo-actions .language-switcher-indicator { top: 3px; left: 3px; width: 44px; height: 44px; }
+.concept-demo-actions .language-switcher[data-language="en"] .language-switcher-indicator { transform: translateX(45px); }
+.concept-demo-actions .language-switcher button { min-width: 44px; min-height: 44px; }
 .concept-demo-actions a:first-of-type { color: rgba(255,255,255,.72); }
 .concept-demo-actions a:last-of-type { background: #dfff00; color: #11120f; }
 .concept-page :focus-visible { outline: 3px solid #dfff00; outline-offset: 4px; }
