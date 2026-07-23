@@ -1,0 +1,306 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { LanguageSwitcher, useLanguage } from "../../../app/i18n";
+import { portfolioProjectById } from "../portfolio.data";
+import { programmaticProjectSpecs } from "../portfolio-specs";
+import type { ProgrammaticProjectSpec, WorkflowOption } from "../portfolio.types";
+import styles from "./programmatic-pages.module.css";
+
+type ProgrammaticProjectId = ProgrammaticProjectSpec["id"];
+
+function ChoiceRail({
+  id,
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  options: WorkflowOption[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const { language } = useLanguage();
+  const refs = useRef<Array<HTMLButtonElement | null>>([]);
+  const selectedIndex = Math.max(0, options.findIndex((option) => option.id === value));
+  const handleKey = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const forward = language === "he" ? "ArrowLeft" : "ArrowRight";
+    const backward = language === "he" ? "ArrowRight" : "ArrowLeft";
+    let next = index;
+    if (event.key === forward) next = (index + 1) % options.length;
+    else if (event.key === backward) next = (index - 1 + options.length) % options.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = options.length - 1;
+    else return;
+    event.preventDefault();
+    onChange(options[next].id);
+    refs.current[next]?.focus();
+  };
+
+  return (
+    <div className={styles.choiceRail} role="tablist" aria-label={label}>
+      {options.map((option, index) => (
+        <button
+          ref={(node) => { refs.current[index] = node; }}
+          id={`${id}-${option.id}`}
+          type="button"
+          role="tab"
+          aria-selected={selectedIndex === index}
+          aria-controls={`${id}-panel`}
+          tabIndex={selectedIndex === index ? 0 : -1}
+          onClick={() => onChange(option.id)}
+          onKeyDown={(event) => handleKey(event, index)}
+          key={option.id}
+        >
+          <i>0{index + 1}</i>
+          <span><strong>{option.label[language]}</strong>{option.detail ? <small>{option.detail[language]}</small> : null}</span>
+          <b aria-hidden="true">↗</b>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ProductVisual({
+  projectId,
+  primary,
+  secondary,
+  state,
+}: {
+  projectId: ProgrammaticProjectId;
+  primary: string;
+  secondary: string;
+  state: number;
+}) {
+  if (projectId === "saas") {
+    return (
+      <div className={`${styles.productVisual} ${styles.dashboardVisual}`}>
+        <aside><b>O</b>{["Overview", "Customers", "Runs", "Data"].map((item, index) => <i className={index === 0 ? styles.active : ""} key={item}>{item.slice(0, 1)}</i>)}</aside>
+        <div>
+          <header><span>ORBIT / {primary.toUpperCase()}</span><b>{state === 2 ? "ALL SYSTEMS CLEAR" : state === 1 ? "RUNNING…" : "LIVE"}</b></header>
+          <section><article><small>ACTIVE WORK</small><strong>{primary === "customers" ? "128" : primary === "automation" ? "07" : "24"}</strong><i /></article><article><small>SELECTED FLOW</small><strong>{secondary}</strong><span>Ready to run</span></article></section>
+          <ol>{[74, 52, state === 1 ? 88 : 64, 43, 69, 81, 56].map((height, index) => <li style={{ "--bar": `${height}%` } as CSSProperties} key={index} />)}</ol>
+        </div>
+      </div>
+    );
+  }
+  if (projectId === "education") {
+    return (
+      <div className={`${styles.productVisual} ${styles.educationVisual}`}>
+        <header><span>ATLAS</span><small>{primary.toUpperCase()} VIEW</small></header>
+        <div className={styles.lessonRing}><i /><strong>{primary === "learner" ? "68" : primary === "parent" ? "74" : "12"}<small>%</small></strong></div>
+        <section><small>NEXT PATHWAY</small><h3>{secondary === "math" ? "Pattern thinking" : secondary === "language" ? "Reading signals" : "Field inquiry"}</h3><div><i /><span>12 MIN LESSON</span></div></section>
+        <footer><span>01</span><span className={styles.active}>02</span><span>03</span></footer>
+      </div>
+    );
+  }
+  if (projectId === "event") {
+    return (
+      <div className={`${styles.productVisual} ${styles.eventVisual}`}>
+        <span className={styles.eventMarquee}>PULSE / LIVE / PULSE / LIVE /</span>
+        <div><small>YOUR DEMO PASS</small><strong>{primary === "day" ? "DAY 01" : primary === "weekend" ? "FULL WEEKEND" : "LIVE STREAM"}</strong><p>{secondary.replace("-", " ")}</p><b>P{state + 1}—26</b></div>
+        <i className={styles.eventOrb} aria-hidden="true" />
+      </div>
+    );
+  }
+  if (projectId === "local-service") {
+    return (
+      <div className={`${styles.productVisual} ${styles.fieldVisual}`}>
+        <header><b>MEND</b><span>JOB BRIEF / 013</span></header>
+        <ol><li className={styles.active}><i>01</i><span>JOB</span><b>{primary}</b></li><li><i>02</i><span>WINDOW</span><b>{secondary}</b></li><li><i>03</i><span>STATUS</span><b>{state === 2 ? "ready" : state === 1 ? "matching" : "open"}</b></li></ol>
+        <footer><span>NO ADDRESS COLLECTED</span><i /></footer>
+      </div>
+    );
+  }
+  if (projectId === "nonprofit") {
+    return (
+      <div className={`${styles.productVisual} ${styles.communityVisual}`}>
+        <div className={styles.communityMark}><i /><i /><i /><i /></div>
+        <small>COMMON / A WAY TO HELP</small>
+        <h3>{primary === "people" ? "Show up for people" : primary === "skills" ? "Put your craft to work" : "Make the work possible"}</h3>
+        <p>{secondary} · {state === 2 ? "pathway saved" : "orientation included"}</p>
+        <footer>{["LISTEN", "MATCH", "BEGIN"].map((item, index) => <span className={index <= state ? styles.active : ""} key={item}>{item}</span>)}</footer>
+      </div>
+    );
+  }
+  if (projectId === "b2b") {
+    return (
+      <div className={`${styles.productVisual} ${styles.b2bVisual}`}>
+        <div className={styles.productShape}><i /><i /><span>AX—15</span></div>
+        <section><small>CONFIGURATION</small><h3>{primary.toUpperCase()}</h3><dl><div><dt>VOLUME</dt><dd>{secondary}</dd></div><div><dt>COMPATIBILITY</dt><dd>{state === 2 ? "REVIEWED" : "CHECK"}</dd></div><div><dt>REVISION</dt><dd>R.03</dd></div></dl></section>
+      </div>
+    );
+  }
+  if (projectId === "marketplace") {
+    return (
+      <div className={`${styles.productVisual} ${styles.marketVisual}`}>
+        <header><span>FIELD / {primary}</span><b>COMPARE 03</b></header>
+        <section>{[0, 1, 2].map((index) => <article className={index === state ? styles.active : ""} key={index}><i>{String(index + 1).padStart(2, "0")}</i><div /><strong>{index === 0 ? "Closest fit" : index === 1 ? "Useful alternative" : "Specialist option"}</strong><small>{secondary}</small></article>)}</section>
+      </div>
+    );
+  }
+  return (
+    <div className={`${styles.productVisual} ${styles.mobileVisual}`}>
+      <div className={styles.phone}>
+        <header><b>DAYMARK</b><span>{secondary === "offline" ? "● OFFLINE" : secondary === "weak" ? "◐ WEAK" : "● ONLINE"}</span></header>
+        <small>TODAY / FIELD TASK</small><h3>{primary === "inspect" ? "Site inspection" : primary === "handoff" ? "Project handoff" : "Stock count"}</h3>
+        <ol><li className={styles.active}><i>✓</i><span>Task opened</span></li><li className={state > 0 ? styles.active : ""}><i>{state > 0 ? "✓" : "2"}</i><span>Saved locally</span></li><li className={state > 1 ? styles.active : ""}><i>{state > 1 ? "✓" : "3"}</i><span>Synced</span></li></ol>
+        <footer><i /><i className={styles.active} /><i /></footer>
+      </div>
+      <span className={styles.syncOrbit}>QUEUE / {state > 0 ? "01" : "00"}</span>
+    </div>
+  );
+}
+
+export function ProgrammaticConceptPage({ projectId }: { projectId: ProgrammaticProjectId }) {
+  const { language, direction } = useLanguage();
+  const spec = programmaticProjectSpecs[projectId];
+  const project = portfolioProjectById[projectId];
+  const nextProject = portfolioProjectById[spec.nextProjectId];
+  const [primary, setPrimary] = useState(spec.workflow.primaryOptions[0].id);
+  const [secondary, setSecondary] = useState(spec.workflow.secondaryOptions[0].id);
+  const [status, setStatus] = useState(0);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+  }, []);
+
+  const selectPrimary = (value: string) => { setPrimary(value); setStatus(0); };
+  const selectSecondary = (value: string) => { setSecondary(value); setStatus(0); };
+  const runDemo = () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    setStatus(1);
+    timerRef.current = setTimeout(() => setStatus(2), 720);
+  };
+  const reset = () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    setPrimary(spec.workflow.primaryOptions[0].id);
+    setSecondary(spec.workflow.secondaryOptions[0].id);
+    setStatus(0);
+  };
+
+  const selectedPrimary = spec.workflow.primaryOptions.find((option) => option.id === primary)!;
+  const selectedSecondary = spec.workflow.secondaryOptions.find((option) => option.id === secondary)!;
+  const currentState = spec.workflow.states[status];
+  const text = language === "he" ? {
+    notice: "קונספט אינטראקטיבי · הדגמת יכולת, לא אתר לקוח",
+    allWork: "כל הפרויקטים",
+    build: "יש לכם מערכת לבנות?",
+    explore: "נסו את המערכת",
+    choose: "בחירה ראשונה",
+    refine: "עוד הקשר",
+    state: "מצב המערכת",
+    demo: "הדגמה בלבד · לא נשמר ולא נשלח מידע",
+    complete: "הפעולה הושלמה",
+    capability: "יכולת מערכת",
+    next: "הפרויקט הבא",
+    contact: "ספרו לי מה צריך לבנות",
+  } : {
+    notice: "Interactive concept · capability demonstration, not a client website",
+    allWork: "All projects",
+    build: "Have a system to build?",
+    explore: "Try the system",
+    choose: "First choice",
+    refine: "Add context",
+    state: "System state",
+    demo: "Demonstration only · no information is stored or sent",
+    complete: "Action complete",
+    capability: "System capability",
+    next: "Next project",
+    contact: "Tell me what you need to build",
+  };
+
+  return (
+    <main
+      className={`${styles.page} ${styles[spec.theme]}`}
+      dir={direction}
+      style={{ "--program-accent": project.accent } as CSSProperties}
+    >
+      <aside className={styles.demoBar}>
+        <span>{text.notice}</span>
+        <div><LanguageSwitcher /><Link href="/portfolio">{text.allWork}</Link><Link href="/#contact">{text.build}</Link></div>
+      </aside>
+
+      <header className={styles.nav}>
+        <a href="#top" className={styles.brand}>{project.title}</a>
+        <nav aria-label={language === "he" ? "ניווט בפרויקט" : "Project navigation"}>
+          <a href="#experience">{text.explore}</a>
+          <a href="#system">{language === "he" ? "מה נבנה" : "What gets built"}</a>
+          <a href="#next">{text.next}</a>
+        </nav>
+      </header>
+
+      <section className={styles.hero} id="top" aria-labelledby={`${projectId}-title`}>
+        <div className={styles.heroCopy}>
+          <p>{spec.hero.eyebrow}</p>
+          <span>{spec.code}</span>
+          <h1 id={`${projectId}-title`}>{spec.hero.title[language]}<em>{spec.hero.accent[language]}</em></h1>
+          <p>{spec.hero.description[language]}</p>
+          <a href="#experience">{text.explore}<b aria-hidden="true">↓</b></a>
+        </div>
+        <ProductVisual projectId={projectId} primary={primary} secondary={secondary} state={status} />
+      </section>
+
+      <section className={styles.workflow} id="experience" aria-labelledby={`${projectId}-workflow-title`}>
+        <header>
+          <span>INTERACTIVE WORKFLOW / {project.index}</span>
+          <h2 id={`${projectId}-workflow-title`}>{spec.workflow.title[language]}</h2>
+          <p>{spec.workflow.description[language]}</p>
+        </header>
+
+        <ol className={styles.progress} aria-label={text.state}>
+          {spec.workflow.states.map((item, index) => (
+            <li className={index < status ? styles.done : index === status ? styles.active : ""} aria-current={index === status ? "step" : undefined} key={item.id}>
+              <i>{String(index + 1).padStart(2, "0")}</i><span><strong>{item.label[language]}</strong><small>{item.description[language]}</small></span>
+            </li>
+          ))}
+        </ol>
+
+        <div className={styles.workflowGrid}>
+          <div className={styles.controls}>
+            <section>
+              <span>{text.choose}</span>
+              <ChoiceRail id={`${projectId}-primary`} label={text.choose} options={spec.workflow.primaryOptions} value={primary} onChange={selectPrimary} />
+            </section>
+            <section>
+              <span>{text.refine}</span>
+              <ChoiceRail id={`${projectId}-secondary`} label={text.refine} options={spec.workflow.secondaryOptions} value={secondary} onChange={selectSecondary} />
+            </section>
+          </div>
+
+          <article className={styles.livePanel} id={`${projectId}-primary-panel`} role="tabpanel" aria-live="polite">
+            <span>LIVE / LOCAL DEMO</span>
+            <ProductVisual projectId={projectId} primary={primary} secondary={secondary} state={status} />
+            <dl>
+              <div><dt>{text.choose}</dt><dd>{selectedPrimary.label[language]}</dd></div>
+              <div><dt>{text.refine}</dt><dd>{selectedSecondary.label[language]}</dd></div>
+              <div><dt>{text.state}</dt><dd>{currentState.label[language]}</dd></div>
+            </dl>
+            {status === 2 ? <p className={styles.complete} role="status"><b>✓</b><span><strong>{text.complete}</strong>{spec.workflow.completion[language]}</span></p> : null}
+            <div className={styles.liveActions}>
+              <button type="button" onClick={runDemo} disabled={status === 1}>{status === 1 ? currentState.label[language] : spec.workflow.action[language]}</button>
+              <button type="button" onClick={reset}>{spec.workflow.reset[language]}</button>
+            </div>
+            <small>{text.demo}</small>
+          </article>
+        </div>
+      </section>
+
+      <section className={styles.system} id="system" aria-labelledby={`${projectId}-system-title`}>
+        <header><span>SYSTEM / NOT JUST SCREENS</span><h2 id={`${projectId}-system-title`}>{spec.system.title[language]}</h2><p>{spec.system.description[language]}</p></header>
+        <div>{spec.system.capabilities.map((item) => <article key={item.code}><span>{text.capability} / {item.code}</span><h3>{item.title[language]}</h3><p>{item.detail[language]}</p><i aria-hidden="true">↗</i></article>)}</div>
+        <ul aria-label={language === "he" ? "טכנולוגיות ותחומי יכולת" : "Technology and capability tags"}>{project.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
+      </section>
+
+      <section className={styles.next} id="next">
+        <div><span>{text.next} / {nextProject.index}</span><p>{nextProject.copy[language].category}</p><h2>{nextProject.title}</h2></div>
+        <Link href={`/portfolio/${nextProject.id}`}>{language === "he" ? "פתחו את הפרויקט" : "Open the project"}<b aria-hidden="true">↗</b></Link>
+        <Link href="/#contact">{text.contact}<b aria-hidden="true">←</b></Link>
+      </section>
+    </main>
+  );
+}

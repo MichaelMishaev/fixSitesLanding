@@ -11,6 +11,7 @@ import {
 } from "react";
 import { LanguageSwitcher, useLanguage } from "./i18n";
 import { portfolioCatalog } from "./portfolio/portfolioCatalog";
+import { ProjectIntake } from "../features/intake/ProjectIntake";
 
 const MIN_REVEAL = 0;
 const MAX_REVEAL = 100;
@@ -18,8 +19,8 @@ const MAX_REVEAL = 100;
 const whatsappNumber = "972555030766";
 const makeWhatsappUrl = (message: string) => `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 const defaultWhatsappMessages = {
-  he: "שלום מיכאל, אשמח לשלוח את אתר ה-Wix שלי לבדיקה ראשונית ולקבל המלצה ממוקדת.",
-  en: "Hi Michael, I’d like to send you my Wix website for an initial review and receive a clear recommendation.",
+  he: "שלום מיכאל, יש לי אתר, מוצר או תהליך דיגיטלי שארצה לבדוק ולקבל לגביו המלצה ממוקדת.",
+  en: "Hi Michael, I have a website, product, or digital workflow I’d like to review and receive a focused recommendation for.",
 };
 
 const examples = [
@@ -601,18 +602,18 @@ function PortfolioConcepts() {
           <a
             className="portfolio-all-link"
             href="/portfolio"
-            aria-label={language === "he" ? "לצפייה בכל 9 דפי תיק העבודות האינטראקטיביים" : "Explore all 9 interactive portfolio pages"}
+            aria-label={language === "he" ? `לצפייה בכל ${portfolioCatalog.length} דפי תיק העבודות האינטראקטיביים` : `Explore all ${portfolioCatalog.length} interactive portfolio pages`}
           >
-            <span className="portfolio-all-link-count" aria-hidden="true">09</span>
+            <span className="portfolio-all-link-count" aria-hidden="true">{String(portfolioCatalog.length).padStart(2, "0")}</span>
             <span className="portfolio-all-link-copy">
-              <span>{language === "he" ? "לצפייה בכל 9 הדפים האינטראקטיביים" : "Explore all 9 interactive pages"}</span>
-              <small>{language === "he" ? "שירותים · אירוח · מסחר" : "Services · hospitality · commerce"}</small>
+              <span>{language === "he" ? `לצפייה בכל ${portfolioCatalog.length} הדפים האינטראקטיביים` : `Explore all ${portfolioCatalog.length} interactive pages`}</span>
+              <small>{language === "he" ? "אתרים · מוצרים · מסחר · מערכות" : "Websites · products · commerce · systems"}</small>
             </span>
             <i aria-hidden="true">↗</i>
           </a>
         </div>
       </div>
-      <nav className="portfolio-directory" aria-label={language === "he" ? "כל תשעת דפי תיק העבודות" : "All nine portfolio pages"}>
+      <nav className="portfolio-directory" aria-label={language === "he" ? `כל ${portfolioCatalog.length} דפי תיק העבודות` : `All ${portfolioCatalog.length} portfolio pages`}>
         {portfolioCatalog.map((item) => {
           const localized = item.copy[language];
           return (
@@ -835,18 +836,18 @@ export default function Home() {
       <a className="skip-link" href="#content">{t("דילוג לתוכן")}</a>
 
       <header className="site-header" aria-label={t("כותרת האתר")}>
-        <a className="brand" href="#top" aria-label={t("מיכאל — תיקוני אתרי וויקס")}>
+        <a className="brand" href="#top" aria-label={language === "he" ? "מיכאל — אתרים, מערכות ואוטומציות" : "Michael — websites, products, and automation"}>
           <span className="brand-mark">{language === "he" ? "מ" : "M"}</span>
-          <span><strong>{t("מיכאל")}</strong><small>{t("תיקוני אתרי וויקס")}</small></span>
+          <span><strong>{t("מיכאל")}</strong><small>{language === "he" ? "אתרים · מערכות · אוטומציות" : "Websites · products · automation"}</small></span>
         </a>
         <nav aria-label={t("ניווט ראשי")}>
           <a href="/portfolio">{language === "he" ? "תיק עבודות" : "Portfolio"}</a>
-          <a href="#work">{t("הדגמה חיה")}</a>
+          <a href="/portfolio/#project-finder">{language === "he" ? "מה אפשר לבנות" : "What we can build"}</a>
           <a href="#diagnostic">{t("בדיקת בזק")}</a>
           <a href="#process">{t("איך זה עובד")}</a>
           <a href="#price">{t("מה מקבלים")}</a>
           <LanguageSwitcher />
-          <a className="nav-cta" href={whatsappUrl} target="_blank" rel="noreferrer">{t("שלחו אתר לבדיקה")}</a>
+          <a className="nav-cta" href="#contact">{language === "he" ? "ספרו לי על הפרויקט" : "Tell me about the project"}</a>
         </nav>
       </header>
 
@@ -859,24 +860,24 @@ export default function Home() {
           />
           <div className="hero-shade" />
           <div className="hero-copy">
-            <p className="eyebrow eyebrow-light"><span />{t("תיקון ממוקד לאתר קיים")}</p>
-            <h1>{t("אתר ה-Wix שלכם")}<br /><em>{t("יכול לעבוד מדויק יותר")}</em><br />{t("כבר בתוך 48 שעות.")}</h1>
-            <p className="hero-lead">{t("שלחו קישור וקבלו אבחון ממוקד לשאריות תבנית, ערבוב שפות ומסלולי קשר שמפספסים פניות — עם מחיר קבוע וברור לפני שמתחילים.")}</p>
+            <p className="eyebrow eyebrow-light"><span />{language === "he" ? "פיתוח, UX ואוטומציה במקום אחד" : "Development, UX, and automation in one place"}</p>
+            <h1>{language === "he" ? "אתר. מערכת." : "Website. Product."}<br /><em>{language === "he" ? "אוטומציה." : "Automation."}</em><br />{language === "he" ? "בונים את מה שצריך." : "Build what the work needs."}</h1>
+            <p className="hero-lead">{language === "he" ? "אתרים, אפליקציות, דשבורדים, תהליכי AI, אינטגרציות ואוטומציות — וגם תיקונים ממוקדים למוצר קיים. מתחילים ביעד, מגדירים היקף ובונים חוויה שעובדת באמת." : "Websites, apps, dashboards, AI workflows, integrations, and automation—plus focused improvements to existing products. We start with the outcome, define the scope, and build an experience that works."}</p>
             <div className="hero-actions">
-              <a className="button button-accent" href={whatsappUrl} target="_blank" rel="noreferrer">
-                {t("שלחו קישור לאבחון ראשוני")} <span aria-hidden="true">{language === "he" ? "←" : "→"}</span>
+              <a className="button button-accent" href="/portfolio/#project-finder">
+                {language === "he" ? "מצאו את סוג הפרויקט" : "Find your project type"} <span aria-hidden="true">{language === "he" ? "←" : "→"}</span>
               </a>
-              <a className="button button-ghost" href="#work">{t("ראו לפני ואחרי")}</a>
+              <a className="button button-ghost" href="#diagnostic">{language === "he" ? "יש לי בעיה ממוקדת" : "I have a focused issue"}</a>
             </div>
-            <p className="hero-micro">{t("ללא סיסמה · ללא התחייבות · תשובה ברורה לפני כל שינוי")}</p>
+            <p className="hero-micro">{language === "he" ? "אתר חדש · מוצר דיגיטלי · אוטומציה · שיפור מערכת קיימת" : "New website · digital product · automation · existing-system improvement"}</p>
           </div>
-          <div className="hero-facts" aria-label={t("פרטי השירות המרכזיים")}>
-            <div><strong>₪650</strong><span>{t("מחיר קבוע")}</span></div>
-            <div><strong>{t("48 שעות")}</strong><span>{t("למסירה")}</span></div>
-            <div><strong>{t("חשבונית")}</strong><span>{t("כנגד כל תשלום")}</span></div>
-            <div><strong>{t("עסק רשום")}</strong><span>{t("ומדווח כחוק")}</span></div>
+          <div className="hero-facts" aria-label={language === "he" ? "תחומי עבודה מרכזיים" : "Core capabilities"}>
+            <div><strong>WEB</strong><span>{language === "he" ? "אתרים ודפי נחיתה" : "Sites and landing pages"}</span></div>
+            <div><strong>APP</strong><span>{language === "he" ? "מערכות ודשבורדים" : "Products and dashboards"}</span></div>
+            <div><strong>AI</strong><span>{language === "he" ? "אוטומציות ואינטגרציות" : "Automation and integrations"}</span></div>
+            <div><strong>FIX</strong><span>{language === "he" ? "שיפור מוצר קיים" : "Existing-product improvements"}</span></div>
           </div>
-          <a className="scroll-cue" href="#work" aria-label={t("מעבר להדגמה")}><span />{t("גלו מה משתנה")}</a>
+          <a className="scroll-cue" href="#work" aria-label={t("מעבר להדגמה")}><span />{language === "he" ? "ראו איך חושבים ובונים" : "See how the work is shaped"}</a>
         </section>
 
         <section className="work-section" id="work">
@@ -1060,30 +1061,17 @@ export default function Home() {
         </section>
 
         <div ref={closingRef} className="closing-region">
-          <section className="contact-section" id="contact" aria-labelledby="contact-heading">
-            <div className="contact-copy">
-              <p className="eyebrow eyebrow-accent">{t("הצעד הבא קטן")}</p>
-              <h2 id="contact-heading">{t("שלחו את הקישור עכשיו.")}<br />{t("קבלו אבחון לפני שמתחייבים.")}</h2>
-              <p>{t("אבדוק את העמודים הציבוריים ואחזיר תשובה ממוקדת לגבי הצעד הנכון, היקף העבודה והמחיר.")}</p>
-            </div>
-            <div className="contact-actions">
-              <a className="button button-accent" href={whatsappUrl} target="_blank" rel="noreferrer">{t("שלחו קישור לאבחון")} <span className="contact-phone">055-503-0766</span></a>
-              <a className="contact-email" href="mailto:345287biz@gmail.com"><span>{t("מעדיפים מייל?")}</span><strong>345287biz@gmail.com</strong></a>
-            </div>
-            <div className="contact-assurances" aria-label={t("מה קורה אחרי הפנייה")}>
-              <span>{t("בלי סיסמה")}</span><span>{t("מחיר לפני שמתחילים")}</span><span>{t("תשובה עניינית וללא התחייבות")}</span>
-            </div>
-          </section>
+          <ProjectIntake language={language} />
 
           <footer className="site-footer">
-            <a className="brand footer-brand" href="#top" aria-label={t("מיכאל — חזרה לראש העמוד")}><span className="brand-mark">{language === "he" ? "מ" : "M"}</span><span><strong>{t("מיכאל")}</strong><small>{t("תיקוני אתרי וויקס")}</small></span></a>
+            <a className="brand footer-brand" href="#top" aria-label={t("מיכאל — חזרה לראש העמוד")}><span className="brand-mark">{language === "he" ? "מ" : "M"}</span><span><strong>{t("מיכאל")}</strong><small>{language === "he" ? "אתרים · מערכות · אוטומציות" : "Websites · products · automation"}</small></span></a>
             <nav className="footer-nav" aria-label={t("ניווט תחתון")}><a href="/portfolio">{language === "he" ? "תיק עבודות" : "Portfolio"}</a><a href="#work">{t("הדגמה")}</a><a href="#diagnostic">{t("בדיקת בזק")}</a><a href="#process">{t("התהליך")}</a><a href="#price">{t("המחיר")}</a><a href="#top">{t("למעלה ↑")}</a></nav>
             <div className="footer-meta"><p>{t("עסק רשום ומדווח · חשבונית כנגד כל תשלום")}</p><p>{t("© 2026 מיכאל. כל הזכויות שמורות.")}</p></div>
           </footer>
         </div>
       </div>
 
-      <a className={`mobile-cta${showSticky && !diagnosticVisible && !filmVisible && !offerVisible && !closingVisible ? " visible" : ""}`} href={whatsappUrl} target="_blank" rel="noreferrer">{t("שלחו קישור לאבחון")} <span aria-hidden="true">{language === "he" ? "←" : "→"}</span></a>
+      <a className={`mobile-cta${showSticky && !diagnosticVisible && !filmVisible && !offerVisible && !closingVisible ? " visible" : ""}`} href="#contact">{language === "he" ? "ספרו לי על הפרויקט" : "Tell me about the project"} <span aria-hidden="true">{language === "he" ? "←" : "→"}</span></a>
     </main>
   );
 }

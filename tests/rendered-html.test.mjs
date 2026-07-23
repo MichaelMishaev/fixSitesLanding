@@ -9,13 +9,14 @@ async function source(path) {
 }
 
 test("supports professional Hebrew and English with synchronized RTL and LTR", async () => {
-  const [page, layout, i18n, styles, nextConfig, pagesWorkflow] = await Promise.all([
+  const [page, layout, i18n, styles, nextConfig, pagesWorkflow, intake] = await Promise.all([
     source("app/page.tsx"),
     source("app/layout.tsx"),
     source("app/i18n.tsx"),
     source("app/globals.css"),
     source("next.config.ts"),
     source(".github/workflows/pages.yml"),
+    source("features/intake/ProjectIntake.tsx"),
   ]);
 
   assert.match(layout, /<html lang="he" dir="rtl">/);
@@ -24,12 +25,12 @@ test("supports professional Hebrew and English with synchronized RTL and LTR", a
   assert.match(layout, /fixsites\.maple-group\.info/);
   assert.match(layout, /summary_large_image/);
   assert.match(layout, /\/og\.png/);
-  assert.match(page, /שלחו אתר לבדיקה/);
+  assert.match(page, /<ProjectIntake language=\{language\} \/>/);
   assert.match(page, /המחשה אינטראקטיבית/);
   assert.match(page, /עסק רשום ומדווח/);
   assert.match(page, /חשבונית/);
-  assert.match(page, /055-503-0766/);
-  assert.match(page, /345287biz@gmail\.com/);
+  assert.match(page, /972555030766/);
+  assert.match(intake, /345287biz@gmail\.com/);
   assert.match(page, /<LanguageSwitcher \/>/);
   assert.match(i18n, /role="group" aria-label={label}/);
   assert.match(i18n, /aria-pressed={language === "he"}/);
@@ -82,7 +83,7 @@ test("includes the interactive proof and low-risk trust path", async () => {
   assert.match(page, /prefers-reduced-motion/);
   assert.match(page, /בודקים את מה שהלקוח רואה/);
   assert.match(page, /מוסרים הוכחה לפני ואחרי/);
-  assert.match(page, /className="contact-assurances"/);
+  assert.match(page, /<ProjectIntake language=\{language\} \/>/);
   assert.match(page, /className="footer-nav"/);
   assert.match(page, /<QuickDiagnostic onVisibilityChange=/);
   assert.match(page, /<ScopeMatcher \/>/);
@@ -210,10 +211,11 @@ test("keeps the first three clearly disclosed, distinct interactive portfolio co
 });
 
 test("adds a filterable portfolio index and three new interactive concept routes", async () => {
-  const [landing, index, catalog, expansion, wellness, skincare, advisory, styles] = await Promise.all([
+  const [landing, index, catalog, filters, expansion, wellness, skincare, advisory, styles] = await Promise.all([
     source("app/page.tsx"),
     source("app/portfolio/PortfolioIndex.tsx"),
-    source("app/portfolio/portfolioCatalog.ts"),
+    source("features/portfolio/portfolio.data.ts"),
+    source("app/features/portfolio/filters/PortfolioFilters.tsx"),
     source("app/portfolio/ExpansionConcepts.tsx"),
     source("app/portfolio/wellness/page.tsx"),
     source("app/portfolio/skincare/page.tsx"),
@@ -222,17 +224,17 @@ test("adds a filterable portfolio index and three new interactive concept routes
   ]);
 
   assert.match(landing, /href="\/portfolio"/);
-  assert.match(landing, /לצפייה בכל 9 הדפים האינטראקטיביים/);
+  assert.match(landing, /portfolioCatalog\.length/);
   assert.match(landing, /portfolio-directory/);
   assert.match(landing, /portfolioCatalog\.map/);
-  assert.match(index, /role="tablist"/);
-  assert.match(index, /aria-live="polite"/);
+  assert.match(index, /<PortfolioFilters \/>/);
+  assert.match(filters, /aria-live="polite"/);
   assert.match(index, /portfolio-index-start/);
-  assert.match(index, /portfolio-index-workbar/);
+  assert.match(index, /GoalProjectFinder/);
   assert.match(index, /portfolio-index-loop-v2\.mp4/);
   assert.match(index, /portfolio-index-loop-v2-poster\.webp/);
   assert.match(index, /prefers-reduced-motion: reduce/);
-  assert.match(index, /href=\{`\/portfolio\/\$\{item\.id\}`\}/);
+  assert.match(filters, /href=\{`\/portfolio\/\$\{item\.id\}`\}/);
   for (const route of ["dental", "restaurant", "architecture", "wellness", "skincare", "advisory"]) {
     assert.match(catalog, new RegExp(`id: "${route}"`));
   }
@@ -296,24 +298,29 @@ test("ships the lightweight Higgsfield motion study used by the portfolio index"
   assert.ok(poster.size > 3_000 && poster.size < 30_000);
 });
 
-test("surfaces all nine interactive concepts through the homepage portfolio index", async () => {
-  const [landing, index, catalog, additional, hotel, fashion, realEstate, styles] = await Promise.all([
+test("surfaces all seventeen interactive concepts through the homepage portfolio index", async () => {
+  const [landing, index, catalog, additional, hotel, fashion, realEstate, styles, programmatic] = await Promise.all([
     source("app/page.tsx"),
     source("app/portfolio/PortfolioIndex.tsx"),
-    source("app/portfolio/portfolioCatalog.ts"),
+    source("features/portfolio/portfolio.data.ts"),
     source("app/portfolio/AdditionalConcepts.tsx"),
     source("app/portfolio/hotel/page.tsx"),
     source("app/portfolio/fashion/page.tsx"),
     source("app/portfolio/real-estate/page.tsx"),
     source("app/portfolio/expansion.css"),
+    source("features/portfolio/programmatic-pages/ProgrammaticConceptPage.tsx"),
   ]);
 
   assert.match(landing, /portfolioCatalog\.map/);
   assert.match(landing, /href=\{`\/portfolio\/\$\{item\.id\}`\}/);
-  assert.match(landing, /כל תשעת דפי תיק העבודות/);
-  assert.match(index, /תשעה דפי קונספט/);
-  assert.match(index, /Portfolio · nine concept pages/);
-  for (const route of ["hotel", "fashion", "real-estate"]) {
+  assert.match(landing, /portfolioCatalog\.length/);
+  assert.match(index, /projectCount = portfolioCatalog\.length/);
+  assert.match(index, /GoalProjectFinder/);
+  assert.match(index, /PortfolioFilters/);
+  assert.match(index, /CapabilityMatrix/);
+  assert.match(index, /ExperienceLab/);
+  assert.match(index, /ProjectIntake/);
+  for (const route of ["hotel", "fashion", "real-estate", "saas", "education", "event", "local-service", "nonprofit", "b2b", "marketplace", "mobile-app"]) {
     assert.match(catalog, new RegExp(`id: "${route}"`));
   }
   assert.match(catalog, /portfolio-hotel\.webp/);
@@ -338,6 +345,9 @@ test("surfaces all nine interactive concepts through the homepage portfolio inde
   assert.match(styles, /\.hotel-finder/);
   assert.match(styles, /\.fashion-edit/);
   assert.match(styles, /\.home-matcher/);
+  assert.match(programmatic, /ProductVisual/);
+  assert.match(programmatic, /runDemo/);
+  assert.match(programmatic, /no information is stored or sent/);
 });
 
 test("ships optimized imagery for the three additional portfolio concepts", async () => {
@@ -351,6 +361,29 @@ test("ships optimized imagery for the three additional portfolio concepts", asyn
     assert.ok(item.size > 50_000);
     assert.ok(item.size < 250_000);
   }
+});
+
+test("ships distinct optimized imagery and routes for the eight programmatic portfolio concepts", async () => {
+  const routes = ["saas", "education", "event", "local-service", "nonprofit", "b2b", "marketplace", "mobile-app"];
+  const assets = routes.map((route) => `public/media/portfolio-${route}.webp`);
+  const sizes = await Promise.all(assets.map((path) => stat(new URL(path, root))));
+  for (const item of sizes) {
+    assert.ok(item.size > 30_000);
+    assert.ok(item.size < 250_000);
+  }
+  for (const route of routes) {
+    const page = await source(`app/portfolio/${route}/page.tsx`);
+    assert.match(page, /ProgrammaticConceptPage/);
+  }
+});
+
+test("keeps project intake private until the final explicit action", async () => {
+  const intake = await source("features/intake/ProjectIntake.tsx");
+  assert.match(intake, /setReady\(true\)/);
+  assert.match(intake, /ready \? `https:\/\/wa\.me/);
+  assert.match(intake, /Nothing is sent at this stage/);
+  assert.match(intake, /https:\/\/fixsites\.maple-group\.info\//);
+  assert.doesNotMatch(intake, /michael-wix-fix\.michaelmishaev\.chatgpt\.site/);
 });
 
 test("ships lightweight Higgsfield motion only for the three additional portfolio concepts", async () => {

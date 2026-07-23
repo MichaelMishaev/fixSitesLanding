@@ -189,7 +189,7 @@ export function PortfolioExperienceLayer({ projectId }: { projectId: string }) {
               <source src={motionByProject[projectId]} type="video/mp4" />
             </video>
             <img src={project.image} alt="" />
-            <span className="portfolio-experience-scan">{project.index} / 09</span>
+            <span className="portfolio-experience-scan">{project.index} / {String(portfolioCatalog.length).padStart(2, "0")}</span>
           </div>
           <article className="portfolio-experience-story" key={`${projectId}-${active}`}>
             <span>{chapter.eyebrow}</span>
@@ -203,7 +203,7 @@ export function PortfolioExperienceLayer({ projectId }: { projectId: string }) {
 
       <div className="portfolio-project-deck">
         <header>
-          <div><span>ALL WORK / 09</span><h2>{language === "he" ? "עוד עולמות שאפשר לפתוח." : "More worlds to open."}</h2></div>
+          <div><span>ALL WORK / {String(portfolioCatalog.length).padStart(2, "0")}</span><h2>{language === "he" ? "עוד עולמות שאפשר לפתוח." : "More worlds to open."}</h2></div>
           <Link href="/portfolio">{language === "he" ? "לתיק העבודות המלא" : "View full portfolio"} <b aria-hidden="true">{language === "he" ? "←" : "→"}</b></Link>
         </header>
         <nav aria-label={language === "he" ? "כל פרויקטי תיק העבודות" : "All portfolio projects"}>
