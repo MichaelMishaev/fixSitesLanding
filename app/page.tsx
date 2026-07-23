@@ -10,6 +10,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { LanguageSwitcher, useLanguage } from "./i18n";
+import { portfolioCatalog } from "./portfolio/portfolioCatalog";
 
 const MIN_REVEAL = 0;
 const MAX_REVEAL = 100;
@@ -597,8 +598,45 @@ function PortfolioConcepts() {
         <div className="portfolio-heading-note">
           <strong>{t("בחרו עסק וגלו את ההיגיון שמאחורי העיצוב.")}</strong>
           <p>{t("כל קונספט משנה צבע, קצב, תוכן ופעולה מרכזית לפי השאלה שהלקוח צריך לפתור.")}</p>
-          <a className="portfolio-all-link" href="/portfolio">{language === "he" ? "לכל ששת הדפים האינטראקטיביים" : "Explore all six interactive pages"}</a>
+          <a
+            className="portfolio-all-link"
+            href="/portfolio"
+            aria-label={language === "he" ? "לצפייה בכל 9 דפי תיק העבודות האינטראקטיביים" : "Explore all 9 interactive portfolio pages"}
+          >
+            <span className="portfolio-all-link-count" aria-hidden="true">09</span>
+            <span className="portfolio-all-link-copy">
+              <span>{language === "he" ? "לצפייה בכל 9 הדפים האינטראקטיביים" : "Explore all 9 interactive pages"}</span>
+              <small>{language === "he" ? "שירותים · אירוח · מסחר" : "Services · hospitality · commerce"}</small>
+            </span>
+            <i aria-hidden="true">↗</i>
+          </a>
         </div>
+      </div>
+      <nav className="portfolio-directory" aria-label={language === "he" ? "כל תשעת דפי תיק העבודות" : "All nine portfolio pages"}>
+        {portfolioCatalog.map((item) => {
+          const localized = item.copy[language];
+          return (
+            <a
+              className="portfolio-directory-card"
+              href={`/portfolio/${item.id}`}
+              style={{ "--directory-accent": item.accent } as CSSProperties}
+              key={item.id}
+            >
+              <span className="portfolio-directory-thumb">
+                <img src={item.image} alt="" loading="lazy" decoding="async" aria-hidden="true" />
+              </span>
+              <span className="portfolio-directory-copy">
+                <small>{item.index} · {localized.category}</small>
+                <strong>{item.title}</strong>
+              </span>
+              <i aria-hidden="true">↗</i>
+            </a>
+          );
+        })}
+      </nav>
+      <div className="portfolio-featured-kicker">
+        <strong>{language === "he" ? "3 פרויקטים נבחרים" : "3 selected projects"}</strong>
+        <span>{language === "he" ? "בחרו כדי לצפות בסיפור ובחוויה" : "Choose one to explore its story and interaction"}</span>
       </div>
       <div className="portfolio-tabs" role="tablist" aria-label={t("בחירת דף קונספט")}>
         {portfolioConcepts.map((item, index) => (

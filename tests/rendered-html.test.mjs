@@ -222,7 +222,9 @@ test("adds a filterable portfolio index and three new interactive concept routes
   ]);
 
   assert.match(landing, /href="\/portfolio"/);
-  assert.match(landing, /לכל ששת הדפים האינטראקטיביים/);
+  assert.match(landing, /לצפייה בכל 9 הדפים האינטראקטיביים/);
+  assert.match(landing, /portfolio-directory/);
+  assert.match(landing, /portfolioCatalog\.map/);
   assert.match(index, /role="tablist"/);
   assert.match(index, /aria-live="polite"/);
   assert.match(index, /portfolio-index-start/);
@@ -294,7 +296,7 @@ test("ships the lightweight Higgsfield motion study used by the portfolio index"
   assert.ok(poster.size > 3_000 && poster.size < 30_000);
 });
 
-test("adds three portfolio-only interactive concepts without changing the main page", async () => {
+test("surfaces all nine interactive concepts through the homepage portfolio index", async () => {
   const [landing, index, catalog, additional, hotel, fashion, realEstate, styles] = await Promise.all([
     source("app/page.tsx"),
     source("app/portfolio/PortfolioIndex.tsx"),
@@ -306,7 +308,9 @@ test("adds three portfolio-only interactive concepts without changing the main p
     source("app/portfolio/expansion.css"),
   ]);
 
-  assert.doesNotMatch(landing, /MARÉ House|FORM Edit|HABITAT Homes/);
+  assert.match(landing, /portfolioCatalog\.map/);
+  assert.match(landing, /href=\{`\/portfolio\/\$\{item\.id\}`\}/);
+  assert.match(landing, /כל תשעת דפי תיק העבודות/);
   assert.match(index, /תשעה דפי קונספט/);
   assert.match(index, /Portfolio · nine concept pages/);
   for (const route of ["hotel", "fashion", "real-estate"]) {
