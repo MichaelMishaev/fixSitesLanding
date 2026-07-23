@@ -234,6 +234,9 @@ test("adds a filterable portfolio index and three new interactive concept routes
   assert.match(filters, /role="tablist"/);
   assert.match(filters, /aria-selected=\{selected\}/);
   assert.match(filters, /role="tabpanel"/);
+  assert.match(filters, /initialCategory = "featured"/);
+  assert.match(filters, /"architecture", "restaurant", "skincare", "saas", "marketplace", "mobile-app"/);
+  assert.match(filters, /data-single=\{filteredItems\.length === 1\}/);
   assert.match(index, /portfolio-index-loop-v2\.mp4/);
   assert.match(index, /portfolio-index-loop-v2-poster\.webp/);
   assert.match(index, /prefers-reduced-motion: reduce/);
