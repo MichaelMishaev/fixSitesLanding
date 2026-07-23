@@ -49,6 +49,72 @@
   font-weight: 400;
 }
 
+.portfolio-case-proof {
+  display: grid;
+  grid-template-columns: 0.48fr repeat(3, minmax(0, 1fr)) auto;
+  align-items: stretch;
+  margin-block: 2rem;
+  border: 1px solid color-mix(in srgb, var(--experience-paper) 18%, transparent);
+  background: color-mix(in srgb, var(--experience-paper) 16%, transparent);
+}
+
+.portfolio-case-proof > span,
+.portfolio-case-proof article,
+.portfolio-case-proof > a {
+  min-width: 0;
+  background: var(--experience-ink);
+}
+
+.portfolio-case-proof > span {
+  display: flex;
+  align-items: center;
+  padding: 1.2rem;
+  color: var(--experience-accent);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.portfolio-case-proof article {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.45rem 0.7rem;
+  padding: 1.15rem;
+  border-inline-start: 1px solid color-mix(in srgb, var(--experience-paper) 18%, transparent);
+}
+
+.portfolio-case-proof article i {
+  color: var(--experience-accent);
+  font-size: 0.62rem;
+  font-style: normal;
+}
+
+.portfolio-case-proof article strong {
+  font-size: 0.78rem;
+}
+
+.portfolio-case-proof article p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: color-mix(in srgb, var(--experience-paper) 63%, transparent);
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+.portfolio-case-proof > a {
+  min-height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.2rem;
+  background: var(--experience-accent);
+  color: #10120f;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
 .portfolio-experience-tabs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -295,6 +361,10 @@
   .portfolio-experience-heading > p { text-align: start; }
   .portfolio-experience-heading h2 { margin-block-start: 3rem; }
   .portfolio-experience-heading h2 em { margin-inline-start: 0; }
+  .portfolio-case-proof { grid-template-columns: 1fr 1fr; }
+  .portfolio-case-proof > span,
+  .portfolio-case-proof > a { grid-column: 1 / -1; }
+  .portfolio-case-proof article { border-block-start: 1px solid color-mix(in srgb, var(--experience-paper) 18%, transparent); }
   .portfolio-experience-tabs { grid-template-columns: 1fr; }
   .portfolio-experience-tabs button { min-height: 60px; }
   .portfolio-experience-stage { grid-template-columns: 1fr; min-height: 0; }
@@ -312,6 +382,10 @@
   .portfolio-experience-layer { padding-inline: 0.8rem; }
   .portfolio-experience-heading { padding-inline: 0.3rem; }
   .portfolio-experience-heading h2 { font-size: clamp(2.8rem, 14vw, 4.7rem); }
+  .portfolio-case-proof { grid-template-columns: 1fr; }
+  .portfolio-case-proof > span,
+  .portfolio-case-proof > a { grid-column: 1; }
+  .portfolio-case-proof article { min-height: 104px; }
   .portfolio-experience-tabs { border-radius: 20px !important; overflow: hidden; }
   .portfolio-experience-stage { border-radius: 24px !important; }
   .portfolio-experience-media { min-height: 78vw; }

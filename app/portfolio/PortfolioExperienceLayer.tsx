@@ -54,7 +54,7 @@ const storyData: Record<string, Story> = {
     ],
   },
   wellness: {
-    anchor: "#schedule",
+    anchor: "#classes",
     kicker: "BODY SIGNALS / 03",
     chapters: [
       { label: l("איך מרגישים", "How you feel"), eyebrow: "01 / CHECK IN", title: l("מתחילים מהגוף של היום.", "Begin with how the body feels today."), body: l("במקום שמות שיעורים לא מוכרים, המבקר בוחר אנרגיה, עומס ומטרה.", "Instead of unfamiliar class names, visitors choose energy, load, and intention."), points: [l("בדיקת אנרגיה מהירה", "Quick energy check"), l("עומס מותאם", "Matched intensity"), l("שפה לא שיפוטית", "Non-judgmental language")] },
@@ -72,7 +72,7 @@ const storyData: Record<string, Story> = {
     ],
   },
   advisory: {
-    anchor: "#brief",
+    anchor: "#fit",
     kicker: "DECISION ROOM / 03",
     chapters: [
       { label: l("המצב", "Situation"), eyebrow: "01 / DEFINE", title: l("שאלה מורכבת מקבלת מסגרת.", "A complex question gets a frame."), body: l("הלקוח בוחר נושא, דחיפות ומה כבר ידוע כדי להתחיל משיחה מדויקת.", "The client selects topic, urgency, and known facts to start with precision."), points: [l("תחום החלטה", "Decision area"), l("חלון זמן", "Time window"), l("בעלי עניין", "Stakeholders")] },
@@ -198,12 +198,15 @@ const storyData: Record<string, Story> = {
 };
 
 const motionByProject: Record<string, string> = {
-  dental: "/media/portfolio-dental.mp4",
   restaurant: "/media/portfolio-restaurant.mp4",
   architecture: "/media/portfolio-architecture.mp4",
   hotel: "/media/portfolio-hotel-motion.mp4",
   fashion: "/media/portfolio-fashion-motion.mp4",
   "real-estate": "/media/portfolio-real-estate-motion.mp4",
+};
+
+const detailImageByProject: Record<string, string> = {
+  dental: "/media/portfolio-dental-consultation.webp",
 };
 
 export function PortfolioExperienceLayer({ projectId, showProjectDeck = true }: { projectId: string; showProjectDeck?: boolean }) {
@@ -215,6 +218,11 @@ export function PortfolioExperienceLayer({ projectId, showProjectDeck = true }: 
   if (!story || !project) return null;
 
   const chapter = story.chapters[active];
+  const detailImage = detailImageByProject[projectId] ?? project.image;
+  const relatedProjects = [
+    ...portfolioCatalog.filter((item) => item.id !== projectId && item.group === project.group),
+    ...portfolioCatalog.filter((item) => item.id !== projectId && item.group !== project.group),
+  ].slice(0, 3);
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const forward = language === "he" ? "ArrowLeft" : "ArrowRight";
     const backward = language === "he" ? "ArrowRight" : "ArrowLeft";
@@ -251,6 +259,21 @@ export function PortfolioExperienceLayer({ projectId, showProjectDeck = true }: 
           </h2>
         </header>
 
+        <aside className="portfolio-case-proof" aria-label={language === "he" ? "מה הפרויקט מדגים" : "What this project demonstrates"}>
+          <span>{language === "he" ? "הוכחת תיק עבודות" : "Portfolio proof"}</span>
+          {story.chapters.map((item, index) => (
+            <article key={item.eyebrow}>
+              <i>0{index + 1}</i>
+              <strong>{item.label[language]}</strong>
+              <p>{item.title[language]}</p>
+            </article>
+          ))}
+          <Link href="/#contact">
+            {language === "he" ? "בנו מסע כזה לעסק שלכם" : "Build a journey like this"}
+            <b aria-hidden="true">{language === "he" ? "←" : "→"}</b>
+          </Link>
+        </aside>
+
         <div className="portfolio-experience-tabs" role="tablist" aria-label={language === "he" ? "פרקי החוויה" : "Experience chapters"}>
           {story.chapters.map((item, index) => (
             <button
@@ -280,11 +303,11 @@ export function PortfolioExperienceLayer({ projectId, showProjectDeck = true }: 
         >
           <div className="portfolio-experience-media" aria-hidden="true">
             {motionByProject[projectId] ? (
-              <video autoPlay muted loop playsInline preload="metadata" poster={project.image}>
+              <video autoPlay muted loop playsInline preload="metadata" poster={detailImage}>
                 <source src={motionByProject[projectId]} type="video/mp4" />
               </video>
             ) : null}
-            <img className={motionByProject[projectId] ? "" : "is-primary"} src={project.image} alt="" />
+            <img className={motionByProject[projectId] ? "" : "is-primary"} src={detailImage} alt="" />
             <span className="portfolio-experience-scan">{project.index} / {String(portfolioCatalog.length).padStart(2, "0")}</span>
           </div>
           <article className="portfolio-experience-story" key={`${projectId}-${active}`}>
@@ -300,21 +323,19 @@ export function PortfolioExperienceLayer({ projectId, showProjectDeck = true }: 
       {showProjectDeck ? (
         <div className="portfolio-project-deck">
           <header>
-            <div><span>ALL WORK / {String(portfolioCatalog.length).padStart(2, "0")}</span><h2>{language === "he" ? "עוד עולמות שאפשר לפתוח." : "More worlds to open."}</h2></div>
+            <div><span>RELATED WORK / 03</span><h2>{language === "he" ? "הפרויקט הבא, לפי ההיגיון." : "Choose the next relevant world."}</h2></div>
             <Link href="/portfolio">{language === "he" ? "לתיק העבודות המלא" : "View full portfolio"} <b aria-hidden="true">{language === "he" ? "←" : "→"}</b></Link>
           </header>
-          <nav aria-label={language === "he" ? "כל פרויקטי תיק העבודות" : "All portfolio projects"}>
-            {portfolioCatalog.map((item) => (
+          <nav aria-label={language === "he" ? "פרויקטים קשורים" : "Related portfolio projects"}>
+            {relatedProjects.map((item) => (
               <Link
                 href={`/portfolio/${item.id}`}
-                className={item.id === projectId ? "is-current" : ""}
-                aria-current={item.id === projectId ? "page" : undefined}
                 key={item.id}
               >
                 <img src={item.image} alt="" />
                 <span><i>{item.index}</i>{item.copy[language].category}</span>
                 <strong>{item.title}</strong>
-                <small>{item.id === projectId ? (language === "he" ? "אתם כאן" : "You are here") : (language === "he" ? "פתיחת הפרויקט" : "Open project")}</small>
+                <small>{language === "he" ? "פתיחת הפרויקט" : "Open project"}</small>
               </Link>
             ))}
           </nav>

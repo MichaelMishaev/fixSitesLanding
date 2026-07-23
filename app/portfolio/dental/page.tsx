@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { LanguageSwitcher, useLanguage } from "../../i18n";
 import { ConceptJourneyNav, DentalBookingDemo, DentalPathfinder } from "../ConceptExplorers";
 import { PortfolioExperienceLayer } from "../PortfolioExperienceLayer";
@@ -28,7 +29,7 @@ export default function DentalConceptPage() {
           <div className="dental-actions"><a href="#appointment">{t("קובעים בדיקת התאמה ←")}</a><a href="#services">{t("מכירים את הטיפולים")}</a></div>
         </div>
         <div className="dental-media" aria-label={t("סביבת מרפאה רגועה")}>
-          <video autoPlay muted loop playsInline preload="metadata" poster="/media/portfolio-dental-poster.webp" aria-hidden="true"><source src="/media/portfolio-dental.mp4" type="video/mp4" /></video>
+          <Image src="/media/portfolio-dental-consultation.webp" alt="" fill priority sizes="(max-width: 960px) 100vw, 50vw" aria-hidden="true" />
           <div className="dental-orbit" />
           <div className="dental-float dental-float-one"><strong>{t("בדיקה ראשונה")}</strong><span>{t("45 דקות · ללא לחץ")}</span></div>
           <div className="dental-float dental-float-two"><strong>{t("תכנית שקופה")}</strong><span>{t("שלבים ועלויות מראש")}</span></div>

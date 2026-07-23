@@ -155,14 +155,16 @@ test("keeps the first three clearly disclosed, distinct interactive portfolio co
     assert.match(page, /המחשה לתיק עבודות, לא אתר לקוח/);
     assert.match(page, /<h1>/);
     assert.match(page, /href="\/#contact"/);
-    assert.match(page, /autoPlay muted loop playsInline preload="metadata" poster="\/media\/portfolio-[^"]+-poster\.webp" aria-hidden="true"/);
     assert.match(page, /className="concept-progress"/);
     assert.match(page, /<ConceptJourneyNav/);
     assert.match(page, /<LanguageSwitcher \/>/);
     assert.match(page, /dir={direction}/);
   }
 
-  assert.match(dental, /portfolio-dental\.mp4/);
+  assert.match(dental, /portfolio-dental-consultation\.webp/);
+  for (const page of [restaurant, architecture]) {
+    assert.match(page, /autoPlay muted loop playsInline preload="metadata" poster="\/media\/portfolio-[^"]+-poster\.webp" aria-hidden="true"/);
+  }
   assert.match(dental, /קובעים בדיקת התאמה/);
   assert.match(dental, /id="first-visit"/);
   assert.match(dental, /id="answers"/);
@@ -292,6 +294,22 @@ test("ships optimized hero imagery for the three new portfolio concepts", async 
   for (const item of sizes) {
     assert.ok(item.size > 60_000);
     assert.ok(item.size < 250_000);
+  }
+});
+
+test("ships purpose-fit generated photography for dental reassurance and fashion fit", async () => {
+  const [dental, fashion, dentalPhoto, fashionPhoto] = await Promise.all([
+    source("app/portfolio/dental/page.tsx"),
+    source("app/portfolio/AdditionalConcepts.tsx"),
+    stat(new URL("public/media/portfolio-dental-consultation.webp", root)),
+    stat(new URL("public/media/portfolio-fashion-on-body.webp", root)),
+  ]);
+
+  assert.match(dental, /portfolio-dental-consultation\.webp/);
+  assert.match(fashion, /portfolio-fashion-on-body\.webp/);
+  for (const item of [dentalPhoto, fashionPhoto]) {
+    assert.ok(item.size > 60_000);
+    assert.ok(item.size < 180_000);
   }
 });
 
@@ -431,12 +449,20 @@ test("gives all 17 portfolio concepts a purpose-specific three-part story", asyn
   assert.match(experience, /role="tablist"/);
   assert.match(experience, /role="tabpanel"/);
   assert.match(experience, /aria-selected=\{active === index\}/);
-  assert.match(experience, /portfolioCatalog\.map/);
+  assert.match(experience, /relatedProjects\.map/);
+  assert.match(experience, /filter\(\(item\) => item\.id !== projectId && item\.group === project\.group\)/);
   assert.match(experience, /href=\{`\/portfolio\/\$\{item\.id\}`\}/);
+  assert.match(experience, /portfolio-case-proof/);
+  assert.match(experience, /Build a journey like this/);
+  assert.match(experience, /anchor: "#classes"/);
+  assert.match(experience, /anchor: "#fit"/);
   assert.match(experience, /motionByProject/);
   assert.doesNotMatch(experience, /portfolio-(?:wellness|skincare|advisory)-motion\.mp4/);
   assert.match(experience, /className=\{motionByProject\[projectId\] \? "" : "is-primary"\}/);
   assert.match(programmatic, /interactionLabels\[projectId\]\[language\]/);
+  assert.match(programmatic, /role="radiogroup"/);
+  assert.match(programmatic, /DecisionContext/);
+  assert.match(programmatic, /Restore connection and sync/);
   assert.match(programmatic, /showProjectDeck=\{false\}/);
   assert.match(styles, /\.portfolio-experience-stage/);
   for (const id of ["saas", "education", "event", "local-service", "nonprofit", "b2b", "marketplace", "mobile-app"]) {

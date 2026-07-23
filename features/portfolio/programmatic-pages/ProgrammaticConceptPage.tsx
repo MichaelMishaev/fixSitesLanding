@@ -78,15 +78,14 @@ function ChoiceRail({
   };
 
   return (
-    <div className={styles.choiceRail} role="tablist" aria-label={label}>
+    <div className={styles.choiceRail} role="radiogroup" aria-label={label}>
       {options.map((option, index) => (
         <button
           ref={(node) => { refs.current[index] = node; }}
           id={`${id}-${option.id}`}
           type="button"
-          role="tab"
-          aria-selected={selectedIndex === index}
-          aria-controls={`${id}-panel`}
+          role="radio"
+          aria-checked={selectedIndex === index}
           tabIndex={selectedIndex === index ? 0 : -1}
           onClick={() => onChange(option.id)}
           onKeyDown={(event) => handleKey(event, index)}
@@ -112,6 +111,7 @@ function ProductVisual({
   secondary: string;
   state: number;
 }) {
+  const { language } = useLanguage();
   if (projectId === "saas") {
     return (
       <div className={`${styles.productVisual} ${styles.dashboardVisual}`}>
@@ -125,10 +125,16 @@ function ProductVisual({
     );
   }
   if (projectId === "education") {
+    const metric = primary === "learner" ? 68 : primary === "parent" ? 74 : 12;
+    const metricLabel = primary === "learner"
+      ? (language === "he" ? "68 אחוז מהמסלול הושלמו" : "68% of pathway complete")
+      : primary === "parent"
+        ? (language === "he" ? "מגמת שליטה של 74 אחוז" : "74% mastery trend")
+        : (language === "he" ? "12 לומדים צריכים בדיקה" : "12 learners need review");
     return (
       <div className={`${styles.productVisual} ${styles.educationVisual}`}>
         <header><span>ATLAS</span><small>{primary.toUpperCase()} VIEW</small></header>
-        <div className={styles.lessonRing}><i /><strong>{primary === "learner" ? "68" : primary === "parent" ? "74" : "12"}<small>%</small></strong></div>
+        <div className={styles.lessonRing} role="img" aria-label={metricLabel} style={{ "--lesson-progress": `${metric}%` } as CSSProperties}><i /><strong>{metric}<small>{primary === "teacher" ? (language === "he" ? " לומדים" : " learners") : "%"}</small></strong></div>
         <section><small>NEXT PATHWAY</small><h3>{secondary === "math" ? "Pattern thinking" : secondary === "language" ? "Reading signals" : "Field inquiry"}</h3><div><i /><span>12 MIN LESSON</span></div></section>
         <footer><span>01</span><span className={styles.active}>02</span><span>03</span></footer>
       </div>
@@ -172,10 +178,16 @@ function ProductVisual({
     );
   }
   if (projectId === "marketplace") {
+    const activeResult = secondary === "delivery" ? 0 : secondary === "cost" ? 1 : 2;
+    const results = [
+      { name: "CAT 320 GC", meta: "2023 · 1,240 h", price: "₪418K" },
+      { name: "VOLVO EC220", meta: "2022 · 1,880 h", price: "₪389K" },
+      { name: "KOMATSU PC210", meta: "2024 · 620 h", price: "₪446K" },
+    ];
     return (
       <div className={`${styles.productVisual} ${styles.marketVisual}`}>
         <header><span>FIELD / {primary}</span><b>COMPARE 03</b></header>
-        <section>{[0, 1, 2].map((index) => <article className={index === state ? styles.active : ""} key={index}><i>{String(index + 1).padStart(2, "0")}</i><div /><strong>{index === 0 ? "Closest fit" : index === 1 ? "Useful alternative" : "Specialist option"}</strong><small>{secondary}</small></article>)}</section>
+        <section>{results.map((result, index) => <article className={index === activeResult ? styles.active : ""} key={result.name}><i>{String(index + 1).padStart(2, "0")}</i><div data-machine={index + 1} /><strong>{result.name}</strong><small>{result.meta}</small><b>{result.price}</b><p>{index === activeResult ? (language === "he" ? "ההתאמה המובילה לכוונה שבחרתם" : "Best fit for the selected intent") : (language === "he" ? "חלופה להשוואה" : "Comparison alternative")}</p></article>)}</section>
       </div>
     );
   }
@@ -187,8 +199,55 @@ function ProductVisual({
         <ol><li className={styles.active}><i>✓</i><span>Task opened</span></li><li className={state > 0 ? styles.active : ""}><i>{state > 0 ? "✓" : "2"}</i><span>Saved locally</span></li><li className={state > 1 ? styles.active : ""}><i>{state > 1 ? "✓" : "3"}</i><span>Synced</span></li></ol>
         <footer><i /><i className={styles.active} /><i /></footer>
       </div>
-      <span className={styles.syncOrbit}>QUEUE / {state > 0 ? "01" : "00"}</span>
+      <span className={styles.syncOrbit}>QUEUE / {state === 1 ? "01" : "00"}</span>
     </div>
+  );
+}
+
+function DecisionContext({
+  projectId,
+  primary,
+  secondary,
+  status,
+  access,
+}: {
+  projectId: ProgrammaticProjectId;
+  primary: WorkflowOption;
+  secondary: WorkflowOption;
+  status: number;
+  access?: string;
+}) {
+  const { language } = useLanguage();
+  const labels = language === "he" ? {
+    title: "לפני הפעולה / מה חשוב לדעת",
+    saas: [["השפעה", "בדיקת תלויות לפני הרצה"], ["בעלות", "מפעיל ואחראי המשך גלויים"], ["התאוששות", status === 2 ? "נוצר יומן פעולה ונקודת שחזור" : "אפשר לעצור ולנסות שוב"]],
+    education: [["הצעד הבא", primary.label.he], ["תחום", secondary.label.he], ["תמיכה", status === 2 ? "המסלול נשמר עם נקודת חזרה" : "המלצה מותאמת לתפקיד"]],
+    event: [["הכרטיס", primary.label.he], ["הרכב", secondary.label.he], ["נגישות", access === "step-free" ? "מסלול ללא מדרגות" : access === "captions" ? "כתוביות או תרגום" : access === "companion" ? "כרטיס מלווה" : "אפשר להחליט בהמשך"]],
+    "local-service": [["סוג עבודה", primary.label.he], ["חלון שירות", secondary.label.he], ["הכנה", status === 2 ? "תקציר מוכן לבדיקת צוות" : "לא נאספו כתובת או פרטים"]],
+    nonprofit: [["מסלול", primary.label.he], ["קצב", secondary.label.he], ["היכרות", status === 2 ? "הצעד הבא והציפיות ברורים" : "תפקיד, זמן ותמיכה לפני הרשמה"]],
+    b2b: [["יישום", primary.label.he], ["היקף", secondary.label.he], ["בדיקה", status === 2 ? "מפרט מוכן לאישור מקצועי" : "תאימות ותלויות לפני הצעת מחיר"]],
+    marketplace: [["קטגוריה", primary.label.he], ["כוונה", secondary.label.he], ["השוואה", status === 2 ? "שלוש חלופות נשמרו עם הקשר" : "התאמה, פשרה וסיבה לבחירה"]],
+    "mobile-app": [["משימה", primary.label.he], ["רשת", secondary.label.he], ["שמירה", status === 2 ? "התור הסתנכרן ונשמרה היסטוריה" : "מיקום הנתון ומצב התור גלויים"]],
+  } : {
+    title: "Before action / what matters",
+    saas: [["Impact", "Dependency preflight before the run"], ["Ownership", "Operator and next-step owner stay visible"], ["Recovery", status === 2 ? "Audit record and recovery point created" : "Pause and retry remain available"]],
+    education: [["Next step", primary.label.en], ["Subject", secondary.label.en], ["Support", status === 2 ? "Path saved with a return point" : "Recommendation adapts to the role"]],
+    event: [["Pass", primary.label.en], ["Attendance", secondary.label.en], ["Access", access === "step-free" ? "Step-free route" : access === "captions" ? "Captions or interpretation" : access === "companion" ? "Companion pass" : "Decide later"]],
+    "local-service": [["Job", primary.label.en], ["Service window", secondary.label.en], ["Preparation", status === 2 ? "Brief ready for crew review" : "No address or contact details collected"]],
+    nonprofit: [["Pathway", primary.label.en], ["Cadence", secondary.label.en], ["Orientation", status === 2 ? "The next step and expectations are clear" : "Role, time and support before signup"]],
+    b2b: [["Application", primary.label.en], ["Volume", secondary.label.en], ["Review", status === 2 ? "Specification ready for expert approval" : "Compatibility and dependencies before quote"]],
+    marketplace: [["Category", primary.label.en], ["Intent", secondary.label.en], ["Comparison", status === 2 ? "Three options saved with context" : "Fit, trade-off and reason to choose"]],
+    "mobile-app": [["Task", primary.label.en], ["Network", secondary.label.en], ["Storage", status === 2 ? "Queue synced and history preserved" : "Data location and queue state stay visible"]],
+  };
+  const rows = labels[projectId];
+
+  return (
+    <section className={styles.decisionContext} aria-label={labels.title}>
+      <span>{labels.title}</span>
+      <dl>
+        {rows.map(([term, value]) => <div key={term}><dt>{term}</dt><dd>{value}</dd></div>)}
+      </dl>
+    </section>
   );
 }
 
@@ -199,6 +258,7 @@ export function ProgrammaticConceptPage({ projectId }: { projectId: Programmatic
   const nextProject = portfolioProjectById[spec.nextProjectId];
   const [primary, setPrimary] = useState(spec.workflow.primaryOptions[0].id);
   const [secondary, setSecondary] = useState(spec.workflow.secondaryOptions[0].id);
+  const [access, setAccess] = useState("later");
   const [status, setStatus] = useState(0);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -211,12 +271,20 @@ export function ProgrammaticConceptPage({ projectId }: { projectId: Programmatic
   const runDemo = () => {
     if (timerRef.current) clearTimeout(timerRef.current);
     setStatus(1);
+    if (projectId === "mobile-app" && secondary !== "online") return;
+    timerRef.current = setTimeout(() => setStatus(2), 720);
+  };
+  const restoreConnection = () => {
+    if (timerRef.current) clearTimeout(timerRef.current);
+    setSecondary("online");
+    setStatus(1);
     timerRef.current = setTimeout(() => setStatus(2), 720);
   };
   const reset = () => {
     if (timerRef.current) clearTimeout(timerRef.current);
     setPrimary(spec.workflow.primaryOptions[0].id);
     setSecondary(spec.workflow.secondaryOptions[0].id);
+    setAccess("later");
     setStatus(0);
   };
 
@@ -234,6 +302,8 @@ export function ProgrammaticConceptPage({ projectId }: { projectId: Programmatic
     state: interactionText.state,
     demo: "הדגמה בלבד · לא נשמר ולא נשלח מידע",
     complete: "הפעולה הושלמה",
+    edit: "עריכת הבחירה",
+    reconnect: "החזירו חיבור וסנכרנו",
     capability: "יכולת מערכת",
     next: "הפרויקט הבא",
     contact: "ספרו לי מה צריך לבנות",
@@ -247,6 +317,8 @@ export function ProgrammaticConceptPage({ projectId }: { projectId: Programmatic
     state: interactionText.state,
     demo: "Demonstration only · no information is stored or sent",
     complete: "Action complete",
+    edit: "Edit selection",
+    reconnect: "Restore connection and sync",
     capability: "System capability",
     next: "Next project",
     contact: "Tell me what you need to build",
@@ -309,9 +381,22 @@ export function ProgrammaticConceptPage({ projectId }: { projectId: Programmatic
               <span>{text.refine}</span>
               <ChoiceRail id={`${projectId}-secondary`} label={text.refine} options={spec.workflow.secondaryOptions} value={secondary} onChange={selectSecondary} />
             </section>
+            {projectId === "event" ? (
+              <section>
+                <span>{language === "he" ? "מה יקל על ההשתתפות? · אופציונלי" : "What would make attendance easier? · Optional"}</span>
+                <div className={styles.accessChoices} role="radiogroup" aria-label={language === "he" ? "העדפת נגישות" : "Accessibility preference"}>
+                  {[
+                    { id: "later", he: "אחליט בהמשך", en: "Tell you later" },
+                    { id: "step-free", he: "מסלול ללא מדרגות", en: "Step-free route" },
+                    { id: "captions", he: "כתוביות / תרגום", en: "Captions / interpreter" },
+                    { id: "companion", he: "כרטיס מלווה", en: "Companion pass" },
+                  ].map((item) => <button type="button" role="radio" aria-checked={access === item.id} onClick={() => { setAccess(item.id); setStatus(0); }} key={item.id}>{item[language]}</button>)}
+                </div>
+              </section>
+            ) : null}
           </div>
 
-          <article className={styles.livePanel} id={`${projectId}-primary-panel`} role="tabpanel" aria-live="polite">
+          <article className={styles.livePanel} id={`${projectId}-decision-summary`} role="region" aria-label={text.state} aria-live="polite">
             <span>LIVE / LOCAL DEMO</span>
             <ProductVisual projectId={projectId} primary={primary} secondary={secondary} state={status} />
             <dl>
@@ -319,9 +404,12 @@ export function ProgrammaticConceptPage({ projectId }: { projectId: Programmatic
               <div><dt>{text.refine}</dt><dd>{selectedSecondary.label[language]}</dd></div>
               <div><dt>{text.state}</dt><dd>{currentState.label[language]}</dd></div>
             </dl>
+            <DecisionContext projectId={projectId} primary={selectedPrimary} secondary={selectedSecondary} status={status} access={access} />
             {status === 2 ? <p className={styles.complete} role="status"><b>✓</b><span><strong>{text.complete}</strong>{spec.workflow.completion[language]}</span></p> : null}
             <div className={styles.liveActions}>
               <button type="button" onClick={runDemo} disabled={status === 1}>{status === 1 ? currentState.label[language] : spec.workflow.action[language]}</button>
+              {projectId === "mobile-app" && status === 1 && secondary !== "online" ? <button type="button" onClick={restoreConnection}>{text.reconnect}</button> : null}
+              {status === 2 ? <button type="button" onClick={() => setStatus(0)}>{text.edit}</button> : null}
               <button type="button" onClick={reset}>{spec.workflow.reset[language]}</button>
             </div>
             <small>{text.demo}</small>

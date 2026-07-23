@@ -207,7 +207,7 @@ const fashionLooks = {
 function FashionEdit() {
   const { language } = useLanguage();
   const [need, setNeed] = useState("work");
-  const [size, setSize] = useState("M");
+  const [size, setSize] = useState("");
   const [tone, setTone] = useState("cobalt");
   const [complete, setComplete] = useState(false);
   const [progress, setProgress] = useState(1);
@@ -216,8 +216,44 @@ function FashionEdit() {
     <section className="fashion-edit" id="edit" aria-labelledby="fashion-edit-heading">
       <div className="expansion-section-heading"><span>WARDROBE EDIT / LIVE DEMO</span><h2 id="fashion-edit-heading">{language === "he" ? "לא גוללים קולקציה. בוחרים מה היום צריך לעשות." : "Don’t scroll a collection. Choose what today needs to do."}</h2><p>{language === "he" ? "הקשר ומידה מצמצמים את החנות לפריט אחד עם סיבה ברורה להיות בארון." : "Context and size narrow the store to one item with a clear reason to belong."}</p></div>
       <ExperienceProgress current={progress} labels={[{ he: "בוחרים רגע", en: "Choose a moment" }, { he: "מתאימים מידה", en: "Match a size" }, { he: "בודקים פריט", en: "Review the item" }]} />
-      <div className="fashion-edit-grid"><div className="fashion-edit-controls"><span className="expansion-field-label">01 / {language === "he" ? "לאיזה רגע?" : "For which moment?"}</span><ChoiceTabs id="fashion-need" label={language === "he" ? "בחירת שימוש" : "Choose use"} items={fashionNeeds} value={need} onChange={(next) => { setNeed(next); setComplete(false); setProgress((value) => Math.max(value, 2)); }} /><span className="expansion-field-label">02 / {language === "he" ? "מידה" : "Size"}</span><div className="fashion-sizes" role="group" aria-label={language === "he" ? "בחירת מידה" : "Choose size"}>{["S", "M", "L", "XL"].map((item) => <button type="button" aria-pressed={size === item} onClick={() => { setSize(item); setComplete(false); setProgress((value) => Math.max(value, 3)); }} key={item}>{item}</button>)}</div><span className="expansion-field-label">03 / {language === "he" ? "גוון" : "Tone"}</span><div className="fashion-swatches" role="radiogroup" aria-label={language === "he" ? "בחירת גוון" : "Choose tone"}>{["cobalt", "ink", "sand"].map((item) => <button type="button" role="radio" aria-checked={tone === item} aria-label={item} data-tone={item} onClick={() => { setTone(item); setComplete(false); setProgress((value) => Math.max(value, 3)); }} key={item}><span /></button>)}</div></div><article className="fashion-look" data-tone={tone} id="fashion-need-panel" role="tabpanel" aria-live="polite"><div className="fashion-image-stage"><img src="/media/portfolio-fashion.webp" alt="" /><b aria-hidden="true">{String(["work", "weekend", "event"].indexOf(need) + 1).padStart(2, "0")}</b><span>{tone.toUpperCase()}</span></div><div><span>EDIT / {size}</span><strong>{look[0]}</strong><p>{look[1]}</p><div className="fashion-fit-note"><b>{language === "he" ? "התאמה" : "Fit"}</b><span>{size === "S" ? (language === "he" ? "קרוב לגוף" : "Close fit") : size === "XL" ? (language === "he" ? "נפח רך" : "Relaxed volume") : (language === "he" ? "קו מאוזן" : "Balanced line")}</span></div><b>{look[2]}</b><button type="button" disabled={complete} onClick={() => { setComplete(true); setProgress(4); }}>{complete ? (language === "he" ? "הפריט נוסף בהדגמה" : "Demo item added") : (language === "he" ? "מוסיפים לבחירה" : "Add to selection")}</button><small role="status">{language === "he" ? "הדגמת UX בלבד · לא מתבצעת רכישה ולא נשמרת מידה" : "UX demonstration only · no purchase is made and size is not stored"}</small></div></article></div>
-      <DemoConfirmation active={complete} title={language === "he" ? "הפריט, המידה והמחיר מסוכמים במקום אחד." : "Item, size and price are summarized in one place."} body={language === "he" ? "כך חנות יכולה לתת ביטחון בלי לחץ, ספירה לאחור או מחסור מדומה." : "A store can create confidence without pressure, countdowns or fake scarcity."} resetLabel={language === "he" ? "ערכו בחירה חדשה" : "Create another edit"} onReset={() => { setComplete(false); setProgress(1); }} />
+      <div className="fashion-edit-grid">
+        <div className="fashion-edit-controls">
+          <span className="expansion-field-label">01 / {language === "he" ? "לאיזה רגע?" : "For which moment?"}</span>
+          <ChoiceTabs id="fashion-need" label={language === "he" ? "בחירת שימוש" : "Choose use"} items={fashionNeeds} value={need} onChange={(next) => { setNeed(next); setComplete(false); setProgress((value) => Math.max(value, 2)); }} />
+          <span className="expansion-field-label">02 / {language === "he" ? "מידה" : "Size"}</span>
+          <div className="fashion-sizes" role="group" aria-label={language === "he" ? "בחירת מידה" : "Choose size"}>
+            {["S", "M", "L", "XL"].map((item) => <button type="button" aria-pressed={size === item} onClick={() => { setSize(item); setComplete(false); setProgress((value) => Math.max(value, 3)); }} key={item}>{item}</button>)}
+          </div>
+          <details className="fashion-size-guide">
+            <summary>{language === "he" ? "איך בוחרים מידה?" : "How do I choose a size?"}</summary>
+            <p>{language === "he" ? "גזרה ישרה ונינוחה. הדוגמן לובש M. בחרו לפי היקף חזה, לא כדי לשנות את אופי הגזרה." : "A relaxed straight cut. The model wears M. Choose by chest measurement, not to change the intended silhouette."}</p>
+          </details>
+          <span className="expansion-field-label">03 / {language === "he" ? "גוון" : "Tone"}</span>
+          <div className="fashion-swatches" role="radiogroup" aria-label={language === "he" ? "בחירת גוון" : "Choose tone"}>
+            {["cobalt", "ink", "sand"].map((item) => <button type="button" role="radio" aria-checked={tone === item} aria-label={item} data-tone={item} onClick={() => { setTone(item); setComplete(false); setProgress((value) => Math.max(value, 3)); }} key={item}><span /></button>)}
+          </div>
+        </div>
+        <article className="fashion-look" data-tone={tone} id="fashion-need-panel" role="tabpanel" aria-live="polite">
+          <div className="fashion-image-stage">
+            <img src="/media/portfolio-fashion-on-body.webp" alt={language === "he" ? "דוגמן לובש ז׳קט צמר קובלט מעל סריג בהיר" : "Model wearing a cobalt wool jacket over an ivory knit"} />
+            <b aria-hidden="true">{String(["work", "weekend", "event"].indexOf(need) + 1).padStart(2, "0")}</b>
+            <span>{tone.toUpperCase()}</span>
+          </div>
+          <div>
+            <span>EDIT / {size || "—"}</span>
+            <strong>{look[0]}</strong>
+            <p>{look[1]}</p>
+            <div className="fashion-fit-note"><b>{language === "he" ? "התאמה" : "Fit"}</b><span>{language === "he" ? "גזרה ישרה ונינוחה · הדוגמן לובש M" : "Relaxed straight cut · model wears M"}</span></div>
+            <b>{look[2]}</b>
+            <div className="fashion-decision-reassurance">{language === "he" ? "החלפת מידה ללא עלות · משלוח תוך יומיים · החזרה תוך 14 יום" : "Free size exchange · dispatch in 2 days · 14-day return"}</div>
+            <button type="button" disabled={complete || !size} onClick={() => { setComplete(true); setProgress(4); }}>
+              {complete ? (language === "he" ? "הפריט נוסף בהדגמה" : "Demo item added") : !size ? (language === "he" ? "בחרו מידה כדי להמשיך" : "Choose a size to continue") : (language === "he" ? `הוסיפו ${size} לבחירה` : `Add size ${size} to selection`)}
+            </button>
+            <small role="status">{language === "he" ? "הדגמת UX בלבד · לא מתבצעת רכישה ולא נשמרת מידה" : "UX demonstration only · no purchase is made and size is not stored"}</small>
+          </div>
+        </article>
+      </div>
+      <DemoConfirmation active={complete} title={language === "he" ? "הפריט, המידה והמחיר מסוכמים במקום אחד." : "Item, size and price are summarized in one place."} body={language === "he" ? "כך חנות יכולה לתת ביטחון בלי לחץ, ספירה לאחור או מחסור מדומה." : "A store can create confidence without pressure, countdowns or fake scarcity."} resetLabel={language === "he" ? "ערכו בחירה חדשה" : "Create another edit"} onReset={() => { setComplete(false); setSize(""); setProgress(1); }} />
     </section>
   );
 }

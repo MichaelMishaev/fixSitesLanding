@@ -57,7 +57,8 @@ html[dir="ltr"] .concept-footer-cta a { flex-direction: row; }
 .dental-actions a { min-height: 56px; padding: 0 23px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--dental-ink); border-radius: 999px; font-size: 14px; font-weight: 900; }
 .dental-actions a:first-child { background: var(--dental-ink); color: white; }
 .dental-media { position: relative; min-height: 690px; overflow: hidden; border-radius: 46% 46% 28px 28px; background: #bcd8cc url('/media/portfolio-dental-poster.webp') center / cover no-repeat; box-shadow: 0 36px 90px rgba(21,52,45,.18); }
-.dental-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(.72) contrast(.94) brightness(1.05); }
+.dental-media video,
+.dental-media > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 52% 60%; filter: saturate(.82) contrast(.96) brightness(1.03); }
 .dental-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg,rgba(15,47,40,.26),transparent 46%); }
 .dental-orbit { position: absolute; z-index: 2; top: 48%; left: 48%; width: 68%; aspect-ratio: 1; border: 1px solid rgba(255,255,255,.48); border-radius: 50%; animation: dental-orbit 14s linear infinite; }
 .dental-orbit::before, .dental-orbit::after { content: ""; position: absolute; width: 13px; height: 13px; border-radius: 50%; background: #eaff85; box-shadow: 0 0 24px rgba(234,255,133,.8); }
