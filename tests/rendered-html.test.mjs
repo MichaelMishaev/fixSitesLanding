@@ -366,6 +366,36 @@ test("ships lightweight Higgsfield motion only for the three additional portfoli
   }
 });
 
+test("gives every portfolio concept a large interactive story and direct project deck", async () => {
+  const [experience, styles, dental, restaurant, architecture, expansion, additional, layout] = await Promise.all([
+    source("app/portfolio/PortfolioExperienceLayer.tsx"),
+    source("app/portfolio/experience-layer.css"),
+    source("app/portfolio/dental/page.tsx"),
+    source("app/portfolio/restaurant/page.tsx"),
+    source("app/portfolio/architecture/page.tsx"),
+    source("app/portfolio/ExpansionConcepts.tsx"),
+    source("app/portfolio/AdditionalConcepts.tsx"),
+    source("app/portfolio/layout.tsx"),
+  ]);
+
+  for (const id of ["dental", "restaurant", "architecture", "wellness", "skincare", "advisory", "hotel", "fashion", "real-estate"]) {
+    assert.match(experience, new RegExp(`${id.replace("-", "\\-")}:|projectId="${id}"|"${id}":`));
+    assert.match(`${dental}${restaurant}${architecture}${expansion}${additional}`, new RegExp(`projectId="${id}"`));
+  }
+  assert.match(experience, /role="tablist"/);
+  assert.match(experience, /role="tabpanel"/);
+  assert.match(experience, /aria-selected=\{active === index\}/);
+  assert.match(experience, /portfolioCatalog\.map/);
+  assert.match(experience, /href=\{`\/portfolio\/\$\{item\.id\}`\}/);
+  assert.match(experience, /motionByProject/);
+  assert.match(styles, /\.portfolio-experience-stage/);
+  assert.match(styles, /\.portfolio-project-deck nav/);
+  assert.match(styles, /prefers-reduced-motion: reduce/);
+  assert.match(styles, /@media \(max-width: 600px\)/);
+  assert.match(layout, /experience-layer\.css/);
+  assert.doesNotMatch(`${dental}${restaurant}${architecture}`, /<Link href="\/">\{t\("חזרה לתיק העבודות"\)\}/);
+});
+
 test("ships clear, optimized project imagery for restaurant and architecture explorers", async () => {
   const assets = [
     "public/media/restaurant-tomato.webp",

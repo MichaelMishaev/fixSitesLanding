@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { LanguageSwitcher, useLanguage } from "../../i18n";
 import { ArchitectureInquiryDemo, ArchitectureProjectExplorer, ConceptJourneyNav } from "../ConceptExplorers";
+import { PortfolioExperienceLayer } from "../PortfolioExperienceLayer";
 
 export default function ArchitectureConceptPage() {
   const { language, direction, t } = useLanguage();
@@ -10,7 +11,7 @@ export default function ArchitectureConceptPage() {
   return (
     <main className="concept-page architecture-page" dir={direction}>
       <div className="concept-progress" aria-hidden="true" />
-      <aside className="concept-demo-bar" aria-label={t("הודעת דף קונספט")}><span><strong>{t("דף קונספט")}</strong> · {t("המחשה לתיק עבודות, לא אתר לקוח")}</span><div className="concept-demo-actions"><LanguageSwitcher /><Link href="/">{t("חזרה לתיק העבודות")}</Link><Link href="/#contact">{t("רוצים דף כזה?")}</Link></div></aside>
+      <aside className="concept-demo-bar" aria-label={t("הודעת דף קונספט")}><span><strong>{t("דף קונספט")}</strong> · {t("המחשה לתיק עבודות, לא אתר לקוח")}</span><div className="concept-demo-actions"><LanguageSwitcher /><Link href="/portfolio">{t("חזרה לתיק העבודות")}</Link><Link href="/#contact">{t("רוצים דף כזה?")}</Link></div></aside>
       <section className="arch-hero" id="top"><aside className="arch-index"><span>STUDIO KAV / TLV</span><span>2026</span></aside><div className="arch-stage"><video className="arch-film" autoPlay muted loop playsInline preload="metadata" poster="/media/portfolio-architecture-poster.webp" aria-hidden="true"><source src="/media/portfolio-architecture.mp4" type="video/mp4" /></video><header className="arch-nav"><strong>KAV / {t("אדריכלות")}</strong><nav aria-label={t("ניווט סטודיו")}><a href="#projects">{t("פרויקטים")}</a><a href="#method">{t("תהליך")}</a><a href="#contact">{t("יצירת קשר")}</a></nav></header><div className="arch-copy"><span>{t("מרחבים פרטיים ומסחריים · תכנון מלא")}</span><h1>{t("פחות רעש.")}<br /><i>{t("יותר מרחב.")}</i></h1><p>{t("אנחנו מתכננים בתים, חללי עבודה ומבני אירוח דרך אור, חומר ותנועה — מהרעיון הראשון ועד הפרט האחרון.")}</p><a className="arch-cta" href="#contact">{t("מתאמים שיחת פרויקט")} <span>{language === "he" ? "←" : "→"}</span></a></div><div className="arch-scanner" /></div></section>
       <ConceptJourneyNav
         className="arch-journey-nav"
@@ -40,6 +41,7 @@ export default function ArchitectureConceptPage() {
       </section>
       <section className="arch-fit" aria-labelledby="arch-fit-heading"><div><span>IS KAV A FIT?</span><h2 id="arch-fit-heading">{t("התאמה טובה מתחילה")}<br />{t("בציפיות ברורות.")}</h2></div><div className="arch-fit-columns"><article><strong>{t("מתאים לפרויקט שצריך")}</strong><ul><li>{t("תכנון מלא ולא רק שפה חזותית")}</li><li>{t("החלטות מבוססות חלופות")}</li><li>{t("תיאום בין בעלי מקצוע")}</li><li>{t("ליווי מהרעיון ועד הביצוע")}</li></ul></article><article><strong>{t("פחות מתאים כשמחפשים")}</strong><ul><li>{t("פתרון מיידי ללא שלב מחקר")}</li><li>{t("העתקה של פרויקט קיים")}</li><li>{t("החלטות ללא מסגרת תקציב")}</li><li>{t("תכנון חלקי ללא תיאום")}</li></ul></article></div></section>
       <ArchitectureInquiryDemo />
+      <PortfolioExperienceLayer projectId="architecture" />
       <section className="concept-footer-cta" id="concept-contact"><h2>{t("זהו דף קונספט. רוצים תיק עבודות שמייצר פניות?")}</h2><Link href="/#contact">{t("בואו נבנה את הדף שלכם ←")}</Link></section>
     </main>
   );

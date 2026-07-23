@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { LanguageSwitcher, useLanguage } from "../i18n";
+import { PortfolioExperienceLayer } from "./PortfolioExperienceLayer";
 
 type Language = "he" | "en";
 type Localized = Record<Language, string>;
@@ -165,6 +166,7 @@ export function WellnessConceptPage() {
       <section className="wellness-method" id="method"><div><span>01</span><h2>{language === "he" ? "פחות רעש. יותר הקשבה." : "Less noise. More attention."}</h2></div><ol><li><strong>{language === "he" ? "מתחילים במטרה" : "Start with a goal"}</strong><p>{language === "he" ? "לא בשם של שיעור שלא מכירים." : "Not with an unfamiliar class name."}</p></li><li><strong>{language === "he" ? "רואים התאמה" : "See the fit"}</strong><p>{language === "he" ? "רמה, קצב וגודל קבוצה לפני שנרשמים." : "Level, pace and group size before booking."}</p></li><li><strong>{language === "he" ? "שומרים מקום" : "Reserve a place"}</strong><p>{language === "he" ? "פעולה אחת, בלי להסתבך בלוח מלא." : "One action without searching a crowded timetable."}</p></li></ol></section>
       <WellnessFinder />
       <section className="expansion-steps" id="visit"><span>FIRST VISIT / 60 MIN</span><h2>{language === "he" ? "כבר מהרגע הראשון יודעים למה לצפות." : "Know what to expect from the first moment."}</h2><div><article><b>01</b><h3>{language === "he" ? "שיחת היכרות" : "Quick introduction"}</h3><p>{language === "he" ? "מטרות, מגבלות ומה חשוב להרגיש בסוף." : "Goals, constraints and how you want to feel."}</p></article><article><b>02</b><h3>{language === "he" ? "היכרות עם הציוד" : "Meet the equipment"}</h3><p>{language === "he" ? "הסבר קצר לפני שמתחילים לזוז." : "A clear explanation before movement begins."}</p></article><article><b>03</b><h3>{language === "he" ? "המלצה להמשך" : "A plan for next time"}</h3><p>{language === "he" ? "שיעור וקצב שמתאימים לנקודת הפתיחה." : "A class and pace matched to your starting point."}</p></article></div></section>
+      <PortfolioExperienceLayer projectId="wellness" />
       <ConceptFooter language={language} nextHref="/portfolio/skincare" nextTitle="VELA Skin" />
     </ConceptShell>
   );
@@ -215,6 +217,7 @@ export function SkincareConceptPage() {
       <section className="skin-principles" id="principles"><span>SKINCARE / EDITED</span><h2>{language === "he" ? "כל מוצר צריך להסביר למה הוא כאן." : "Every product should explain why it is here."}</h2><div><article><b>01</b><strong>{language === "he" ? "צורך לפני מוצר" : "Concern before product"}</strong><p>{language === "he" ? "מתחילים במה שמרגישים, לא בשם של רכיב." : "Start with how skin feels, not an ingredient name."}</p></article><article><b>02</b><strong>{language === "he" ? "שגרה לפני סל" : "Routine before cart"}</strong><p>{language === "he" ? "מבינים סדר ושימוש לפני שמוסיפים." : "Understand order and use before adding anything."}</p></article><article><b>03</b><strong>{language === "he" ? "פחות החלטות" : "Fewer decisions"}</strong><p>{language === "he" ? "המלצה אחת ברורה במקום עשרים כרטיסים." : "One clear recommendation instead of twenty cards."}</p></article></div></section>
       <RoutineBuilder />
       <section className="skin-proof" id="proof"><div><span>FORMULA / TRANSPARENCY</span><h2>{language === "he" ? "יודעים מה בפנים. מבינים מה עושים." : "Know what is inside. Understand what to do."}</h2></div><div><details open><summary>{language === "he" ? "איך משתמשים?" : "How do I use it?"}</summary><p>{language === "he" ? "סדר קצר וברור, כמות מומלצת ומתי לעצור אם העור מגיב." : "A short order, recommended amount and when to pause if skin reacts."}</p></details><details><summary>{language === "he" ? "למי זה מתאים?" : "Who is it for?"}</summary><p>{language === "he" ? "סימנים פשוטים להבנה לצד הסתייגויות ברורות." : "Simple fit signals alongside clear limitations."}</p></details><details><summary>{language === "he" ? "מה לא צריך לשלב?" : "What should not be combined?"}</summary><p>{language === "he" ? "מידע שימושי מופיע לפני ההוספה לשגרה, לא אחרי התשלום." : "Useful guidance appears before adding the routine, not after checkout."}</p></details></div></section>
+      <PortfolioExperienceLayer projectId="skincare" />
       <ConceptFooter language={language} nextHref="/portfolio/advisory" nextTitle="NORTH Advisory" />
     </ConceptShell>
   );
@@ -263,6 +266,7 @@ export function AdvisoryConceptPage() {
       <section className="advisory-principles" id="principles"><div><span>01 / ORIENT</span><h2>{language === "he" ? "מורכבות לא צריכה להרגיש כמו ערפל." : "Complexity should not feel like fog."}</h2></div><div><article><b>{language === "he" ? "ממפים" : "Map"}</b><p>{language === "he" ? "מה קרה, מה דחוף ומה עדיין לא ברור." : "What happened, what is urgent and what remains unclear."}</p></article><article><b>{language === "he" ? "מפרידים" : "Separate"}</b><p>{language === "he" ? "עובדות, הנחות והחלטות שלא צריך לקבל עדיין." : "Facts, assumptions and decisions that can wait."}</p></article><article><b>{language === "he" ? "מתקדמים" : "Move"}</b><p>{language === "he" ? "לצעד אחד ברור עם מסגרת וציפיות." : "To one clear next step with scope and expectations."}</p></article></div></section>
       <AdvisoryPlanner />
       <section className="expansion-steps advisory-process" id="process"><span>PROCESS / THREE MOMENTS</span><h2>{language === "he" ? "יודעים מה קורה לפני, במהלך ואחרי." : "Know what happens before, during and after."}</h2><div><article><b>01</b><h3>{language === "he" ? "לפני השיחה" : "Before the call"}</h3><p>{language === "he" ? "מקבלים רשימה קצרה של מה להכין ומה לא לשלוח." : "Receive a short list of what to prepare and what not to send."}</p></article><article><b>02</b><h3>{language === "he" ? "במהלך השיחה" : "During the call"}</h3><p>{language === "he" ? "מגדירים שאלה מרכזית וממפים אפשרויות." : "Define the central question and map the options."}</p></article><article><b>03</b><h3>{language === "he" ? "אחרי השיחה" : "After the call"}</h3><p>{language === "he" ? "מקבלים סיכום והצעת המשך לפני כל התחייבות." : "Receive a summary and next-step scope before committing."}</p></article></div></section>
+      <PortfolioExperienceLayer projectId="advisory" />
       <ConceptFooter language={language} nextHref="/portfolio/dental" nextTitle="LUMA Dental" />
     </ConceptShell>
   );

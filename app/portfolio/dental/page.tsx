@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { LanguageSwitcher, useLanguage } from "../../i18n";
 import { ConceptJourneyNav, DentalBookingDemo, DentalPathfinder } from "../ConceptExplorers";
+import { PortfolioExperienceLayer } from "../PortfolioExperienceLayer";
 
 export default function DentalConceptPage() {
   const { language, direction, t } = useLanguage();
@@ -13,7 +14,7 @@ export default function DentalConceptPage() {
       <div className="concept-progress" aria-hidden="true" />
       <aside className="concept-demo-bar" aria-label={t("הודעת דף קונספט")}>
         <span><strong>{t("דף קונספט")}</strong> · {t("המחשה לתיק עבודות, לא אתר לקוח")}</span>
-        <div className="concept-demo-actions"><LanguageSwitcher /><Link href="/">{t("חזרה לתיק העבודות")}</Link><Link href="/#contact">{t("רוצים דף כזה?")}</Link></div>
+        <div className="concept-demo-actions"><LanguageSwitcher /><Link href="/portfolio">{t("חזרה לתיק העבודות")}</Link><Link href="/#contact">{t("רוצים דף כזה?")}</Link></div>
       </aside>
       <header className="dental-nav">
         <a className="dental-brand" href="#top"><i>{language === "he" ? "ל" : "L"}</i><span>LUMA<br />DENTAL</span></a>
@@ -87,6 +88,7 @@ export default function DentalConceptPage() {
         </div>
       </section>
       <DentalBookingDemo />
+      <PortfolioExperienceLayer projectId="dental" />
       <section className="concept-footer-cta" id="concept-contact"><h2>{t("זהו דף קונספט. רוצים חוויה כזאת לעסק שלכם?")}</h2><Link href="/#contact">{t("בואו נבנה את הדף שלכם ←").replace("←", arrow)}</Link></section>
     </main>
   );
