@@ -1,57 +1,60 @@
-# Design QA — Preserve Existing Site, Add Portfolio Pages Only
+# Design QA — VELA Skin guided routine builder
 
 ## Comparison target
 
-- Source visual truth: commit `c2baf9a` rendered from a temporary read-only checkout.
-- Source widget capture: `output/more-portfolio/baseline-widget-aligned-1440x813.png`.
-- Restored widget capture: `output/more-portfolio/current-widget-aligned-1440x813.png`.
-- Full-view widget comparison: `output/more-portfolio/baseline-vs-restored-widget.png`.
-- Source portfolio index: `output/more-portfolio/baseline-index-1280x720.png`.
-- Expanded portfolio index: `output/more-portfolio/restored-index-1280x720.png`.
-- Index comparison: `output/more-portfolio/baseline-vs-expanded-index.png`.
-- New-page mobile comparison: `output/more-portfolio/new-pages-higgsfield-mobile.png`.
-- New-page desktop evidence: `output/more-portfolio/hotel-higgsfield-1280x720.png`.
+- Selected visual direction: `/Users/michaelmishayev/.codex/generated_images/019f8448-18ab-7a92-a5d2-a660b1ee186e/call_Gfx0y4WJZYm4taYuFdZg20ja.png`.
+- Implemented desktop capture: `output/design-audit/skincare-progress/03-implementation-final-1142x624.png`.
+- Implemented mobile capture: `output/design-audit/skincare-progress/04-mobile-390x844.png`.
+- Full-view side-by-side comparison: `output/design-audit/skincare-progress/05-option3-side-by-side.jpg`.
 
-## Viewports and normalization
+## Viewport, state, and normalization
 
-- Main widget: source and implementation captured at 1440 × 813 CSS px, device scale factor 1, same `#comparison-demo` state and scroll offset. Both images are 1440 × 813 px.
-- Portfolio index: source and implementation captured at 1280 × 720 CSS px, device scale factor 1, same initial state. Both images are 1280 × 720 px.
-- New portfolio pages: desktop 1280 × 720 and mobile 390 × 844 CSS px, device scale factor 1.
+- Source: 1696 × 927 px, proportionally normalized to 1142 × 624 for direct comparison.
+- Implementation desktop: 1142 × 624 CSS px at device scale factor 1.
+- Implementation mobile: 390 × 844 CSS px at device scale factor 1.
+- Shared desktop state: Hebrew RTL, dryness selected, progress at step 1, demo bar visible.
+- The full selector is visible in the desktop comparison, so the heading, progress rail, current question, all three answers, and selected summary can be judged together without a separate crop.
 
 ## Findings
 
 - No P0, P1, or P2 visual mismatch remains.
-- The main comparison widget is pixel-identical to the locked baseline. ImageMagick absolute-error comparison returned `0` differing pixels.
-- The portfolio index preserves the baseline composition, typography, spacing, palette, motion slot, filters, and navigation. The intended visible changes are the project count (`06` → `09`) and the three added cards below the fold.
-- Existing main-page and portfolio implementation files are byte-identical to `c2baf9a`, including the original six portfolio concept pages and their journey order.
-- The three new pages use the existing portfolio shell, spacing system, type hierarchy, interaction states, disclosure language, and responsive rules.
+- The old tall list of muted rows is replaced by a compact three-step progress rail with one obvious active state.
+- The current question is now the dominant action, followed immediately by three large, descriptive answer cards.
+- The chosen answer is repeated in a live summary and paired with one blue next action, making the path and current state explicit.
+- Time-of-day controls and the purpose-built routine result remain directly below the selector, preserving the complete interactive journey.
+- Mobile uses the same hierarchy in a stacked layout with no horizontal scrolling.
 
 ## Required fidelity surfaces
 
-- Fonts and typography: unchanged on the main site and index; new pages reuse the existing families, weights, line heights, and RTL hierarchy.
-- Spacing and layout rhythm: the main widget has zero-pixel drift; the index grid and controls are unchanged; new pages have no horizontal overflow at 1280 or 390 px.
-- Colors and visual tokens: existing tokens are unchanged. New hotel, fashion, and property colors are scoped to their own page classes.
-- Image quality and asset fidelity: existing assets are untouched. New pages use optimized WebP posters and three 960 × 540 Higgsfield MP4 loops between 181 KB and 240 KB.
-- Copy and content: existing copy is unchanged. New pages use industry-specific Hebrew and English copy and explicit demo-only trust statements.
+- Typography: retained the production Hebrew font while matching the reference’s compressed display hierarchy and small technical labels.
+- Spacing: tightened the section header, progress rail, question, choices, and summary so the primary decision remains visible in a 624 px-high desktop viewport.
+- Colors: matched the reference’s warm paper surface, black ink, acid-lime active step, cobalt-blue focus/primary action, and white answer cards.
+- Controls: selected state uses a clear blue outline and descriptive supporting copy; no emoji, CSS illustration, or fake icon asset was introduced.
+- Images: the existing purpose-fit Higgsfield skincare photography remains in the routine result below the selector.
+- Copy: each step uses short Hebrew guidance, plain-language needs, and explicit demo-only purchase reassurance.
 
 ## Interaction, responsive, and accessibility checks
 
-- Portfolio index renders 9 cards with no broken images or overflow.
-- Hotel, fashion, and property hero videos load with `readyState=4` and advance during playback.
-- `prefers-reduced-motion` switches the new hero media to its static poster.
-- All three new routes render at 390 × 844 with `scrollWidth=390`, no broken images, and the fixed demo bar ending at 96 px.
-- Hotel flow verified end to end: city mood, 3 nights, 4 guests → `COURTYARD 07`; success state appears and the completed action disables.
-- Keyboard tab semantics and visible focus styles are inherited from the existing portfolio system.
-- Browser console contained only an external Grammarly extension hydration warning; no application-source errors were found.
+- Concern options are real tabs with `aria-selected`, keyboard navigation, and visible focus.
+- Choosing a concern advances the progress label from step 1 to step 2.
+- The primary “choose a time” action focuses the AM control directly.
+- Choosing PM advances the progress label to step 3 and updates the routine, price, and instructions.
+- The final review control displays the safe status “demo only — no purchase is made.”
+- English mode switches the document to `lang="en"` and `dir="ltr"` while remaining within the 390 px viewport.
+- Desktop and mobile have no page-level horizontal overflow.
+- Browser diagnostics returned no application errors.
 
 ## Comparison history
 
-1. P1 scope drift risk: the first expansion reused helpers by exporting them from the original six-page component and changed the advisory page’s next-project link.
-2. Fix: restored `app/portfolio/ExpansionConcepts.tsx` exactly to `c2baf9a`, duplicated the small shell helpers inside the new-page module, and kept all new media/styles scoped to the added routes.
-3. Post-fix evidence: locked baseline file check passed; main widget comparison returned zero differing pixels; index comparison shows only the intended count expansion.
+1. Round 1 — P1 hierarchy: the inherited selector used three oversized horizontal rows, muted future steps, and pushed the actual choice below the first viewport.
+2. Fix: introduced a compact rail, explicit active step, dominant current question, large answer cards, selected-answer summary, and direct next action.
+3. Round 2 — P1 vertical composition: the first implementation retained too much space above the question and only the tops of the answer cards were visible at 1142 × 624.
+4. Fix: reduced the desktop heading scale and gaps, tightened progress and card spacing, and aligned the `#routine` anchor so the sticky demo bar overlays the section instead of revealing the previous section.
+5. Round 3 — P1 mobile context: the earlier anchor left part of the preceding dark section above the selector.
+6. Fix: gave the routine its own mobile anchor offset and internal top clearance; the final 390 × 844 capture starts directly on the builder and contains no horizontal overflow.
 
 ## Follow-up polish
 
-- None required for this scope.
+- P3 only: the generated direction contains decorative line icons inside answer cards. The implementation intentionally uses clearer text labels and supporting descriptions so it stays consistent with the existing site’s accessible component language.
 
 final result: passed

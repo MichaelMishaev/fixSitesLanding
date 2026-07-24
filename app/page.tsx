@@ -10,7 +10,11 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { LanguageSwitcher, useLanguage } from "./i18n";
-import { portfolioCatalog } from "./portfolio/portfolioCatalog";
+import {
+  portfolioCatalog,
+  type PortfolioCatalogItem,
+  type PortfolioProjectId,
+} from "./portfolio/portfolioCatalog";
 import { ProjectIntake } from "../features/intake/ProjectIntake";
 
 const MIN_REVEAL = 0;
@@ -521,170 +525,212 @@ function LiveSiteScan() {
   );
 }
 
-const portfolioConcepts = [
+type PortfolioGoalId = "leads" | "commerce" | "systems" | "automation" | "all";
+
+type PortfolioGoal = {
+  id: PortfolioGoalId;
+  label: { he: string; en: string };
+  resultLabel: { he: string; en: string };
+  outcome: { he: string; en: string };
+  projectIds: PortfolioProjectId[];
+};
+
+const portfolioGoals: PortfolioGoal[] = [
   {
-    id: "dental",
-    index: "01",
-    title: "LUMA Dental",
-    category: "מרפאת שיניים בוטיק",
-    description: "חוויה רגועה ובהירה שמפחיתה חשש ומובילה לקביעת בדיקת התאמה.",
-    video: "/media/portfolio-dental.mp4",
-    poster: "/media/portfolio-dental-poster.webp",
-    objective: "להפוך חשש לצעד ראשון רגוע",
-    flow: "צורך → הסבר → בדיקה",
-    built: ["בחירת מטרת פגישה", "מסלול ביקור ראשון", "תשובות לפני התחייבות"],
-    accent: "#c9f1df",
-    ink: "#15342d",
-    surface: "#eef7f1",
+    id: "leads",
+    label: { he: "אתר שמביא פניות", en: "Lead-generating website" },
+    resultLabel: { he: "לאתר שמביא פניות", en: "for generating enquiries" },
+    outcome: { he: "להפוך עניין לפנייה ברורה ואמינה", en: "Turn interest into a clear, credible enquiry" },
+    projectIds: ["hotel", "wellness", "architecture", "advisory"],
   },
   {
-    id: "restaurant",
-    index: "02",
-    title: "NURA",
-    category: "מסעדת שף ים־תיכונית",
-    description: "סיפור קולינרי קולנועי שמוביל מהאווירה אל שמירת שולחן.",
-    video: "/media/portfolio-restaurant.mp4",
-    poster: "/media/portfolio-restaurant-poster.webp",
-    objective: "להפוך תיאבון להזמנה ברורה",
-    flow: "אווירה → תפריט → שולחן",
-    built: ["תפריט אינטראקטיבי", "קצב הערב", "מסלול הזמנה קצר"],
-    accent: "#ff6b35",
-    ink: "#4d1018",
-    surface: "#f3ead6",
+    id: "commerce",
+    label: { he: "מכירות והזמנות", en: "Sales and bookings" },
+    resultLabel: { he: "למכירות והזמנות", en: "for sales and bookings" },
+    outcome: { he: "לקצר את הדרך מבחירה להזמנה", en: "Shorten the path from choice to order" },
+    projectIds: ["skincare", "restaurant", "fashion", "b2b"],
   },
   {
-    id: "architecture",
-    index: "03",
-    title: "KAV Architecture",
-    category: "סטודיו לאדריכלות",
-    description: "מערכת מונוכרומטית מדויקת שהופכת פרויקטים מורכבים למסלול פנייה ברור.",
-    video: "/media/portfolio-architecture.mp4",
-    poster: "/media/portfolio-architecture-poster.webp",
-    objective: "להפוך מורכבות להתאמה מקצועית",
-    flow: "פרויקט → החלטות → פנייה",
-    built: ["סייר פרויקטים", "מקרה בוחן", "בדיקת התאמה"],
-    accent: "#ff4d2e",
-    ink: "#101010",
-    surface: "#e8e5de",
+    id: "systems",
+    label: { he: "מערכת פנימית", en: "Internal system" },
+    resultLabel: { he: "למערכת פנימית", en: "for an internal system" },
+    outcome: { he: "להפוך עבודה מפוזרת לכלי אחד ברור", en: "Turn scattered work into one clear tool" },
+    projectIds: ["saas", "education", "real-estate", "marketplace"],
+  },
+  {
+    id: "automation",
+    label: { he: "אוטומציה", en: "Automation" },
+    resultLabel: { he: "לאוטומציה ותהליכים", en: "for automation and workflows" },
+    outcome: { he: "לחבר שלבים ידניים לתהליך רציף", en: "Connect manual steps into one continuous workflow" },
+    projectIds: ["saas", "local-service", "event", "mobile-app"],
+  },
+  {
+    id: "all",
+    label: { he: "הכל", en: "All" },
+    resultLabel: { he: "להיכרות עם רוחב העבודה", en: "for exploring the range of work" },
+    outcome: { he: "לראות אתרים, מסחר ומערכות באותה גלריה", en: "See websites, commerce and systems in one gallery" },
+    projectIds: ["hotel", "saas", "skincare", "architecture"],
   },
 ];
 
-function PortfolioConcepts() {
+function PortfolioConcepts({ onVisibilityChange }: { onVisibilityChange?: (visible: boolean) => void }) {
   const { language, t } = useLanguage();
-  const [activeConcept, setActiveConcept] = useState(0);
-  const concept = portfolioConcepts[activeConcept];
+  const sectionRef = useRef<HTMLElement>(null);
+  const [activeGoal, setActiveGoal] = useState<PortfolioGoalId>("leads");
+  const selectedGoal = portfolioGoals.find((goal) => goal.id === activeGoal) ?? portfolioGoals[0];
+  const projects = selectedGoal.projectIds
+    .map((id) => portfolioCatalog.find((item) => item.id === id))
+    .filter((item): item is PortfolioCatalogItem => Boolean(item));
+  const [recommended, ...alternatives] = projects;
   const selectByKey = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
     let next = index;
     const forwardKey = language === "he" ? "ArrowLeft" : "ArrowRight";
     const backKey = language === "he" ? "ArrowRight" : "ArrowLeft";
-    if (event.key === forwardKey) next = (index + 1) % portfolioConcepts.length;
-    else if (event.key === backKey) next = (index - 1 + portfolioConcepts.length) % portfolioConcepts.length;
+    if (event.key === forwardKey) next = (index + 1) % portfolioGoals.length;
+    else if (event.key === backKey) next = (index - 1 + portfolioGoals.length) % portfolioGoals.length;
     else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = portfolioConcepts.length - 1;
+    else if (event.key === "End") next = portfolioGoals.length - 1;
     else return;
     event.preventDefault();
-    setActiveConcept(next);
-    document.getElementById(`portfolio-tab-${next}`)?.focus();
+    setActiveGoal(portfolioGoals[next].id);
+    document.getElementById(`portfolio-goal-${portfolioGoals[next].id}`)?.focus();
   };
-  const theme = {
-    "--portfolio-accent": concept.accent,
-    "--portfolio-ink": concept.ink,
-    "--portfolio-surface": concept.surface,
-  } as CSSProperties;
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || !onVisibilityChange) return;
+    const observer = new IntersectionObserver(([entry]) => onVisibilityChange(entry.isIntersecting), {
+      rootMargin: "-8% 0px -8%",
+      threshold: 0.08,
+    });
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [onVisibilityChange]);
+  const copy = language === "he"
+    ? {
+        eyebrow: "פרויקטים נבחרים",
+        title: "מה אתם רוצים לשפר?",
+        intro: "בחרו את המטרה המרכזית שלכם והגלריה תציג את הפרויקטים הרלוונטיים ביותר.",
+        goalsLabel: "בחירת מטרה להצגת פרויקטים",
+        selected: "נבחר",
+        matching: "הכי מתאים",
+        projectCount: "פרויקטים",
+        change: "שנו מטרה",
+        alternatives: "פרויקטים נוספים שמתאימים למטרה",
+        clientGoal: "מטרת הלקוח",
+        changed: "מה השתנה",
+        open: "לצפייה בפרויקט",
+        all: `לא מצאתם התאמה? לכל ${portfolioCatalog.length} הפרויקטים`,
+        allNote: "כל האתרים, המוצרים והמערכות במקום אחד",
+      }
+    : {
+        eyebrow: "Selected projects",
+        title: "What do you want to improve?",
+        intro: "Choose your primary goal and the gallery will surface the most relevant projects.",
+        goalsLabel: "Choose a goal to filter projects",
+        selected: "Selected",
+        matching: "Best matches",
+        projectCount: "projects",
+        change: "Change goal",
+        alternatives: "More projects for this goal",
+        clientGoal: "Client goal",
+        changed: "What changed",
+        open: "View project",
+        all: `Still looking? Explore all ${portfolioCatalog.length} projects`,
+        allNote: "Websites, products and systems in one place",
+      };
 
   return (
-    <section className={`portfolio-section portfolio-theme-${concept.id}`} id="portfolio" aria-labelledby="portfolio-heading" style={theme}>
+    <section ref={sectionRef} className="portfolio-section" id="portfolio" aria-labelledby="portfolio-heading">
       <div className="portfolio-heading">
-        <div><p className="eyebrow">{t("תיק עבודות · חוויות אינטראקטיביות")}</p><h2 id="portfolio-heading">{t("לא אותה תבנית.")}<br />{t("החלטה אחרת לכל עסק.")}</h2></div>
-        <div className="portfolio-heading-note">
-          <strong>{t("בחרו עסק וגלו את ההיגיון שמאחורי העיצוב.")}</strong>
-          <p>{t("כל קונספט משנה צבע, קצב, תוכן ופעולה מרכזית לפי השאלה שהלקוח צריך לפתור.")}</p>
-          <a
-            className="portfolio-all-link"
-            href="/portfolio"
-            aria-label={language === "he" ? `לצפייה בכל ${portfolioCatalog.length} דפי תיק העבודות האינטראקטיביים` : `Explore all ${portfolioCatalog.length} interactive portfolio pages`}
-          >
-            <span className="portfolio-all-link-count" aria-hidden="true">{String(portfolioCatalog.length).padStart(2, "0")}</span>
-            <span className="portfolio-all-link-copy">
-              <span>{language === "he" ? `לצפייה בכל ${portfolioCatalog.length} הדפים האינטראקטיביים` : `Explore all ${portfolioCatalog.length} interactive pages`}</span>
-              <small>{language === "he" ? "אתרים · מוצרים · מסחר · מערכות" : "Websites · products · commerce · systems"}</small>
-            </span>
-            <i aria-hidden="true">↗</i>
-          </a>
-        </div>
+        <p className="eyebrow">{copy.eyebrow}</p>
+        <h2 id="portfolio-heading">{copy.title}</h2>
+        <p>{copy.intro}</p>
       </div>
-      <nav className="portfolio-directory" aria-label={language === "he" ? `כל ${portfolioCatalog.length} דפי תיק העבודות` : `All ${portfolioCatalog.length} portfolio pages`}>
-        {portfolioCatalog.map((item) => {
-          const localized = item.copy[language];
-          return (
-            <a
-              className="portfolio-directory-card"
-              href={`/portfolio/${item.id}`}
-              style={{ "--directory-accent": item.accent } as CSSProperties}
-              key={item.id}
-            >
-              <span className="portfolio-directory-thumb">
-                <img src={item.image} alt="" loading="lazy" decoding="async" aria-hidden="true" />
-              </span>
-              <span className="portfolio-directory-copy">
-                <small>{item.index} · {localized.category}</small>
-                <strong>{item.title}</strong>
-              </span>
-              <i aria-hidden="true">↗</i>
-            </a>
-          );
-        })}
-      </nav>
-      <div className="portfolio-featured-kicker">
-        <strong>{language === "he" ? "3 פרויקטים נבחרים" : "3 selected projects"}</strong>
-        <span>{language === "he" ? "בחרו כדי לצפות בסיפור ובחוויה" : "Choose one to explore its story and interaction"}</span>
-      </div>
-      <div className="portfolio-tabs" role="tablist" aria-label={t("בחירת דף קונספט")}>
-        {portfolioConcepts.map((item, index) => (
+      <div className="portfolio-goal-tabs" role="tablist" aria-label={copy.goalsLabel}>
+        {portfolioGoals.map((goal, index) => (
           <button
-            id={`portfolio-tab-${index}`}
+            id={`portfolio-goal-${goal.id}`}
             type="button"
             role="tab"
-            aria-selected={activeConcept === index}
-            aria-controls="portfolio-panel"
-            tabIndex={activeConcept === index ? 0 : -1}
-            className={activeConcept === index ? "active" : ""}
-            onClick={() => setActiveConcept(index)}
+            aria-selected={activeGoal === goal.id}
+            aria-controls="portfolio-goal-panel"
+            tabIndex={activeGoal === goal.id ? 0 : -1}
+            onClick={() => setActiveGoal(goal.id)}
             onKeyDown={(event) => selectByKey(event, index)}
-            key={item.id}
+            key={goal.id}
           >
-            <span>{item.index}</span><strong>{item.title}</strong><small>{t(item.category)}</small><i aria-hidden="true">{language === "he" ? "←" : "→"}</i>
+            <span>{goal.label[language]}</span>
+            {activeGoal === goal.id && <small>{copy.selected}</small>}
           </button>
         ))}
       </div>
-      <div className="portfolio-stage" id="portfolio-panel" role="tabpanel" aria-labelledby={`portfolio-tab-${activeConcept}`}>
-        <a
-          className="portfolio-feature"
-          href={`/portfolio/${concept.id}`}
-          onPointerMove={(event) => {
-            const rect = event.currentTarget.getBoundingClientRect();
-            event.currentTarget.style.setProperty("--pointer-x", `${event.clientX - rect.left}px`);
-            event.currentTarget.style.setProperty("--pointer-y", `${event.clientY - rect.top}px`);
-          }}
-        >
-          <img src={concept.poster} alt="" aria-hidden="true" />
-          <video key={concept.video} muted loop autoPlay playsInline preload="metadata" poster={concept.poster} aria-hidden="true"><source src={concept.video} type="video/mp4" /></video>
-          <span className="portfolio-feature-shade" />
-          <span className="portfolio-feature-top"><span>{concept.index} / SELECTED CONCEPT</span><span>{t("דף מלא · גלילה · תנועה")}</span></span>
-          <span className="portfolio-feature-copy">
-            <small>{t(concept.category)}</small>
-            <strong>{concept.title}</strong>
-            <p>{t(concept.description)}</p>
-            <span>{t("פתחו את החוויה המלאה")} <i aria-hidden="true">↗</i></span>
-          </span>
+      <div
+        className="portfolio-goal-panel"
+        id="portfolio-goal-panel"
+        role="tabpanel"
+        aria-labelledby={`portfolio-goal-${selectedGoal.id}`}
+      >
+        <div className="portfolio-result-heading">
+          <p>
+            <strong>{copy.matching} {selectedGoal.resultLabel[language]}</strong>
+            <span>{projects.length} {copy.projectCount}</span>
+          </p>
+          <button
+            className="portfolio-finder-reset"
+            type="button"
+            onClick={() => document.getElementById(`portfolio-goal-${selectedGoal.id}`)?.focus()}
+          >
+            {copy.change}
+          </button>
+        </div>
+        {recommended && (
+          <div className="portfolio-finder-gallery">
+            <nav className="portfolio-finder-alternatives" aria-label={copy.alternatives}>
+              {alternatives.map((item, index) => (
+                <a
+                  className="portfolio-finder-alternative"
+                  href={`/portfolio/${item.id}`}
+                  style={{ "--project-accent": item.accent } as CSSProperties}
+                  key={item.id}
+                >
+                  <span className="portfolio-alternative-index">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="portfolio-alternative-copy">
+                    <strong>{item.title}</strong>
+                    <small>{item.copy[language].category}</small>
+                    <span>{copy.open}</span>
+                  </span>
+                  <img src={item.image} alt="" loading="lazy" decoding="async" aria-hidden="true" />
+                </a>
+              ))}
+            </nav>
+            <a
+              className="portfolio-finder-feature"
+              href={`/portfolio/${recommended.id}`}
+              style={{ "--project-accent": recommended.accent } as CSSProperties}
+            >
+              <span className="portfolio-finder-feature-copy">
+                <small>{recommended.copy[language].category}</small>
+                <strong>{recommended.title}</strong>
+                <span className="portfolio-finder-fact">
+                  <small>{copy.clientGoal}</small>
+                  <b>{selectedGoal.outcome[language]}</b>
+                </span>
+                <span className="portfolio-finder-fact">
+                  <small>{copy.changed}</small>
+                  <b>{recommended.copy[language].promise}</b>
+                </span>
+                <span className="portfolio-finder-open">{copy.open}</span>
+              </span>
+              <span className="portfolio-finder-feature-media">
+                <img src={recommended.image} alt="" aria-hidden="true" />
+              </span>
+            </a>
+          </div>
+        )}
+        <a className="portfolio-finder-all" href="/portfolio">
+          <strong>{copy.all}</strong>
+          <small>{copy.allNote}</small>
         </a>
-        <aside className="portfolio-brief" aria-label={language === "he" ? `עקרונות החוויה של ${concept.title}` : `Experience principles for ${concept.title}`}>
-          <div className="portfolio-brief-number"><span>{concept.index}</span><small>UX BRIEF</small></div>
-          <div><span>{t("המטרה")}</span><h3>{t(concept.objective)}</h3></div>
-          <div><span>{t("מסלול ההחלטה")}</span><strong>{t(concept.flow)}</strong></div>
-          <div><span>{t("מה בנוי בפנים")}</span><ul>{concept.built.map((item) => <li key={item}>{t(item)}</li>)}</ul></div>
-          <a href={`/portfolio/${concept.id}`}>{t("צפו בכל העמוד ←")}</a>
-        </aside>
       </div>
       <p className="portfolio-disclosure">{t("העמודים הם עבודות קונספט לתיק העבודות ואינם מוצגים כאתרי לקוחות.")}</p>
     </section>
@@ -707,6 +753,7 @@ export default function Home() {
   const [diagnosticVisible, setDiagnosticVisible] = useState(false);
   const [filmVisible, setFilmVisible] = useState(false);
   const [offerVisible, setOfferVisible] = useState(false);
+  const [portfolioVisible, setPortfolioVisible] = useState(false);
   const [closingVisible, setClosingVisible] = useState(false);
   const example = examples[activeExample];
 
@@ -1030,7 +1077,7 @@ export default function Home() {
 
         <LiveSiteScan />
 
-        <PortfolioConcepts />
+        <PortfolioConcepts onVisibilityChange={setPortfolioVisible} />
 
         <section ref={offerRef} className="offer-section" id="price">
           <div className="offer-visual">
@@ -1071,7 +1118,7 @@ export default function Home() {
         </div>
       </div>
 
-      <a className={`mobile-cta${showSticky && !diagnosticVisible && !filmVisible && !offerVisible && !closingVisible ? " visible" : ""}`} href="#contact">{language === "he" ? "ספרו לי על הפרויקט" : "Tell me about the project"} <span aria-hidden="true">{language === "he" ? "←" : "→"}</span></a>
+      <a className={`mobile-cta${showSticky && !diagnosticVisible && !filmVisible && !portfolioVisible && !offerVisible && !closingVisible ? " visible" : ""}`} href="#contact">{language === "he" ? "ספרו לי על הפרויקט" : "Tell me about the project"} <span aria-hidden="true">{language === "he" ? "←" : "→"}</span></a>
     </main>
   );
 }

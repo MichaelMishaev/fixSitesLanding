@@ -309,7 +309,7 @@
   .b2bVisual { grid-template-columns: 1fr; }
   .b2bVisual section { border: 0; border-block-start: 1px solid #a8a9a3; }
   .productShape { min-height: 230px; }
-  .marketVisual section { overflow-x: auto; grid-template-columns: repeat(3, minmax(150px, 1fr)); padding-block: 2rem; }
+  .marketVisual section { overflow-x: visible; grid-template-columns: 1fr; padding-block: 2rem; }
   .workflow > header,
   .system > header { grid-template-columns: 1fr; }
   .workflow > header p,

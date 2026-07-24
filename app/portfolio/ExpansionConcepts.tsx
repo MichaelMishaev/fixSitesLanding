@@ -92,14 +92,22 @@ function ChoiceTabs({
 
 function ExperienceProgress({ current, labels }: { current: number; labels: Localized[] }) {
   const { language } = useLanguage();
+  const activeStep = Math.min(current, labels.length);
+  const complete = current > labels.length;
   return (
-    <ol className="expansion-demo-progress" aria-label={language === "he" ? "התקדמות בהדגמה" : "Demo progress"}>
-      {labels.map((label, index) => {
-        const step = index + 1;
-        const state = current > step ? "complete" : current === step ? "active" : "upcoming";
-        return <li className={state} aria-current={state === "active" ? "step" : undefined} key={label.en}><span>{String(step).padStart(2, "0")}</span><strong>{label[language]}</strong></li>;
-      })}
-    </ol>
+    <div className={`expansion-progress-shell${complete ? " complete" : ""}`} aria-live="polite">
+      <p>
+        <span>{complete ? (language === "he" ? "המסלול הושלם" : "Flow complete") : (language === "he" ? `שלב ${activeStep} מתוך ${labels.length}` : `Step ${activeStep} of ${labels.length}`)}</span>
+        <strong>{complete ? (language === "he" ? "הבחירה שלכם מוכנה" : "Your selection is ready") : labels[activeStep - 1][language]}</strong>
+      </p>
+      <ol className="expansion-demo-progress" aria-label={language === "he" ? "התקדמות בהדגמה" : "Demo progress"}>
+        {labels.map((label, index) => {
+          const step = index + 1;
+          const state = current > step ? "complete" : current === step ? "active" : "upcoming";
+          return <li className={state} aria-current={state === "active" ? "step" : undefined} key={label.en}><span>{String(step).padStart(2, "0")}</span><strong>{label[language]}</strong></li>;
+        })}
+      </ol>
+    </div>
   );
 }
 
@@ -199,6 +207,7 @@ function RoutineBuilder() {
   const [added, setAdded] = useState(false);
   const [progress, setProgress] = useState(1);
   const routine = routines[concern as keyof typeof routines][language];
+  const concernInfo = skinConcerns.find((item) => item.id === concern) ?? skinConcerns[0];
   const steps = concern === "balance"
     ? (language === "he" ? ["ניקוי עדין", "קרם מאזן"] : ["Gentle cleanse", "Balancing cream"])
     : concern === "glow"
@@ -209,7 +218,23 @@ function RoutineBuilder() {
       <div className="expansion-section-heading"><span>ROUTINE BUILDER / LIVE DEMO</span><h2 id="skin-builder-heading">{language === "he" ? "פחות מוצרים. שגרה שאפשר להבין." : "Fewer products. A routine you can understand."}</h2><p>{language === "he" ? "בחרו צורך ורגע ביום. המערכת מצמצמת את הקטלוג לשילוב אחד ברור." : "Choose a concern and time of day. The system narrows the catalogue to one clear combination."}</p></div>
       <ExperienceProgress current={progress} labels={[{ he: "בוחרים צורך", en: "Choose a need" }, { he: "מתאימים רגע", en: "Match the moment" }, { he: "בונים שגרה", en: "Build the routine" }]} />
       <div className="skin-builder-stage">
-        <div className="skin-builder-controls"><span className="expansion-field-label">{language === "he" ? "מה העור צריך עכשיו?" : "What does your skin need now?"}</span><ChoiceTabs id="skin-concern" label={language === "he" ? "בחירת צורך" : "Choose a skin concern"} items={skinConcerns} value={concern} onChange={(next) => { setConcern(next); setAdded(false); setProgress((value) => Math.max(value, 2)); }} /><span className="expansion-field-label">{language === "he" ? "מתי משתמשים?" : "When will you use it?"}</span><div className="skin-time" role="group" aria-label={language === "he" ? "בחירת זמן ביום" : "Choose time of day"}><button type="button" aria-pressed={time === "am"} onClick={() => { setTime("am"); setAdded(false); setProgress((value) => Math.max(value, 3)); }}>AM / {language === "he" ? "בוקר" : "Morning"}</button><button type="button" aria-pressed={time === "pm"} onClick={() => { setTime("pm"); setAdded(false); setProgress((value) => Math.max(value, 3)); }}>PM / {language === "he" ? "ערב" : "Evening"}</button></div></div>
+        <div className="skin-builder-controls">
+          <div className="skin-builder-question">
+            <span>STEP / 01</span>
+            <h3>{language === "he" ? "מה העור צריך עכשיו?" : "What does your skin need now?"}</h3>
+            <p>{language === "he" ? "בחרו את הצורך המרכזי. נציג שגרה קצרה שמתאימה לבחירה." : "Choose the main concern. We’ll show a short routine matched to it."}</p>
+          </div>
+          <ChoiceTabs id="skin-concern" label={language === "he" ? "בחירת צורך" : "Choose a skin concern"} items={skinConcerns} value={concern} onChange={(next) => { setConcern(next); setAdded(false); setProgress((value) => Math.max(value, 2)); }} />
+          <div className="skin-builder-selection" role="status">
+            <span>{language === "he" ? "הבחירה שלכם" : "Your choice"}</span>
+            <div><strong>{concernInfo.label[language]}</strong><small>{concernInfo.detail?.[language]}</small></div>
+            <button type="button" onClick={() => { setProgress((value) => Math.max(value, 2)); document.getElementById("skin-time-am")?.focus(); }}>{language === "he" ? "עברו לבחירת זמן" : "Choose a time"}</button>
+          </div>
+          <div className="skin-builder-time-block">
+            <span className="expansion-field-label">{language === "he" ? "מתי משתמשים?" : "When will you use it?"}</span>
+            <div className="skin-time" role="group" aria-label={language === "he" ? "בחירת זמן ביום" : "Choose time of day"}><button id="skin-time-am" type="button" aria-pressed={time === "am"} onClick={() => { setTime("am"); setAdded(false); setProgress((value) => Math.max(value, 3)); }}>AM / {language === "he" ? "בוקר" : "Morning"}</button><button type="button" aria-pressed={time === "pm"} onClick={() => { setTime("pm"); setAdded(false); setProgress((value) => Math.max(value, 3)); }}>PM / {language === "he" ? "ערב" : "Evening"}</button></div>
+          </div>
+        </div>
         <article className="skin-routine-card" id="skin-concern-panel" role="tabpanel" aria-live="polite"><div className="skin-lab-visual"><img src="/media/portfolio-skincare.webp" alt="" /><span>FORMULA / {concern.toUpperCase()}</span><div aria-hidden="true"><i /><i /><i /></div></div><div><span>{time.toUpperCase()} / 2 STEPS</span><strong>{routine[0]}</strong><p>{routine[1]}</p><p className="skin-routine-reason"><b>{language === "he" ? "למה זה מתאים:" : "Why it fits:"}</b> {language === "he" ? "שני צעדים בסיסיים בלבד, לפי הצורך והרגע שבחרתם." : "Only two essential steps, matched to the concern and moment you selected."}</p><ol className="skin-routine-steps">{steps.map((step, index) => <li key={step}><b>{String(index + 1).padStart(2, "0")}</b><span>{step}</span><small>{time === "am" ? (index === 0 ? (language === "he" ? "על עור נקי" : "On clean skin") : (language === "he" ? "לפני SPF" : "Before SPF")) : (index === 0 ? (language === "he" ? "לאחר ניקוי ערב" : "After evening cleanse") : (language === "he" ? "כשכבה אחרונה" : "As the final layer"))}</small></li>)}</ol><div className="skin-formula-tags"><span>VEGAN</span><span>FRAGRANCE FREE</span><span>30-DAY SUPPLY</span></div><b>{routine[2]}</b><p className="skin-safety-note">{language === "he" ? "יש לבצע בדיקת רגישות. ההמלצה היא הדגמת UX ואינה ייעוץ רפואי." : "Patch test first. This UX recommendation is not medical advice."}</p><button type="button" disabled={added} onClick={() => { setAdded(true); setProgress(4); }}>{added ? (language === "he" ? "השגרה מוכנה לבדיקה" : "Routine ready to review") : (language === "he" ? `בדקו 2 מוצרים · ${routine[2]}` : `Review 2 products · ${routine[2]}`)}</button><small role="status">{language === "he" ? "הדגמת UX בלבד · לא מתבצעת רכישה" : "UX demonstration only · no purchase is made"}</small></div></article>
       </div>
       <DemoConfirmation active={added} title={language === "he" ? "השגרה ברורה ומוכנה לבדיקה." : "The routine is clear and ready to review."} body={language === "he" ? "האישור מסכם את הבחירה ומבהיר שלא התבצעה רכישה." : "The confirmation summarizes the choice and makes it clear that no purchase was made."} resetLabel={language === "he" ? "בנו שגרה אחרת" : "Build another routine"} onReset={() => { setAdded(false); setProgress(1); }} />

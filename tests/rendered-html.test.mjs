@@ -146,10 +146,11 @@ test("keeps the first three clearly disclosed, distinct interactive portfolio co
     source("app/portfolio/showcase.css"),
   ]);
 
-  assert.match(landing, /\/portfolio\/\$\{concept\.id\}/);
+  assert.match(landing, /\/portfolio\/\$\{recommended\.id\}/);
   assert.match(landing, /עבודות קונספט לתיק העבודות/);
-  assert.match(landing, /role="tablist" aria-label={t\("בחירת דף קונספט"\)\}/);
-  assert.match(landing, /portfolio-feature/);
+  assert.match(landing, /className="portfolio-goal-tabs" role="tablist"/);
+  assert.match(landing, /aria-selected={activeGoal === goal\.id}/);
+  assert.match(landing, /portfolio-finder-feature/);
 
   for (const page of [dental, restaurant, architecture]) {
     assert.match(page, /המחשה לתיק עבודות, לא אתר לקוח/);
@@ -213,7 +214,7 @@ test("keeps the first three clearly disclosed, distinct interactive portfolio co
 });
 
 test("adds a filterable portfolio index and three new interactive concept routes", async () => {
-  const [landing, index, catalog, filters, expansion, wellness, skincare, advisory, styles] = await Promise.all([
+  const [landing, index, catalog, filters, expansion, wellness, skincare, advisory, styles, filterStyles, landingStyles, programmaticStyles] = await Promise.all([
     source("app/page.tsx"),
     source("app/portfolio/PortfolioIndex.tsx"),
     source("features/portfolio/portfolio.data.ts"),
@@ -223,12 +224,16 @@ test("adds a filterable portfolio index and three new interactive concept routes
     source("app/portfolio/skincare/page.tsx"),
     source("app/portfolio/advisory/page.tsx"),
     source("app/portfolio/expansion.css"),
+    source("app/features/portfolio/filters/PortfolioFilters.module.css"),
+    source("app/globals.css"),
+    source("features/portfolio/programmatic-pages/programmatic-pages.module.css"),
   ]);
 
   assert.match(landing, /href="\/portfolio"/);
   assert.match(landing, /portfolioCatalog\.length/);
-  assert.match(landing, /portfolio-directory/);
-  assert.match(landing, /portfolioCatalog\.map/);
+  assert.match(landing, /portfolio-goal-tabs/);
+  assert.match(landing, /portfolioGoals\.map/);
+  assert.match(landing, /portfolio-finder-all/);
   assert.match(index, /<PortfolioFilters \/>/);
   assert.match(filters, /aria-live="polite"/);
   assert.match(index, /portfolio-index-start/);
@@ -243,6 +248,11 @@ test("adds a filterable portfolio index and three new interactive concept routes
   assert.match(index, /portfolio-index-loop-v2-poster\.webp/);
   assert.match(index, /prefers-reduced-motion: reduce/);
   assert.match(filters, /href=\{`\/portfolio\/\$\{item\.id\}`\}/);
+  assert.match(landingStyles, /\.portfolio-goal-tabs button:last-child \{ grid-column: 1 \/ -1; \}/);
+  assert.match(filterStyles, /\.tabs button:last-child \{ grid-column: 1 \/ -1; \}/);
+  assert.match(styles, /\.expansion-demo-progress\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\);overflow:visible\}/);
+  assert.match(styles, /\.skin-builder \.expansion-choice-tabs\{grid-template-columns:1fr;gap:8px\}/);
+  assert.match(programmaticStyles, /\.marketVisual section \{ overflow-x: visible; grid-template-columns: 1fr;/);
   for (const route of ["dental", "restaurant", "architecture", "wellness", "skincare", "advisory"]) {
     assert.match(catalog, new RegExp(`id: "${route}"`));
   }
@@ -322,7 +332,7 @@ test("ships the lightweight Higgsfield motion study used by the portfolio index"
   assert.ok(poster.size > 3_000 && poster.size < 30_000);
 });
 
-test("surfaces all seventeen interactive concepts through the homepage portfolio index", async () => {
+test("keeps all seventeen interactive concepts discoverable through the focused homepage finder and portfolio index", async () => {
   const [landing, index, catalog, additional, hotel, fashion, realEstate, styles, programmatic] = await Promise.all([
     source("app/page.tsx"),
     source("app/portfolio/PortfolioIndex.tsx"),
@@ -335,8 +345,10 @@ test("surfaces all seventeen interactive concepts through the homepage portfolio
     source("features/portfolio/programmatic-pages/ProgrammaticConceptPage.tsx"),
   ]);
 
-  assert.match(landing, /portfolioCatalog\.map/);
-  assert.match(landing, /href=\{`\/portfolio\/\$\{item\.id\}`\}/);
+  assert.match(landing, /portfolioGoals/);
+  assert.match(landing, /selectedGoal\.projectIds/);
+  assert.match(landing, /href=\{`\/portfolio\/\$\{recommended\.id\}`\}/);
+  assert.match(landing, /href="\/portfolio"/);
   assert.match(landing, /portfolioCatalog\.length/);
   assert.match(index, /projectCount = portfolioCatalog\.length/);
   assert.match(index, /PortfolioFilters/);
