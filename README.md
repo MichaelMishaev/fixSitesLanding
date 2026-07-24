@@ -1,98 +1,77 @@
-# vinext-starter
+# FixSites
 
-A clean full-stack starter running on
-[vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
-Drizzle support.
+A bilingual digital-craft portfolio and focused website-fix service built for small businesses.
 
-## Prerequisites
+[View the live site](https://fixsites.maple-group.info/) · [Explore the interactive portfolio](https://fixsites.maple-group.info/portfolio/)
 
-- Node.js `>=22.13.0`
+## What this project demonstrates
 
-## Quick Start
+- Hebrew-first RTL and English LTR experiences in one responsive interface
+- A guided 60-second website diagnostic that prepares a WhatsApp enquiry without sending data automatically
+- Interactive before-and-after examples for common website problems
+- Clearly bounded website-fix sprints for outdated pages, inconsistent copy, and mobile contact friction
+- A searchable portfolio of 17 original concept experiences across services, commerce, hospitality, SaaS, education, community, and mobile products
+- Goal-based project discovery, capability filters, responsive layouts, and reduced-motion support
+
+The portfolio concepts demonstrate product and interface thinking. They are clearly presented as concept studies rather than client case studies.
+
+## Product surfaces
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Service landing page, diagnostic, before-and-after lab, scope selection, and contact path |
+| `/portfolio/` | Bilingual portfolio finder and project filters |
+| `/portfolio/[project]` | Interactive concept pages with industry-specific UX decisions |
+
+## Technology
+
+- Next.js 16 and React 19
+- TypeScript
+- CSS with Tailwind/PostCSS build tooling
+- vinext and Vite for the Cloudflare-compatible runtime
+- Node's built-in test runner for rendered-output checks
+
+## Local development
+
+Requires Node.js `>=22.13.0`.
 
 ```bash
 npm install
 npm run dev
+```
+
+Then open the local URL printed by vinext.
+
+## Quality checks
+
+```bash
+npm run lint
+npm test
+```
+
+`npm test` creates a production build and checks the rendered output and key portfolio routes. A build-only check is also available:
+
+```bash
 npm run build
 ```
 
-This starter does not use `wrangler.jsonc`.
+## Project structure
 
-## Included Shape
-
-- edit site code under `app/`
-- `.openai/hosting.json` declares optional Sites D1 and R2 bindings
-- `vite.config.ts` simulates declared bindings for local development
-- `db/schema.ts` starts intentionally empty
-- `examples/d1/` contains an optional D1 example surface
-- `drizzle.config.ts` supports local migration generation when needed
-
-## Workspace Auth Headers
-
-OpenAI workspace sites can read the current user's email from
-`oai-authenticated-user-email`.
-
-SIWC-authenticated workspace sites may also receive
-`oai-authenticated-user-full-name` when the user's SIWC profile has a non-empty
-`name` claim. The full-name value is percent-encoded UTF-8 and is accompanied by
-`oai-authenticated-user-full-name-encoding: percent-encoded-utf-8`.
-
-Treat the full name as optional and fall back to email when it is absent:
-
-```tsx
-import { headers } from "next/headers";
-
-export default async function Home() {
-  const requestHeaders = await headers();
-  const email = requestHeaders.get("oai-authenticated-user-email");
-  const encodedFullName = requestHeaders.get("oai-authenticated-user-full-name");
-  const fullName =
-    encodedFullName &&
-    requestHeaders.get("oai-authenticated-user-full-name-encoding") ===
-      "percent-encoded-utf-8"
-      ? decodeURIComponent(encodedFullName)
-      : null;
-
-  const displayName = fullName ?? email;
-  // ...
-}
+```text
+app/
+├── page.tsx                  # Main service experience
+├── i18n.tsx                 # Hebrew/English UI copy and direction
+├── features/portfolio/      # Portfolio discovery components
+└── portfolio/               # Portfolio index and concept routes
+docs/features/               # Feature specifications
+public/                      # Images, motion assets, and metadata artwork
+tests/                       # Rendered-output regression checks
 ```
 
-## Optional Dispatch-Owned ChatGPT Sign-In
+## Design principles
 
-Import the ready-to-use helpers from `app/chatgpt-auth.ts` when the site needs
-optional or required ChatGPT sign-in:
-
-- Use `getChatGPTUser()` for optional signed-in UI.
-- Use `requireChatGPTUser(returnTo)` for server-rendered pages that should send
-  anonymous visitors through Sign in with ChatGPT.
-- Use `chatGPTSignInPath(returnTo)` and `chatGPTSignOutPath(returnTo)` for
-  browser links or actions.
-- Pass a same-origin relative `returnTo` path for the destination after sign-in
-  or sign-out. The helper validates and safely encodes it.
-- Mark protected pages with `export const dynamic = "force-dynamic"` because
-  they depend on per-request identity headers.
-
-Dispatch owns `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, the
-OAuth cookies, and identity header injection. Do not implement app routes for
-those reserved paths. Routes that do not import and call the helper remain
-anonymous-compatible.
-
-SIWC establishes identity only; it does not prove workspace membership. Use the
-Sites hosting platform's access policy controls for workspace-wide restrictions,
-or enforce explicit server-side membership or allowlist checks.
-
-Use SIWC for account pages, user-specific dashboards, saved records, and write
-actions tied to the current ChatGPT user. Leave public content anonymous.
-
-## Useful Commands
-
-- `npm run dev`: start local development
-- `npm run build`: verify the vinext build output
-- `npm test`: build the starter and verify its rendered loading skeleton
-- `npm run db:generate`: generate Drizzle migrations after schema changes
-
-## Learn More
-
-- [vinext Documentation](https://github.com/cloudflare/vinext)
-- [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+- Make the next customer action obvious on mobile.
+- Keep Hebrew and English equally intentional.
+- Show the scope and boundary of a service before asking for commitment.
+- Label portfolio demonstrations honestly.
+- Respect keyboard navigation and reduced-motion preferences.
