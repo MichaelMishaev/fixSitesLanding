@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { LanguageProvider } from "./i18n";
 
-const title = "מיכאל | תיקון ושיפור דפי נחיתה לעסקים";
-const description = "שיפור ממוקד לדפי נחיתה מיושנים או מבלבלים: מסר, UX, מובייל, קריאות לפעולה וטפסים — עם אבחון, היקף ומחיר לפני שמתחילים.";
-const socialDescription = "דף הנחיתה נראה מיושן או לא ברור? מתקנים את מה שעוצר פניות — בכל פלטפורמה.";
+const title = "מיכאל | תיקון אתרי Wix ושיפור דפי נחיתה";
+const description = "תיקון ממוקד לאתרי Wix ושיפור דפי נחיתה מיושנים או מבלבלים: מסר, UX, מובייל, קריאות לפעולה וטפסים — עם אבחון, היקף ומחיר לפני שמתחילים.";
+const socialDescription = "אתר Wix או דף נחיתה נראים מיושנים או לא ברורים? מתקנים את מה שעוצר פניות.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://fixsites.maple-group.info"),
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
       url: "/og.png",
       width: 1200,
       height: 630,
-      alt: "תיקון ושיפור דפי נחיתה לעסקים",
+      alt: "תיקון אתרי Wix ושיפור דפי נחיתה לעסקים",
     }],
   },
   twitter: { card: "summary_large_image", title, description: socialDescription, images: ["/og.png"] },

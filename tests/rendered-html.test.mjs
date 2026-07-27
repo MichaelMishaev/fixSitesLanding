@@ -21,7 +21,7 @@ test("supports professional Hebrew and English with synchronized RTL and LTR", a
 
   assert.match(layout, /<html lang="he" dir="rtl">/);
   assert.match(layout, /<LanguageProvider initialLanguage="he">/);
-  assert.match(i18n, /Michael \| Landing page repair for businesses/);
+  assert.match(i18n, /Michael \| Wix & landing page repair/);
   assert.match(layout, /fixsites\.maple-group\.info/);
   assert.match(layout, /summary_large_image/);
   assert.match(layout, /\/og\.png/);
@@ -36,7 +36,8 @@ test("supports professional Hebrew and English with synchronized RTL and LTR", a
   assert.match(i18n, /role="group" aria-label={label}/);
   assert.match(i18n, /aria-pressed={language === "he"}/);
   assert.match(i18n, /aria-pressed={language === "en"}/);
-  assert.match(page, /Wix · WordPress · Webflow · Shopify/);
+  assert.match(page, /תיקון אתרי Wix · שיפור דפי נחיתה/);
+  assert.match(page, /Wix במיקוד · וגם WordPress · Webflow · Shopify/);
   assert.match(page, /Improve the path to enquiry/);
   assert.match(intake, /The page looks outdated/);
   assert.match(i18n, /Receive a written scope and fixed price/);

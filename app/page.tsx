@@ -886,9 +886,9 @@ export default function Home() {
       <a className="skip-link" href="#content">{t("דילוג לתוכן")}</a>
 
       <header className="site-header" aria-label={t("כותרת האתר")}>
-        <a className="brand" href="#top" aria-label={language === "he" ? "מיכאל — תיקון ושיפור דפי נחיתה" : "Michael — landing page repair"}>
+        <a className="brand" href="#top" aria-label={language === "he" ? "מיכאל — תיקון אתרי Wix ודפי נחיתה" : "Michael — Wix and landing page repair"}>
           <span className="brand-mark">{language === "he" ? "מ" : "M"}</span>
-          <span><strong>{t("מיכאל")}</strong><small>{language === "he" ? "תיקון ושיפור דפי נחיתה" : "Landing page repair"}</small></span>
+          <span><strong>{t("מיכאל")}</strong><small>{language === "he" ? "תיקון Wix ודפי נחיתה" : "Wix & landing page repair"}</small></span>
         </a>
         <nav aria-label={t("ניווט ראשי")}>
           <a href="#work">{language === "he" ? "לפני ואחרי" : "Before & after"}</a>
@@ -909,16 +909,16 @@ export default function Home() {
           />
           <div className="hero-shade" />
           <div className="hero-copy">
-            <p className="eyebrow eyebrow-light"><span />{language === "he" ? "שיפור דפי נחיתה · בכל פלטפורמה" : "Landing-page improvement · any platform"}</p>
-            <h1>{language === "he" ? "דף הנחיתה נראה" : "Does your landing page"}<br /><em>{language === "he" ? "מיושן?" : "feel outdated?"}</em><br />{language === "he" ? "משפרים את הדרך לפנייה." : "Improve the path to enquiry."}</h1>
-            <p className="hero-lead">{language === "he" ? "משפרים את המסר, ההיררכיה, חוויית המובייל, הקריאות לפעולה והטפסים — בלי לבנות הכול מחדש. מתחילים באבחון של הדף הקיים ומתקדמים רק אחרי היקף ומחיר בכתב." : "Improve the message, hierarchy, mobile experience, calls to action, and forms—without rebuilding everything. We start with the existing page and proceed only after a written scope and price."}</p>
+            <p className="eyebrow eyebrow-light"><span />{language === "he" ? "תיקון אתרי Wix · שיפור דפי נחיתה" : "Wix fixes · landing-page improvement"}</p>
+            <h1>{language === "he" ? "אתר Wix או דף נחיתה" : "Does your Wix site or landing page"}<br /><em>{language === "he" ? "נראים מיושנים?" : "feel outdated?"}</em><br />{language === "he" ? "משפרים את הדרך לפנייה." : "Improve the path to enquiry."}</h1>
+            <p className="hero-lead">{language === "he" ? "מתמחים בתיקוני Wix ובשיפור דפי נחיתה: מסר, היררכיה, חוויית מובייל, קריאות לפעולה וטפסים — בלי לבנות הכול מחדש. מתחילים באבחון ומתקדמים רק אחרי היקף ומחיר בכתב." : "Specialised Wix fixes and landing-page improvements across messaging, hierarchy, mobile UX, calls to action, and forms—without rebuilding everything. We start with a review and proceed only after a written scope and price."}</p>
             <div className="hero-actions">
               <a className="button button-accent" href="#contact">
                 {language === "he" ? "שלחו דף לאבחון ראשוני" : "Send a page for initial review"} <span aria-hidden="true">{language === "he" ? "←" : "→"}</span>
               </a>
               <a className="button button-ghost" href="#work">{language === "he" ? "ראו מה משתנה" : "See what changes"}</a>
             </div>
-            <p className="hero-micro">{language === "he" ? "Wix · WordPress · Webflow · Shopify · קוד מותאם" : "Wix · WordPress · Webflow · Shopify · custom code"}</p>
+            <p className="hero-micro">{language === "he" ? "Wix במיקוד · וגם WordPress · Webflow · Shopify · קוד מותאם" : "Wix first · also WordPress · Webflow · Shopify · custom code"}</p>
           </div>
           <div className="hero-facts" aria-label={language === "he" ? "נקודות הבדיקה המרכזיות" : "Core review areas"}>
             <div><strong>{language === "he" ? "מסר" : "MESSAGE"}</strong><span>{language === "he" ? "הצעה והיררכיה" : "Offer and hierarchy"}</span></div>
@@ -1113,7 +1113,7 @@ export default function Home() {
           <ProjectIntake language={language} />
 
           <footer className="site-footer">
-            <a className="brand footer-brand" href="#top" aria-label={t("מיכאל — חזרה לראש העמוד")}><span className="brand-mark">{language === "he" ? "מ" : "M"}</span><span><strong>{t("מיכאל")}</strong><small>{language === "he" ? "תיקון ושיפור דפי נחיתה" : "Landing page repair"}</small></span></a>
+            <a className="brand footer-brand" href="#top" aria-label={t("מיכאל — חזרה לראש העמוד")}><span className="brand-mark">{language === "he" ? "מ" : "M"}</span><span><strong>{t("מיכאל")}</strong><small>{language === "he" ? "תיקון Wix ודפי נחיתה" : "Wix & landing page repair"}</small></span></a>
             <nav className="footer-nav" aria-label={t("ניווט תחתון")}><a href="#work">{t("הדגמה")}</a><a href="#diagnostic">{t("בדיקת בזק")}</a><a href="#process">{t("התהליך")}</a><a href="#price">{t("המחיר")}</a><a href="#top">{t("למעלה ↑")}</a></nav>
             <div className="footer-meta"><p>{t("עסק רשום ומדווח · חשבונית כנגד כל תשלום")}</p><p>{t("© 2026 מיכאל. כל הזכויות שמורות.")}</p></div>
           </footer>

@@ -737,8 +737,8 @@ export function LanguageProvider({ initialLanguage, children }: { initialLanguag
     const titleTimer = window.setTimeout(() => {
       if (window.location.pathname === "/") {
         document.title = language === "en"
-          ? "Michael | Landing page repair for businesses"
-          : "מיכאל | תיקון ושיפור דפי נחיתה לעסקים";
+          ? "Michael | Wix & landing page repair"
+          : "מיכאל | תיקון אתרי Wix ושיפור דפי נחיתה";
       }
     }, 0);
     return () => {
