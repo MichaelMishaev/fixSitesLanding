@@ -779,15 +779,42 @@ export default function Home() {
                         {demoMode === "before" && <span>{t("מידע נוסף")}</span>}
                       </div>
                     </div>
-                    <div className="repair-preview-visual" aria-hidden="true">
-                      <span className="repair-preview-card card-a" />
-                      <span className="repair-preview-card card-b" />
-                      <span className="repair-preview-card card-c" />
-                      <i />
-                    </div>
-                    <div className="repair-preview-form" aria-hidden="true">
-                      <span /><span /><b>{demoMode === "before" ? t("שליחה") : t("שלחו לבדיקה")}</b>
-                    </div>
+                    {example.id === "template" && (
+                      <div className="repair-media repair-media-layout" aria-hidden="true">
+                        <div className="layout-window">
+                          <span className="layout-block layout-block-a" />
+                          <span className="layout-block layout-block-b" />
+                          <span className="layout-block layout-block-c" />
+                          <span className="layout-focus" />
+                        </div>
+                        <div className="layout-ruler"><i /><i /><i /></div>
+                      </div>
+                    )}
+
+                    {example.id === "language" && (
+                      <div className="repair-media repair-media-message" aria-hidden="true">
+                        <div className="message-headline"><i /><i /><i /></div>
+                        <div className="message-route">
+                          <span><i /><b /></span>
+                          <span><i /><b /></span>
+                          <span><i /><b /></span>
+                        </div>
+                        <div className="message-action"><span /><b /></div>
+                      </div>
+                    )}
+
+                    {example.id === "mobile" && (
+                      <div className="repair-media repair-media-mobile" aria-hidden="true">
+                        <div className="mobile-device">
+                          <div className="mobile-device-bar"><i /></div>
+                          <div className="mobile-form-fields">
+                            <span /><span /><span /><span />
+                            <b>{demoMode === "before" ? t("שליחה") : t("שלחו לבדיקה")}</b>
+                          </div>
+                        </div>
+                        <div className="mobile-contact-pulse"><i /><span /><span /></div>
+                      </div>
+                    )}
                   </div>
                 </div>
 

@@ -55,7 +55,10 @@ test("supports professional Hebrew and English with synchronized RTL and LTR", a
 });
 
 test("includes the interactive proof and low-risk trust path", async () => {
-  const page = await source("app/page.tsx");
+  const [page, styles] = await Promise.all([
+    source("app/page.tsx"),
+    source("app/globals.css"),
+  ]);
 
   assert.match(page, /role="tablist"/);
   assert.match(page, /id="examples"/);
@@ -70,6 +73,11 @@ test("includes the interactive proof and low-risk trust path", async () => {
   assert.match(page, /aria-pressed=\{demoMode === "after"\}/);
   assert.match(page, /repair-grid-loop\.mp4/);
   assert.match(page, /className="repair-score"/);
+  assert.match(page, /example\.id === "template"[\s\S]*repair-media-layout/);
+  assert.match(page, /example\.id === "language"[\s\S]*repair-media-message/);
+  assert.match(page, /example\.id === "mobile"[\s\S]*repair-media-mobile/);
+  assert.match(styles, /\.repair-scenarios \{[\s\S]*grid-template-columns: 1fr; gap: 7px; overflow: visible/);
+  assert.doesNotMatch(page, /className="repair-preview-visual"/);
   assert.match(page, /aria-controls="repair-lab-preview comparison-demo"/);
   assert.match(page, /tabIndex=\{activeExample === index \? 0 : -1\}/);
   assert.match(page, /onKeyDown=/);
