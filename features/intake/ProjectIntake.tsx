@@ -7,7 +7,7 @@ import styles from "./ProjectIntake.module.css";
 type Language = "he" | "en";
 type PathId = "existing" | "new" | "product";
 
-const whatsappNumber = "972555030766";
+const whatsappNumber = "972555030746";
 const canonicalUrl = "https://fixsites.maple-group.info/";
 
 const paths: Array<{
@@ -15,29 +15,23 @@ const paths: Array<{
   he: { label: string; title: string };
   en: { label: string; title: string };
 }> = [
-  { id: "existing", he: { label: "01", title: "יש לי אתר קיים" }, en: { label: "01", title: "I have an existing website" } },
-  { id: "new", he: { label: "02", title: "אני צריך אתר חדש" }, en: { label: "02", title: "I need a new website" } },
-  { id: "product", he: { label: "03", title: "אני צריך מוצר, מערכת או אוטומציה" }, en: { label: "03", title: "I need a product, system, or automation" } },
+  { id: "existing", he: { label: "01", title: "העמוד נראה מיושן" }, en: { label: "01", title: "The page looks outdated" } },
+  { id: "new", he: { label: "02", title: "המסר או הפעולה לא ברורים" }, en: { label: "02", title: "The message or action is unclear" } },
+  { id: "product", he: { label: "03", title: "המובייל או הטופס מסורבלים" }, en: { label: "03", title: "Mobile or the form is awkward" } },
 ];
 
 const questions: Record<PathId, Array<{ id: string; he: string; en: string; placeholderHe: string; placeholderEn: string }>> = {
   existing: [
-    { id: "url", he: "מה כתובת האתר?", en: "What is the website URL?", placeholderHe: "https://…", placeholderEn: "https://…" },
-    { id: "problem", he: "מה לא עובד מספיק טוב?", en: "What is not working well enough?", placeholderHe: "למשל: פחות פניות, מובייל מסורבל, מסלול לא ברור", placeholderEn: "For example: fewer leads, awkward mobile flow, unclear journey" },
-    { id: "outcome", he: "מה הייתם רוצים שיקרה במקום?", en: "What should happen instead?", placeholderHe: "התוצאה העסקית החשובה ביותר", placeholderEn: "The most important business outcome" },
-    { id: "timeline", he: "מתי תרצו להתחיל?", en: "When would you like to start?", placeholderHe: "השבוע / החודש / בודקים אפשרויות", placeholderEn: "This week / this month / exploring options" },
+    { id: "url", he: "מה כתובת דף הנחיתה?", en: "What is the landing page URL?", placeholderHe: "https://…", placeholderEn: "https://…" },
+    { id: "problem", he: "מה גורם לדף להרגיש מיושן?", en: "What makes the page feel outdated?", placeholderHe: "למשל: העיצוב, התמונות או סדר התוכן", placeholderEn: "For example: the design, imagery, or content order" },
   ],
   new: [
-    { id: "business", he: "מה העסק או המוצר?", en: "What is the business or product?", placeholderHe: "מה אתם מציעים ולמי", placeholderEn: "What you offer and to whom" },
-    { id: "goal", he: "מה האתר צריך להשיג?", en: "What should the website achieve?", placeholderHe: "לידים / הזמנות / מכירות / הסבר שירות", placeholderEn: "Leads / bookings / sales / explain a service" },
-    { id: "content", he: "מה כבר קיים?", en: "What already exists?", placeholderHe: "לוגו, תוכן, תמונות, דומיין או אתר קודם", placeholderEn: "Logo, copy, images, domain, or a previous site" },
-    { id: "timeline", he: "מה לוח הזמנים?", en: "What is the timeline?", placeholderHe: "תאריך יעד או טווח גמיש", placeholderEn: "Target date or flexible range" },
+    { id: "url", he: "מה כתובת דף הנחיתה?", en: "What is the landing page URL?", placeholderHe: "https://…", placeholderEn: "https://…" },
+    { id: "offer", he: "מה הלקוח צריך להבין או לעשות?", en: "What should a visitor understand or do?", placeholderHe: "למשל: להבין את השירות ולשלוח פנייה", placeholderEn: "For example: understand the service and enquire" },
   ],
   product: [
-    { id: "outcome", he: "מה התוצאה שהמערכת צריכה להשיג?", en: "What outcome should the system achieve?", placeholderHe: "החלטה, פעולה או תהליך שצריך לשפר", placeholderEn: "The decision, action, or process to improve" },
-    { id: "users", he: "מי המשתמשים העיקריים?", en: "Who are the primary users?", placeholderHe: "לקוחות, צוות, מנהלים, ספקים או קהילה", placeholderEn: "Customers, staff, managers, vendors, or community" },
-    { id: "capabilities", he: "אילו יכולות חייבות להיות במוצר?", en: "Which capabilities are essential?", placeholderHe: "דשבורד, הרשאות, תשלומים, AI, API, אוטומציה…", placeholderEn: "Dashboard, permissions, payments, AI, API, automation…" },
-    { id: "timeline", he: "מה חלון הזמן הרצוי?", en: "What is the preferred timeframe?", placeholderHe: "אב־טיפוס, MVP או מוצר מלא", placeholderEn: "Prototype, MVP, or full product" },
+    { id: "url", he: "מה כתובת דף הנחיתה?", en: "What is the landing page URL?", placeholderHe: "https://…", placeholderEn: "https://…" },
+    { id: "device", he: "איפה החיכוך מורגש?", en: "Where is the friction most visible?", placeholderHe: "טלפון מסוים, טופס, כפתור או דפדפן", placeholderEn: "A device, form, button, or browser" },
   ],
 };
 
@@ -54,30 +48,33 @@ export function ProjectIntake({
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [ready, setReady] = useState(false);
   const copy = language === "he" ? {
-    step: "שלוש דרכים להתחיל",
-    title: "מאיפה מתחילים?",
-    body: "בחרו את סוג הפרויקט. נשאל רק את מה שצריך כדי להכין שיחה ממוקדת.",
+    step: "אבחון ראשוני",
+    title: "שלחו את דף הנחיתה לבדיקה.",
+    body: "בחרו את הבעיה המרכזית, הוסיפו קישור והכינו הודעת ווטסאפ מסודרת. שום דבר לא נשלח בלי לחיצה שלכם.",
     prepare: "הכינו לי הודעת WhatsApp",
+    addLink: "הוסיפו קישור כדי להכין הודעה",
     open: "פתחו את ההודעה ב־WhatsApp",
     email: "מעדיפים מייל?",
     privacy: "שום פרט לא נשלח בשלב הזה. המידע נשאר בדפדפן עד שתלחצו על הקישור הסופי.",
     edit: "עריכת התשובות",
-    messageStart: "שלום מיכאל, הגעתי דרך תיק העבודות ורוצה לבדוק פרויקט.",
-    source: "דוגמאות נוספות:",
+    messageStart: "שלום מיכאל, אשמח לקבל אבחון ראשוני לדף נחיתה קיים.",
+    source: "מקור הפנייה:",
   } : {
-    step: "Three ways to start",
-    title: "Where do we begin?",
-    body: "Choose the project type. We only ask what is needed to prepare a focused conversation.",
+    step: "Initial review",
+    title: "Send your landing page for review.",
+    body: "Choose the main issue, add the link, and prepare a structured WhatsApp message. Nothing is sent without your click.",
     prepare: "Prepare my WhatsApp message",
+    addLink: "Add the link to prepare your message",
     open: "Open the message in WhatsApp",
     email: "Prefer email?",
     privacy: "Nothing is sent at this stage. The information stays in your browser until you press the final link.",
     edit: "Edit answers",
-    messageStart: "Hi Michael, I found you through the portfolio and would like to discuss a project.",
-    source: "More examples:",
+    messageStart: "Hi Michael, I’d like an initial review of an existing landing page.",
+    source: "Source:",
   };
   const localizedPath = paths.find((item) => item.id === path)?.[language] ?? paths[0][language];
   const activeQuestions = questions[path];
+  const canPrepare = Boolean(answers.url?.trim());
   const message = useMemo(() => {
     const details = activeQuestions
       .map((question) => `${question[language]} ${answers[question.id]?.trim() || "—"}`)
@@ -100,7 +97,7 @@ export function ProjectIntake({
         <p>{copy.body}</p>
       </header>
 
-      <div className={styles.paths} aria-label={language === "he" ? "בחירת סוג פרויקט" : "Choose a project type"}>
+      <div className={styles.paths} aria-label={language === "he" ? "בחירת הבעיה המרכזית בדף" : "Choose the page’s main issue"}>
         {paths.map((item) => {
           const itemCopy = item[language];
           return (
@@ -124,6 +121,8 @@ export function ProjectIntake({
               <span><i>0{index + 1}</i>{question[language]}</span>
               <input
                 type={question.id === "url" ? "url" : "text"}
+                required={question.id === "url"}
+                aria-required={question.id === "url"}
                 value={answers[question.id] ?? ""}
                 placeholder={language === "he" ? question.placeholderHe : question.placeholderEn}
                 onChange={(event) => {
@@ -137,7 +136,9 @@ export function ProjectIntake({
 
         <div className={styles.actions}>
           {!ready ? (
-            <button className={styles.prepare} type="button" onClick={() => setReady(true)}>{copy.prepare}</button>
+            <button className={styles.prepare} type="button" disabled={!canPrepare} onClick={() => setReady(true)}>
+              {canPrepare ? copy.prepare : copy.addLink}
+            </button>
           ) : (
             <>
               <a className={styles.prepare} href={whatsappUrl} target="_blank" rel="noreferrer">{copy.open}</a>

@@ -19,34 +19,37 @@ import { ProjectIntake } from "../features/intake/ProjectIntake";
 
 const MIN_REVEAL = 0;
 const MAX_REVEAL = 100;
+const SHOW_PORTFOLIO = false;
+const SHOW_PROCESS_FILM = false;
+const SHOW_DECORATIVE_SCAN = false;
 
-const whatsappNumber = "972555030766";
+const whatsappNumber = "972555030746";
 const makeWhatsappUrl = (message: string) => `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 const defaultWhatsappMessages = {
-  he: "שלום מיכאל, יש לי אתר, מוצר או תהליך דיגיטלי שארצה לבדוק ולקבל לגביו המלצה ממוקדת.",
-  en: "Hi Michael, I have a website, product, or digital workflow I’d like to review and receive a focused recommendation for.",
+  he: "שלום מיכאל, אשמח לקבל אבחון ראשוני לדף הנחיתה שלי. הנה הקישור:",
+  en: "Hi Michael, I’d like an initial review of my landing page. Here is the link:",
 };
 
 const examples = [
   {
     id: "template",
-    label: "עמוד תבנית",
-    title: "עמוד ישן שמחליש את האתר כולו",
-    before: "עמוד לדוגמה נשאר פתוח, עם תוכן ומחירים שלא שייכים לעסק.",
-    after: "העמוד מוסתר או מופנה למסלול הנכון, וכל הקישורים נבדקים מחדש.",
-    result: "מסלול נקי וברור",
-    issue: "עמוד לא רלוונטי עדיין פעיל",
-    fixed: "הפניה נבדקה ועובדת",
+    label: "מראה מיושן",
+    title: "הצעה טובה שנראית כמו עמוד ישן",
+    before: "עומס, היררכיה חלשה ורכיבי תבנית מסתירים את הדבר החשוב באמת.",
+    after: "מסר אחד, סדר חזותי ברור ופעולה מרכזית בולטים כבר במסך הראשון.",
+    result: "רושם ראשון ברור ואמין",
+    issue: "המסר נבלע בתוך העומס",
+    fixed: "ההצעה והפעולה ברורות",
   },
   {
     id: "language",
-    label: "שפה אחידה",
-    title: "אתר עברי שמדבר בכמה שפות",
-    before: "תפריטים ושירותים בשפות שונות יוצרים תחושה שהאתר לא גמור.",
-    after: "עד 15 תוויות מרכזיות מקבלות ניסוח עברי אחיד שמאושר מראש.",
-    result: "חוויה עקבית ואמינה",
-    issue: "תפריט וטקסטים לא תואמים",
-    fixed: "ניסוח עברי אחיד",
+    label: "מסר לא ברור",
+    title: "הלקוח קורא — ועדיין לא מבין למה לבחור",
+    before: "כותרות כלליות וכמה פעולות מתחרות משאירות את ההצעה מעורפלת.",
+    after: "הבטחה ממוקדת, הוכחה רלוונטית וקריאה אחת לפעולה מיישרות את המסלול.",
+    result: "הצעה שקל להבין ולפעול לפיה",
+    issue: "אין סיבה ברורה להמשיך",
+    fixed: "הערך והצעד הבא מחוברים",
   },
   {
     id: "mobile",
@@ -63,7 +66,7 @@ const examples = [
 const steps = [
   ["01", "שולחים קישור", "אני בודק רק את האתר הציבורי. לא צריך סיסמה ולא משתנה דבר."],
   ["02", "מקבלים רשימה ומחיר", "אני מסביר בדיוק מה מצאתי, מה יתוקן ומה נשאר מחוץ להצעה."],
-  ["03", "מאשרים ומקבלים תיקון", "אחרי אישור בכתב וגישה כשותף, מקבלים תיעוד לפני ואחרי בתוך 48 שעות."],
+  ["03", "מאשרים ומקבלים תיקון", "רק אחרי אישור בכתב ניתנת גישה מוגבלת לעבודה. בסיום מקבלים תיעוד לפני ואחרי בתוך 48 שעות."],
 ];
 
 const scrollFilmChapters = [
@@ -90,13 +93,13 @@ const scrollFilmVideo = "/media/studio-loop.optimized.mp4";
 const auditOptions = [
   {
     id: "template",
-    label: "נשאר עמוד שלא אמור להיות פתוח",
-    detail: "עמוד תבנית, מחיר ישן או דף ניסוי",
+    label: "העמוד נראה מיושן או תבניתי",
+    detail: "העיצוב לא משקף את איכות העסק היום",
   },
   {
     id: "language",
-    label: "עברית ואנגלית מעורבבות",
-    detail: "בתפריט, בכפתורים או בשמות השירותים",
+    label: "לא ברור מיד מה מציעים",
+    detail: "הכותרת כללית או שכמה מסרים מתחרים זה בזה",
   },
   {
     id: "mobile",
@@ -105,8 +108,8 @@ const auditOptions = [
   },
   {
     id: "links",
-    label: "קישור מוביל למקום הלא נכון",
-    detail: "עמוד ישן, יעד שגוי או מסלול שנקטע",
+    label: "הטופס או הפעולה יוצרים חיכוך",
+    detail: "יותר מדי שדות, יעד שגוי או מסלול שנקטע",
   },
 ];
 
@@ -136,27 +139,27 @@ const diagnosticResults = [
 const scopeOptions = [
   {
     id: "page",
-    label: "עמוד בעייתי",
-    title: "מסירים עמוד שמחליש את המסלול",
-    result: "הלקוח נשאר באתר הנכון ומגיע ליעד ברור.",
+    label: "מראה והיררכיה",
+    title: "מחדדים את המסך הראשון ואת סדר התוכן",
+    result: "הלקוח מבין מהר יותר מה מוצע ולמה להמשיך.",
     included: [
-      "הסתרה, מחיקה או הפניה של עמוד בעייתי אחד",
-      "בדיקת הקישורים הציבוריים שמובילים אליו",
+      "שיפור היררכיה, ריווח וקריאות בדף נחיתה אחד",
+      "סידור המסר והפעולה המרכזית במסך הראשון",
       "תיעוד לפני ואחרי ובדיקה במחשב ובמובייל",
     ],
-    boundary: "לא כולל בנייה מחדש של מבנה האתר או טיפול בכמה עמודים נפרדים.",
+    boundary: "לא כולל מיתוג מחדש, עיצוב אתר שלם או יצירת נכסי תוכן חדשים.",
   },
   {
     id: "language",
-    label: "שפה לא אחידה",
-    title: "מיישרים את הטקסטים שרואים בדרך לפנייה",
-    result: "האתר מרגיש עקבי, גמור ואמין יותר.",
+    label: "מסר ופעולה",
+    title: "מחברים את ההבטחה לצעד הבא",
+    result: "ההצעה ברורה יותר והפעולה מרגישה טבעית.",
     included: [
-      "עד 15 תוויות, כפתורים או טקסטים גלויים",
-      "ניסוח עברי אחיד שמאושר לפני הפרסום",
+      "חידוד הכותרת, כותרת המשנה והקריאה לפעולה",
+      "עד 15 תוויות, כפתורים או טקסטים קצרים",
       "בדיקת התוצאה במחשב ובמובייל",
     ],
-    boundary: "לא כולל כתיבת תוכן חדש, תרגום עמודים מלאים או שינוי שפה לכל האתר.",
+    boundary: "לא כולל אסטרטגיית מותג, כתיבת עמודים נוספים או קמפיין פרסום.",
   },
   {
     id: "mobile",
@@ -221,7 +224,7 @@ function QuickDiagnostic({ onVisibilityChange }: { onVisibilityChange?: (visible
     .map((item) => t(item.label));
   const preparedWhatsappUrl = makeWhatsappUrl(
     language === "he"
-      ? `שלום מיכאל, השלמתי את בדיקת הבזק וסימנתי: ${selectedLabels.join("; ")}. אשמח לשלוח קישור לאבחון ראשוני ולבדוק התאמה לספרינט.`
+      ? `שלום מיכאל, השלמתי את בדיקת הבזק וסימנתי: ${selectedLabels.join("; ")}. אשמח לשלוח קישור ולקבל אבחון ראשוני והמלצה על הצעד הבא.`
       : `Hi Michael, I completed the 60-second site check and selected: ${selectedLabels.join("; ")}. I’d like to send you the link for an initial review and find out whether these issues fit a focused sprint.`,
   );
 
@@ -230,9 +233,9 @@ function QuickDiagnostic({ onVisibilityChange }: { onVisibilityChange?: (visible
       <div className="diagnostic-intro">
         <div>
           <p className="eyebrow">{t("בדיקת בזק · 60 שניות")}</p>
-          <h2 id="diagnostic-heading">{t("סמנו מה לא עובד.")}<br />{t("קבלו פנייה מוכנה.")}</h2>
+          <h2 id="diagnostic-heading">{t("בדקו את דף הנחיתה.")}<br />{t("קבלו כיוון ראשוני.")}</h2>
         </div>
-        <p>{t("בחרו את הסימנים שמופיעים באתר שלכם. מיד תקבלו כיוון ראשוני והודעת ווטסאפ מסודרת שאפשר לשלוח לבדיקה — בלי טופס ובלי הרשמה.")}</p>
+        <p>{t("בחרו את הסימנים שמופיעים בדף שלכם. תקבלו הערכה ראשונית והודעת ווטסאפ מוכנה לשליחה — בלי הרשמה ובלי שהמידע נשלח אוטומטית.")}</p>
       </div>
 
       <div className="diagnostic-shell">
@@ -254,7 +257,7 @@ function QuickDiagnostic({ onVisibilityChange }: { onVisibilityChange?: (visible
           <div className="diagnostic-visual-copy">
             <span>{t("הבדיקה נשארת אצלכם")}</span>
             <h3>{t("מסימן קטן")}<br />{t("לבקשה ברורה.")}</h3>
-            <p>{t("הווידאו נוצר ב־Higgsfield וממחיש מעבר ממסך עמוס למערכת מסודרת. הוא אינו מוצג כעבודת לקוח.")}</p>
+            <p>{t("הדמיה חזותית של מעבר ממסך עמוס למסלול ברור. אינה מוצגת כעבודת לקוח.")}</p>
           </div>
           <div className="diagnostic-assurances" aria-label={t("עקרונות בדיקת הבזק")}>
             <span>{t("ללא סיסמה")}</span><span>{t("ללא שליחה אוטומטית")}</span><span>{t("תוצאה מיידית")}</span>
@@ -515,7 +518,7 @@ function LiveSiteScan() {
         <div className="signal-grid" />
         <div className="signal-orbit signal-orbit-outer"><i /><i /><i /></div>
         <div className="signal-orbit signal-orbit-inner"><i /><i /></div>
-        <div className="signal-core"><span>LIVE</span><strong>SCAN</strong><small>WIX / MOBILE / CTA</small></div>
+        <div className="signal-core"><span>LIVE</span><strong>SCAN</strong><small>MESSAGE / MOBILE / CTA</small></div>
         <div className="signal-card signal-card-a"><span>01</span><strong>{t("מסלול")}</strong><i /></div>
         <div className="signal-card signal-card-b"><span>02</span><strong>{t("שפה")}</strong><i /></div>
         <div className="signal-card signal-card-c"><span>03</span><strong>{t("פנייה")}</strong><i /></div>
@@ -883,18 +886,17 @@ export default function Home() {
       <a className="skip-link" href="#content">{t("דילוג לתוכן")}</a>
 
       <header className="site-header" aria-label={t("כותרת האתר")}>
-        <a className="brand" href="#top" aria-label={language === "he" ? "מיכאל — אתרים, מערכות ואוטומציות" : "Michael — websites, products, and automation"}>
+        <a className="brand" href="#top" aria-label={language === "he" ? "מיכאל — תיקון ושיפור דפי נחיתה" : "Michael — landing page repair"}>
           <span className="brand-mark">{language === "he" ? "מ" : "M"}</span>
-          <span><strong>{t("מיכאל")}</strong><small>{language === "he" ? "אתרים · מערכות · אוטומציות" : "Websites · products · automation"}</small></span>
+          <span><strong>{t("מיכאל")}</strong><small>{language === "he" ? "תיקון ושיפור דפי נחיתה" : "Landing page repair"}</small></span>
         </a>
         <nav aria-label={t("ניווט ראשי")}>
-          <a href="/portfolio">{language === "he" ? "תיק עבודות" : "Portfolio"}</a>
-          <a href="/portfolio/#project-finder">{language === "he" ? "מה אפשר לבנות" : "What we can build"}</a>
+          <a href="#work">{language === "he" ? "לפני ואחרי" : "Before & after"}</a>
           <a href="#diagnostic">{t("בדיקת בזק")}</a>
           <a href="#process">{t("איך זה עובד")}</a>
           <a href="#price">{t("מה מקבלים")}</a>
           <LanguageSwitcher />
-          <a className="nav-cta" href="#contact">{language === "he" ? "ספרו לי על הפרויקט" : "Tell me about the project"}</a>
+          <a className="nav-cta" href="#contact">{language === "he" ? "שלחו דף לבדיקה" : "Send a page for review"}</a>
         </nav>
       </header>
 
@@ -902,36 +904,36 @@ export default function Home() {
         <section className="hero" id="top">
           <img
             className="hero-media"
-            src="/media/hero-studio.webp"
-            alt={t("סביבת עבודה לעיצוב ותיקון אתרים עם מחשב וטלפון")}
+            src="/media/fixsites-landing-repair-hero.jpg"
+            alt={language === "he" ? "מסכי מחשב וטלפון המציגים מבנה של דף נחיתה" : "Desktop and mobile screens showing a landing-page structure"}
           />
           <div className="hero-shade" />
           <div className="hero-copy">
-            <p className="eyebrow eyebrow-light"><span />{language === "he" ? "פיתוח, UX ואוטומציה במקום אחד" : "Development, UX, and automation in one place"}</p>
-            <h1>{language === "he" ? "אתר. מערכת." : "Website. Product."}<br /><em>{language === "he" ? "אוטומציה." : "Automation."}</em><br />{language === "he" ? "בונים את מה שצריך." : "Build what the work needs."}</h1>
-            <p className="hero-lead">{language === "he" ? "אתרים, אפליקציות, דשבורדים, תהליכי AI, אינטגרציות ואוטומציות — וגם תיקונים ממוקדים למוצר קיים. מתחילים ביעד, מגדירים היקף ובונים חוויה שעובדת באמת." : "Websites, apps, dashboards, AI workflows, integrations, and automation—plus focused improvements to existing products. We start with the outcome, define the scope, and build an experience that works."}</p>
+            <p className="eyebrow eyebrow-light"><span />{language === "he" ? "שיפור דפי נחיתה · בכל פלטפורמה" : "Landing-page improvement · any platform"}</p>
+            <h1>{language === "he" ? "דף הנחיתה נראה" : "Does your landing page"}<br /><em>{language === "he" ? "מיושן?" : "feel outdated?"}</em><br />{language === "he" ? "משפרים את הדרך לפנייה." : "Improve the path to enquiry."}</h1>
+            <p className="hero-lead">{language === "he" ? "משפרים את המסר, ההיררכיה, חוויית המובייל, הקריאות לפעולה והטפסים — בלי לבנות הכול מחדש. מתחילים באבחון של הדף הקיים ומתקדמים רק אחרי היקף ומחיר בכתב." : "Improve the message, hierarchy, mobile experience, calls to action, and forms—without rebuilding everything. We start with the existing page and proceed only after a written scope and price."}</p>
             <div className="hero-actions">
-              <a className="button button-accent" href="/portfolio/#project-finder">
-                {language === "he" ? "מצאו את סוג הפרויקט" : "Find your project type"} <span aria-hidden="true">{language === "he" ? "←" : "→"}</span>
+              <a className="button button-accent" href="#contact">
+                {language === "he" ? "שלחו דף לאבחון ראשוני" : "Send a page for initial review"} <span aria-hidden="true">{language === "he" ? "←" : "→"}</span>
               </a>
-              <a className="button button-ghost" href="#diagnostic">{language === "he" ? "יש לי בעיה ממוקדת" : "I have a focused issue"}</a>
+              <a className="button button-ghost" href="#work">{language === "he" ? "ראו מה משתנה" : "See what changes"}</a>
             </div>
-            <p className="hero-micro">{language === "he" ? "אתר חדש · מוצר דיגיטלי · אוטומציה · שיפור מערכת קיימת" : "New website · digital product · automation · existing-system improvement"}</p>
+            <p className="hero-micro">{language === "he" ? "Wix · WordPress · Webflow · Shopify · קוד מותאם" : "Wix · WordPress · Webflow · Shopify · custom code"}</p>
           </div>
-          <div className="hero-facts" aria-label={language === "he" ? "תחומי עבודה מרכזיים" : "Core capabilities"}>
-            <div><strong>WEB</strong><span>{language === "he" ? "אתרים ודפי נחיתה" : "Sites and landing pages"}</span></div>
-            <div><strong>APP</strong><span>{language === "he" ? "מערכות ודשבורדים" : "Products and dashboards"}</span></div>
-            <div><strong>AI</strong><span>{language === "he" ? "אוטומציות ואינטגרציות" : "Automation and integrations"}</span></div>
-            <div><strong>FIX</strong><span>{language === "he" ? "שיפור מוצר קיים" : "Existing-product improvements"}</span></div>
+          <div className="hero-facts" aria-label={language === "he" ? "נקודות הבדיקה המרכזיות" : "Core review areas"}>
+            <div><strong>{language === "he" ? "מסר" : "MESSAGE"}</strong><span>{language === "he" ? "הצעה והיררכיה" : "Offer and hierarchy"}</span></div>
+            <div><strong>{language === "he" ? "מובייל" : "MOBILE"}</strong><span>{language === "he" ? "קריאות ונגישות" : "Readability and accessibility"}</span></div>
+            <div><strong>{language === "he" ? "פעולה" : "ACTION"}</strong><span>{language === "he" ? "כפתורים וטפסים" : "Buttons and forms"}</span></div>
+            <div><strong>{language === "he" ? "אמון" : "TRUST"}</strong><span>{language === "he" ? "בהירות ועקביות" : "Clarity and consistency"}</span></div>
           </div>
-          <a className="scroll-cue" href="#work" aria-label={t("מעבר להדגמה")}><span />{language === "he" ? "ראו איך חושבים ובונים" : "See how the work is shaped"}</a>
+          <a className="scroll-cue" href="#work" aria-label={t("מעבר להדגמה")}><span />{language === "he" ? "ראו מה תיקון ממוקד משנה" : "See what a focused repair changes"}</a>
         </section>
 
         <section className="work-section" id="work">
           <div className="section-intro inverted">
-            <p className="eyebrow eyebrow-accent">{t("המחשה אינטראקטיבית")}</p>
-            <h2>{t("גררו את הקו.")}<br />{t("ראו מה תיקון ממוקד משנה.")}</h2>
-            <p>{t("בחרו תקלה נפוצה והשוו בין החוויה לפני ואחרי. ההדגמות להמחשה ואינן מוצגות כעבודות של לקוחות; לפני כל עבודה תקבלו רשימת תיקונים מדויקת לאתר שלכם.")}</p>
+            <p className="eyebrow eyebrow-accent">{t("לפני ואחרי")}</p>
+            <h2>{t("החליקו בין שתי הגרסאות.")}<br />{t("ראו מה משתנה בדרך לפנייה.")}</h2>
+            <p>{t("שלוש דוגמאות ממחישות כיצד מסר, היררכיה ופעולה ברורה משנים את החוויה. אלה הדמיות בלבד; לפני כל עבודה תקבלו רשימת תיקונים שמותאמת לדף שלכם.")}</p>
           </div>
 
           <div className="showcase">
@@ -1059,12 +1061,12 @@ export default function Home() {
 
         <QuickDiagnostic onVisibilityChange={setDiagnosticVisible} />
 
-        <ScrollFilm onVisibilityChange={setFilmVisible} />
+        {SHOW_PROCESS_FILM && <ScrollFilm onVisibilityChange={setFilmVisible} />}
 
         <section className="process-section" id="process">
           <div className="section-intro">
             <p className="eyebrow">{t("איך מתחילים")}</p>
-            <h2>{t("שלושה צעדים.")}<br />{t("מתחילים בקישור, לא בשיחת מכירה.")}</h2>
+            <h2>{t("שלושה צעדים ברורים.")}<br />{t("מתחילים בקישור, לא בהתחייבות.")}</h2>
           </div>
           <div className="steps">
             {steps.map(([number, title, text]) => (
@@ -1075,9 +1077,9 @@ export default function Home() {
           </div>
         </section>
 
-        <LiveSiteScan />
+        {SHOW_DECORATIVE_SCAN && <LiveSiteScan />}
 
-        <PortfolioConcepts onVisibilityChange={setPortfolioVisible} />
+        {SHOW_PORTFOLIO && <PortfolioConcepts onVisibilityChange={setPortfolioVisible} />}
 
         <section ref={offerRef} className="offer-section" id="price">
           <div className="offer-visual">
@@ -1085,7 +1087,7 @@ export default function Home() {
             <div className="offer-sticker"><strong>48</strong><span>{t("שעות")}<br />{t("למסירה")}</span></div>
           </div>
           <div className="offer-copy">
-            <p className="eyebrow eyebrow-accent">{t("ספרינט ניקוי וויקס")}</p>
+            <p className="eyebrow eyebrow-accent">{language === "he" ? "ספרינט תיקון דף נחיתה" : "Landing Page Repair Sprint"}</p>
             <h2>{t("בחרו את הבעיה.")}<br />{t("קבלו היקף עבודה ברור.")}</h2>
             <div className="price-line">
               <strong><small>₪</small>650</strong>
@@ -1100,9 +1102,9 @@ export default function Home() {
         <section className="faq-section" aria-labelledby="faq-heading">
           <div className="section-intro compact"><p className="eyebrow">{t("שאלות שמורידות חשש")}</p><h2 id="faq-heading">{t("לפני שנותנים גישה")}</h2></div>
           <div className="faq-list">
-            <details><summary>{t("צריך למסור סיסמה?")}</summary><p>{t("לא. אם מאשרים עבודה, מוסיפים אותי כשותף בוויקס עם ההרשאות הנדרשות בלבד. הסיסמה נשארת אצלכם.")}</p></details>
+            <details><summary>{t("צריך למסור סיסמה?")}</summary><p>{language === "he" ? "לא. לבדיקה הראשונית מספיק קישור ציבורי. אם מאשרים עבודה, נותנים גישת שותף או משתמש זמני עם ההרשאות הנדרשות בלבד — הסיסמה האישית נשארת אצלכם." : "No. A public link is enough for the initial review. If you approve the work, grant collaborator or temporary-user access with only the required permissions—you keep your personal password."}</p></details>
             <details><summary>{t("מה קורה אם צריך יותר מתיקון אחד?")}</summary><p>{t("תקבלו רשימה והצעה נפרדת לפני שמתחילים. אין תוספות מחיר שלא אושרו בכתב.")}</p></details>
-            <details><summary>{t("האתר יורד בזמן העבודה?")}</summary><p>{t("לא. עובדים בעורך ורק שינוי שאושר נפרסם. בסיום נבדקים קישורים, מובייל ומחשב.")}</p></details>
+            <details><summary>{t("האתר יורד בזמן העבודה?")}</summary><p>{language === "he" ? "לא. עובדים בסביבת העריכה או בעותק בטוח, ומפרסמים רק שינויים שאושרו. בסיום נבדקים קישורים, טפסים, מובייל ומחשב." : "No. I work in the editor or a safe copy and publish only approved changes. Before handoff, I test links, forms, mobile, and desktop."}</p></details>
             <details><summary>{t("מקבלים חשבונית?")}</summary><p>{t("כן. העסק רשום ומדווח, וחשבונית ניתנת כנגד כל תשלום.")}</p></details>
           </div>
         </section>
@@ -1111,14 +1113,14 @@ export default function Home() {
           <ProjectIntake language={language} />
 
           <footer className="site-footer">
-            <a className="brand footer-brand" href="#top" aria-label={t("מיכאל — חזרה לראש העמוד")}><span className="brand-mark">{language === "he" ? "מ" : "M"}</span><span><strong>{t("מיכאל")}</strong><small>{language === "he" ? "אתרים · מערכות · אוטומציות" : "Websites · products · automation"}</small></span></a>
-            <nav className="footer-nav" aria-label={t("ניווט תחתון")}><a href="/portfolio">{language === "he" ? "תיק עבודות" : "Portfolio"}</a><a href="#work">{t("הדגמה")}</a><a href="#diagnostic">{t("בדיקת בזק")}</a><a href="#process">{t("התהליך")}</a><a href="#price">{t("המחיר")}</a><a href="#top">{t("למעלה ↑")}</a></nav>
+            <a className="brand footer-brand" href="#top" aria-label={t("מיכאל — חזרה לראש העמוד")}><span className="brand-mark">{language === "he" ? "מ" : "M"}</span><span><strong>{t("מיכאל")}</strong><small>{language === "he" ? "תיקון ושיפור דפי נחיתה" : "Landing page repair"}</small></span></a>
+            <nav className="footer-nav" aria-label={t("ניווט תחתון")}><a href="#work">{t("הדגמה")}</a><a href="#diagnostic">{t("בדיקת בזק")}</a><a href="#process">{t("התהליך")}</a><a href="#price">{t("המחיר")}</a><a href="#top">{t("למעלה ↑")}</a></nav>
             <div className="footer-meta"><p>{t("עסק רשום ומדווח · חשבונית כנגד כל תשלום")}</p><p>{t("© 2026 מיכאל. כל הזכויות שמורות.")}</p></div>
           </footer>
         </div>
       </div>
 
-      <a className={`mobile-cta${showSticky && !diagnosticVisible && !filmVisible && !portfolioVisible && !offerVisible && !closingVisible ? " visible" : ""}`} href="#contact">{language === "he" ? "ספרו לי על הפרויקט" : "Tell me about the project"} <span aria-hidden="true">{language === "he" ? "←" : "→"}</span></a>
+      <a className={`mobile-cta${showSticky && !diagnosticVisible && !filmVisible && !portfolioVisible && !offerVisible && !closingVisible ? " visible" : ""}`} href="#contact">{language === "he" ? "שלחו דף לבדיקה" : "Send a page for review"} <span aria-hidden="true">{language === "he" ? "←" : "→"}</span></a>
     </main>
   );
 }
