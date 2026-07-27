@@ -10,16 +10,10 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { LanguageSwitcher, useLanguage } from "./i18n";
-import {
-  portfolioCatalog,
-  type PortfolioCatalogItem,
-  type PortfolioProjectId,
-} from "./portfolio/portfolioCatalog";
 import { ProjectIntake } from "../features/intake/ProjectIntake";
 
 const MIN_REVEAL = 0;
 const MAX_REVEAL = 100;
-const SHOW_PORTFOLIO = false;
 const SHOW_PROCESS_FILM = false;
 const SHOW_DECORATIVE_SCAN = false;
 
@@ -33,30 +27,30 @@ const defaultWhatsappMessages = {
 const examples = [
   {
     id: "template",
-    label: "מראה מיושן",
-    title: "הצעה טובה שנראית כמו עמוד ישן",
-    before: "עומס, היררכיה חלשה ורכיבי תבנית מסתירים את הדבר החשוב באמת.",
-    after: "מסר אחד, סדר חזותי ברור ופעולה מרכזית בולטים כבר במסך הראשון.",
+    label: "אתר Wix מיושן",
+    title: "אתר Wix טוב שנשאר עם עיצוב ישן",
+    before: "כותרת כללית, עומס ורכיבי תבנית מסתירים את השירות ואת הפעולה החשובה.",
+    after: "מחדדים את המסר, מסדרים את המסך הראשון ומשאירים פעולה מרכזית אחת.",
     result: "רושם ראשון ברור ואמין",
     issue: "המסר נבלע בתוך העומס",
     fixed: "ההצעה והפעולה ברורות",
   },
   {
     id: "language",
-    label: "מסר לא ברור",
-    title: "הלקוח קורא — ועדיין לא מבין למה לבחור",
-    before: "כותרות כלליות וכמה פעולות מתחרות משאירות את ההצעה מעורפלת.",
-    after: "הבטחה ממוקדת, הוכחה רלוונטית וקריאה אחת לפעולה מיישרות את המסלול.",
+    label: "דף נחיתה לא ברור",
+    title: "דף הנחיתה מסביר — אבל לא מוביל לפעולה",
+    before: "ההצעה קבורה בתוך טקסט ארוך וכמה כפתורים מתחרים על תשומת הלב.",
+    after: "מחברים הבטחה ממוקדת, הוכחה רלוונטית וקריאה אחת לפעולה.",
     result: "הצעה שקל להבין ולפעול לפיה",
     issue: "אין סיבה ברורה להמשיך",
     fixed: "הערך והצעד הבא מחוברים",
   },
   {
     id: "mobile",
-    label: "פנייה במובייל",
-    title: "הלקוח רוצה לפנות — ולא מוצא איך",
-    before: "במסך קטן פעולת הקשר נעלמת והלקוח נשאר בלי צעד ברור.",
-    after: "פעולת ווטסאפ אחת, גלויה ונוחה ללחיצה, מחוברת ליעד הנכון.",
+    label: "טופס מובייל מסורבל",
+    title: "הלקוח רוצה לפנות — והטופס עוצר אותו",
+    before: "במסך קטן הפעולה נעלמת, השדות צפופים והלקוח נשאר בלי צעד ברור.",
+    after: "מקצרים את הטופס ומציגים פעולת קשר ברורה ונוחה ללחיצה.",
     result: "פחות חיכוך בדרך לפנייה",
     issue: "אין פעולה ברורה במובייל",
     fixed: "ווטסאפ זמין ונבדק",
@@ -528,218 +522,6 @@ function LiveSiteScan() {
   );
 }
 
-type PortfolioGoalId = "leads" | "commerce" | "systems" | "automation" | "all";
-
-type PortfolioGoal = {
-  id: PortfolioGoalId;
-  label: { he: string; en: string };
-  resultLabel: { he: string; en: string };
-  outcome: { he: string; en: string };
-  projectIds: PortfolioProjectId[];
-};
-
-const portfolioGoals: PortfolioGoal[] = [
-  {
-    id: "leads",
-    label: { he: "אתר שמביא פניות", en: "Lead-generating website" },
-    resultLabel: { he: "לאתר שמביא פניות", en: "for generating enquiries" },
-    outcome: { he: "להפוך עניין לפנייה ברורה ואמינה", en: "Turn interest into a clear, credible enquiry" },
-    projectIds: ["hotel", "wellness", "architecture", "advisory"],
-  },
-  {
-    id: "commerce",
-    label: { he: "מכירות והזמנות", en: "Sales and bookings" },
-    resultLabel: { he: "למכירות והזמנות", en: "for sales and bookings" },
-    outcome: { he: "לקצר את הדרך מבחירה להזמנה", en: "Shorten the path from choice to order" },
-    projectIds: ["skincare", "restaurant", "fashion", "b2b"],
-  },
-  {
-    id: "systems",
-    label: { he: "מערכת פנימית", en: "Internal system" },
-    resultLabel: { he: "למערכת פנימית", en: "for an internal system" },
-    outcome: { he: "להפוך עבודה מפוזרת לכלי אחד ברור", en: "Turn scattered work into one clear tool" },
-    projectIds: ["saas", "education", "real-estate", "marketplace"],
-  },
-  {
-    id: "automation",
-    label: { he: "אוטומציה", en: "Automation" },
-    resultLabel: { he: "לאוטומציה ותהליכים", en: "for automation and workflows" },
-    outcome: { he: "לחבר שלבים ידניים לתהליך רציף", en: "Connect manual steps into one continuous workflow" },
-    projectIds: ["saas", "local-service", "event", "mobile-app"],
-  },
-  {
-    id: "all",
-    label: { he: "הכל", en: "All" },
-    resultLabel: { he: "להיכרות עם רוחב העבודה", en: "for exploring the range of work" },
-    outcome: { he: "לראות אתרים, מסחר ומערכות באותה גלריה", en: "See websites, commerce and systems in one gallery" },
-    projectIds: ["hotel", "saas", "skincare", "architecture"],
-  },
-];
-
-function PortfolioConcepts({ onVisibilityChange }: { onVisibilityChange?: (visible: boolean) => void }) {
-  const { language, t } = useLanguage();
-  const sectionRef = useRef<HTMLElement>(null);
-  const [activeGoal, setActiveGoal] = useState<PortfolioGoalId>("leads");
-  const selectedGoal = portfolioGoals.find((goal) => goal.id === activeGoal) ?? portfolioGoals[0];
-  const projects = selectedGoal.projectIds
-    .map((id) => portfolioCatalog.find((item) => item.id === id))
-    .filter((item): item is PortfolioCatalogItem => Boolean(item));
-  const [recommended, ...alternatives] = projects;
-  const selectByKey = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
-    let next = index;
-    const forwardKey = language === "he" ? "ArrowLeft" : "ArrowRight";
-    const backKey = language === "he" ? "ArrowRight" : "ArrowLeft";
-    if (event.key === forwardKey) next = (index + 1) % portfolioGoals.length;
-    else if (event.key === backKey) next = (index - 1 + portfolioGoals.length) % portfolioGoals.length;
-    else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = portfolioGoals.length - 1;
-    else return;
-    event.preventDefault();
-    setActiveGoal(portfolioGoals[next].id);
-    document.getElementById(`portfolio-goal-${portfolioGoals[next].id}`)?.focus();
-  };
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section || !onVisibilityChange) return;
-    const observer = new IntersectionObserver(([entry]) => onVisibilityChange(entry.isIntersecting), {
-      rootMargin: "-8% 0px -8%",
-      threshold: 0.08,
-    });
-    observer.observe(section);
-    return () => observer.disconnect();
-  }, [onVisibilityChange]);
-  const copy = language === "he"
-    ? {
-        eyebrow: "פרויקטים נבחרים",
-        title: "מה אתם רוצים לשפר?",
-        intro: "בחרו את המטרה המרכזית שלכם והגלריה תציג את הפרויקטים הרלוונטיים ביותר.",
-        goalsLabel: "בחירת מטרה להצגת פרויקטים",
-        selected: "נבחר",
-        matching: "הכי מתאים",
-        projectCount: "פרויקטים",
-        change: "שנו מטרה",
-        alternatives: "פרויקטים נוספים שמתאימים למטרה",
-        clientGoal: "מטרת הלקוח",
-        changed: "מה השתנה",
-        open: "לצפייה בפרויקט",
-        all: `לא מצאתם התאמה? לכל ${portfolioCatalog.length} הפרויקטים`,
-        allNote: "כל האתרים, המוצרים והמערכות במקום אחד",
-      }
-    : {
-        eyebrow: "Selected projects",
-        title: "What do you want to improve?",
-        intro: "Choose your primary goal and the gallery will surface the most relevant projects.",
-        goalsLabel: "Choose a goal to filter projects",
-        selected: "Selected",
-        matching: "Best matches",
-        projectCount: "projects",
-        change: "Change goal",
-        alternatives: "More projects for this goal",
-        clientGoal: "Client goal",
-        changed: "What changed",
-        open: "View project",
-        all: `Still looking? Explore all ${portfolioCatalog.length} projects`,
-        allNote: "Websites, products and systems in one place",
-      };
-
-  return (
-    <section ref={sectionRef} className="portfolio-section" id="portfolio" aria-labelledby="portfolio-heading">
-      <div className="portfolio-heading">
-        <p className="eyebrow">{copy.eyebrow}</p>
-        <h2 id="portfolio-heading">{copy.title}</h2>
-        <p>{copy.intro}</p>
-      </div>
-      <div className="portfolio-goal-tabs" role="tablist" aria-label={copy.goalsLabel}>
-        {portfolioGoals.map((goal, index) => (
-          <button
-            id={`portfolio-goal-${goal.id}`}
-            type="button"
-            role="tab"
-            aria-selected={activeGoal === goal.id}
-            aria-controls="portfolio-goal-panel"
-            tabIndex={activeGoal === goal.id ? 0 : -1}
-            onClick={() => setActiveGoal(goal.id)}
-            onKeyDown={(event) => selectByKey(event, index)}
-            key={goal.id}
-          >
-            <span>{goal.label[language]}</span>
-            {activeGoal === goal.id && <small>{copy.selected}</small>}
-          </button>
-        ))}
-      </div>
-      <div
-        className="portfolio-goal-panel"
-        id="portfolio-goal-panel"
-        role="tabpanel"
-        aria-labelledby={`portfolio-goal-${selectedGoal.id}`}
-      >
-        <div className="portfolio-result-heading">
-          <p>
-            <strong>{copy.matching} {selectedGoal.resultLabel[language]}</strong>
-            <span>{projects.length} {copy.projectCount}</span>
-          </p>
-          <button
-            className="portfolio-finder-reset"
-            type="button"
-            onClick={() => document.getElementById(`portfolio-goal-${selectedGoal.id}`)?.focus()}
-          >
-            {copy.change}
-          </button>
-        </div>
-        {recommended && (
-          <div className="portfolio-finder-gallery">
-            <nav className="portfolio-finder-alternatives" aria-label={copy.alternatives}>
-              {alternatives.map((item, index) => (
-                <a
-                  className="portfolio-finder-alternative"
-                  href={`/portfolio/${item.id}`}
-                  style={{ "--project-accent": item.accent } as CSSProperties}
-                  key={item.id}
-                >
-                  <span className="portfolio-alternative-index">{String(index + 1).padStart(2, "0")}</span>
-                  <span className="portfolio-alternative-copy">
-                    <strong>{item.title}</strong>
-                    <small>{item.copy[language].category}</small>
-                    <span>{copy.open}</span>
-                  </span>
-                  <img src={item.image} alt="" loading="lazy" decoding="async" aria-hidden="true" />
-                </a>
-              ))}
-            </nav>
-            <a
-              className="portfolio-finder-feature"
-              href={`/portfolio/${recommended.id}`}
-              style={{ "--project-accent": recommended.accent } as CSSProperties}
-            >
-              <span className="portfolio-finder-feature-copy">
-                <small>{recommended.copy[language].category}</small>
-                <strong>{recommended.title}</strong>
-                <span className="portfolio-finder-fact">
-                  <small>{copy.clientGoal}</small>
-                  <b>{selectedGoal.outcome[language]}</b>
-                </span>
-                <span className="portfolio-finder-fact">
-                  <small>{copy.changed}</small>
-                  <b>{recommended.copy[language].promise}</b>
-                </span>
-                <span className="portfolio-finder-open">{copy.open}</span>
-              </span>
-              <span className="portfolio-finder-feature-media">
-                <img src={recommended.image} alt="" aria-hidden="true" />
-              </span>
-            </a>
-          </div>
-        )}
-        <a className="portfolio-finder-all" href="/portfolio">
-          <strong>{copy.all}</strong>
-          <small>{copy.allNote}</small>
-        </a>
-      </div>
-      <p className="portfolio-disclosure">{t("העמודים הם עבודות קונספט לתיק העבודות ואינם מוצגים כאתרי לקוחות.")}</p>
-    </section>
-  );
-}
-
 export default function Home() {
   const { language, direction, t } = useLanguage();
   const whatsappUrl = makeWhatsappUrl(defaultWhatsappMessages[language]);
@@ -756,7 +538,6 @@ export default function Home() {
   const [diagnosticVisible, setDiagnosticVisible] = useState(false);
   const [filmVisible, setFilmVisible] = useState(false);
   const [offerVisible, setOfferVisible] = useState(false);
-  const [portfolioVisible, setPortfolioVisible] = useState(false);
   const [closingVisible, setClosingVisible] = useState(false);
   const example = examples[activeExample];
 
@@ -891,7 +672,7 @@ export default function Home() {
           <span><strong>{t("מיכאל")}</strong><small>{language === "he" ? "תיקון Wix ודפי נחיתה" : "Wix & landing page repair"}</small></span>
         </a>
         <nav aria-label={t("ניווט ראשי")}>
-          <a href="#work">{language === "he" ? "לפני ואחרי" : "Before & after"}</a>
+          <a href="#examples">{language === "he" ? "דוגמאות תיקון" : "Repair examples"}</a>
           <a href="#diagnostic">{t("בדיקת בזק")}</a>
           <a href="#process">{t("איך זה עובד")}</a>
           <a href="#price">{t("מה מקבלים")}</a>
@@ -916,7 +697,7 @@ export default function Home() {
               <a className="button button-accent" href="#contact">
                 {language === "he" ? "שלחו דף לאבחון ראשוני" : "Send a page for initial review"} <span aria-hidden="true">{language === "he" ? "←" : "→"}</span>
               </a>
-              <a className="button button-ghost" href="#work">{language === "he" ? "ראו מה משתנה" : "See what changes"}</a>
+              <a className="button button-ghost" href="#examples">{language === "he" ? "ראו דוגמאות תיקון" : "See repair examples"}</a>
             </div>
             <p className="hero-micro">{language === "he" ? "Wix במיקוד · וגם WordPress · Webflow · Shopify · קוד מותאם" : "Wix first · also WordPress · Webflow · Shopify · custom code"}</p>
           </div>
@@ -926,16 +707,31 @@ export default function Home() {
             <div><strong>{language === "he" ? "פעולה" : "ACTION"}</strong><span>{language === "he" ? "כפתורים וטפסים" : "Buttons and forms"}</span></div>
             <div><strong>{language === "he" ? "אמון" : "TRUST"}</strong><span>{language === "he" ? "בהירות ועקביות" : "Clarity and consistency"}</span></div>
           </div>
-          <a className="scroll-cue" href="#work" aria-label={t("מעבר להדגמה")}><span />{language === "he" ? "ראו מה תיקון ממוקד משנה" : "See what a focused repair changes"}</a>
+          <a className="scroll-cue" href="#examples" aria-label={t("מעבר להדגמה")}><span />{language === "he" ? "ראו דוגמאות לתיקון ממוקד" : "See focused repair examples"}</a>
         </section>
 
-        <section className="work-section" id="work">
+        <section className="work-section" id="examples">
           <div className="section-intro inverted">
-            <p className="eyebrow eyebrow-accent">{t("לפני ואחרי")}</p>
-            <h2>{t("החליקו בין שתי הגרסאות.")}<br />{t("ראו מה משתנה בדרך לפנייה.")}</h2>
-            <p>{t("שלוש דוגמאות ממחישות כיצד מסר, היררכיה ופעולה ברורה משנים את החוויה. אלה הדמיות בלבד; לפני כל עבודה תקבלו רשימת תיקונים שמותאמת לדף שלכם.")}</p>
+            <p className="eyebrow eyebrow-accent">{t("דוגמאות לתיקון")}</p>
+            <h2>{t("שלוש דוגמאות.")}<br />{t("שלושה מסלולי תיקון.")}</h2>
+            <p>{t("כל דוגמה מציגה בעיה נפוצה, את התיקון הממוקד ואת התוצאה הרצויה. אלה הדמיות בלבד — לא עבודות לקוח.")}</p>
           </div>
 
+          <div className="repair-example-grid" aria-label={t("דוגמאות לתיקוני Wix ודפי נחיתה")}>
+            {examples.map((item, index) => (
+              <article className="repair-example-card" key={item.id}>
+                <header><span>0{index + 1}</span><small>{t(item.label)}</small></header>
+                <h3>{t(item.title)}</h3>
+                <dl>
+                  <div><dt>{t("לפני")}</dt><dd>{t(item.before)}</dd></div>
+                  <div><dt>{t("מה מתקנים")}</dt><dd>{t(item.after)}</dd></div>
+                </dl>
+                <p><span aria-hidden="true">✓</span>{t(item.result)}</p>
+              </article>
+            ))}
+          </div>
+
+          <p className="showcase-kicker">{t("בחרו דוגמה והשוו בין שתי הגרסאות")}</p>
           <div className="showcase">
             <div className="example-tabs" role="tablist" aria-label={t("בחירת סוג תיקון")}>
               {examples.map((item, index) => (
@@ -1079,8 +875,6 @@ export default function Home() {
 
         {SHOW_DECORATIVE_SCAN && <LiveSiteScan />}
 
-        {SHOW_PORTFOLIO && <PortfolioConcepts onVisibilityChange={setPortfolioVisible} />}
-
         <section ref={offerRef} className="offer-section" id="price">
           <div className="offer-visual">
             <img src="/media/hero-studio.webp" alt={t("בדיקת אתר במחשב ובטלפון")} />
@@ -1114,13 +908,13 @@ export default function Home() {
 
           <footer className="site-footer">
             <a className="brand footer-brand" href="#top" aria-label={t("מיכאל — חזרה לראש העמוד")}><span className="brand-mark">{language === "he" ? "מ" : "M"}</span><span><strong>{t("מיכאל")}</strong><small>{language === "he" ? "תיקון Wix ודפי נחיתה" : "Wix & landing page repair"}</small></span></a>
-            <nav className="footer-nav" aria-label={t("ניווט תחתון")}><a href="#work">{t("הדגמה")}</a><a href="#diagnostic">{t("בדיקת בזק")}</a><a href="#process">{t("התהליך")}</a><a href="#price">{t("המחיר")}</a><a href="#top">{t("למעלה ↑")}</a></nav>
+            <nav className="footer-nav" aria-label={t("ניווט תחתון")}><a href="#examples">{t("דוגמאות")}</a><a href="#diagnostic">{t("בדיקת בזק")}</a><a href="#process">{t("התהליך")}</a><a href="#price">{t("המחיר")}</a><a href="#top">{t("למעלה ↑")}</a></nav>
             <div className="footer-meta"><p>{t("עסק רשום ומדווח · חשבונית כנגד כל תשלום")}</p><p>{t("© 2026 מיכאל. כל הזכויות שמורות.")}</p></div>
           </footer>
         </div>
       </div>
 
-      <a className={`mobile-cta${showSticky && !diagnosticVisible && !filmVisible && !portfolioVisible && !offerVisible && !closingVisible ? " visible" : ""}`} href="#contact">{language === "he" ? "שלחו דף לבדיקה" : "Send a page for review"} <span aria-hidden="true">{language === "he" ? "←" : "→"}</span></a>
+      <a className={`mobile-cta${showSticky && !diagnosticVisible && !filmVisible && !offerVisible && !closingVisible ? " visible" : ""}`} href="#contact">{language === "he" ? "שלחו דף לבדיקה" : "Send a page for review"} <span aria-hidden="true">{language === "he" ? "←" : "→"}</span></a>
     </main>
   );
 }

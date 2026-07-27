@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { notFound } from "next/navigation";
 
 import "./showcase.css";
 import "./expansion.css";
@@ -16,6 +16,6 @@ export const metadata: Metadata = {
   },
 };
 
-export default function PortfolioLayout({ children }: Readonly<{ children: ReactNode }>) {
-  return children;
+export default function PortfolioLayout() {
+  notFound();
 }

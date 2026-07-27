@@ -174,14 +174,43 @@ html[dir="ltr"] .footer-meta { text-align: right; }
   .scroll-cue { display: none; }
 }
 
-.work-section { background: var(--ink); color: white; padding: 150px max(28px, calc((100% - 1320px) / 2)) 160px; }
+.work-section { background: var(--ink); color: white; padding: 112px max(28px, calc((100% - 1320px) / 2)) 150px; }
 .section-intro { max-width: 760px; margin-bottom: 64px; }
-.section-intro.inverted { max-width: 850px; }
+.section-intro.inverted { max-width: 900px; margin-bottom: 40px; }
 .section-intro h2, .scroll-film-heading h2, .offer-copy h2, .contact-section h2 {
   margin-bottom: 22px; font-size: clamp(44px, 5.6vw, 78px); line-height: 1.02; letter-spacing: -.055em;
 }
 .section-intro p:last-child { max-width: 680px; color: var(--muted); font-size: 18px; line-height: 1.75; }
 .section-intro.inverted p:last-child { color: rgba(255,255,255,.62); }
+.repair-example-grid {
+  margin-bottom: 64px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
+}
+.repair-example-card {
+  min-height: 330px; padding: 26px; display: flex; flex-direction: column;
+  border: 1px solid rgba(255,255,255,.14); border-radius: 22px;
+  background: linear-gradient(145deg, rgba(255,255,255,.08), rgba(255,255,255,.025));
+}
+.repair-example-card header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.repair-example-card header span { color: var(--accent); font-size: 12px; font-weight: 900; letter-spacing: .08em; }
+.repair-example-card header small { color: rgba(255,255,255,.58); font-size: 12px; font-weight: 800; }
+.repair-example-card h3 {
+  min-height: 64px; margin: 22px 0 20px; font-size: clamp(23px, 2.2vw, 31px); line-height: 1.08; letter-spacing: -.035em;
+}
+.repair-example-card dl { margin: 0; display: grid; gap: 14px; }
+.repair-example-card dl div { display: grid; grid-template-columns: 72px 1fr; gap: 12px; }
+.repair-example-card dt { color: var(--accent); font-size: 10px; font-weight: 900; letter-spacing: .04em; }
+.repair-example-card dd { margin: 0; color: rgba(255,255,255,.66); font-size: 13px; line-height: 1.55; }
+.repair-example-card > p {
+  margin: auto 0 0; padding-top: 18px; display: flex; align-items: center; gap: 9px;
+  border-top: 1px solid rgba(255,255,255,.12); color: white; font-size: 13px; font-weight: 850;
+}
+.repair-example-card > p span {
+  width: 24px; height: 24px; display: grid; place-items: center; flex: 0 0 auto;
+  border-radius: 50%; background: var(--accent); color: var(--ink); font-size: 11px;
+}
+.showcase-kicker {
+  margin: 0 0 14px; color: rgba(255,255,255,.66); font-size: 12px; font-weight: 850; letter-spacing: .02em;
+}
 .showcase {
   display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-areas: "tabs tabs" "stage copy";
   gap: 28px; align-items: stretch;
@@ -758,10 +787,15 @@ html[dir="ltr"] .footer-meta { text-align: right; }
   .hero-facts strong { font-size: 13px; }
   .scroll-cue { display: none; }
 
-  .work-section { padding: 92px 14px 100px; }
+  .work-section { padding: 82px 14px 100px; }
   .section-intro { margin-bottom: 38px; }
   .section-intro h2, .scroll-film-heading h2, .offer-copy h2, .contact-section h2 { font-size: 42px; }
   .section-intro p:last-child { font-size: 15px; }
+  .repair-example-grid { margin-bottom: 46px; grid-template-columns: 1fr; gap: 10px; }
+  .repair-example-card { min-height: 0; padding: 22px; }
+  .repair-example-card h3 { min-height: 0; margin-block: 18px; font-size: 27px; }
+  .repair-example-card dl div { grid-template-columns: 64px 1fr; }
+  .repair-example-card > p { margin-top: 18px; }
   .example-tabs { overflow-x: auto; scrollbar-width: none; margin-left: -14px; margin-right: -14px; padding: 0 14px; }
   .example-tabs::-webkit-scrollbar { display: none; }
   .example-tabs button { flex: 0 0 auto; padding: 14px 12px 16px; }
