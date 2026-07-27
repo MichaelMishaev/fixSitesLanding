@@ -26,7 +26,7 @@ test("supports professional Hebrew and English with synchronized RTL and LTR", a
   assert.match(layout, /summary_large_image/);
   assert.match(layout, /\/og\.png/);
   assert.match(page, /<ProjectIntake language=\{language\} \/>/);
-  assert.match(page, /שלוש דוגמאות/);
+  assert.match(page, /בחרו בעיה/);
   assert.match(page, /עסק רשום ומדווח/);
   assert.match(page, /חשבונית/);
   assert.match(page, /972555030746/);
@@ -59,11 +59,18 @@ test("includes the interactive proof and low-risk trust path", async () => {
 
   assert.match(page, /role="tablist"/);
   assert.match(page, /id="examples"/);
-  assert.match(page, /className="repair-example-grid"/);
+  assert.match(page, /className="repair-lab"/);
+  assert.match(page, /className="repair-scenarios"/);
+  assert.match(page, /id="repair-lab-preview"/);
   assert.match(page, /אתר Wix מיושן/);
   assert.match(page, /דף נחיתה לא ברור/);
   assert.match(page, /טופס מובייל מסורבל/);
-  assert.match(page, /aria-controls="comparison-demo"/);
+  assert.match(page, /data-mode=\{demoMode\}/);
+  assert.match(page, /setDemoMode\("after"\)/);
+  assert.match(page, /aria-pressed=\{demoMode === "after"\}/);
+  assert.match(page, /repair-grid-loop\.mp4/);
+  assert.match(page, /className="repair-score"/);
+  assert.match(page, /aria-controls="repair-lab-preview comparison-demo"/);
   assert.match(page, /tabIndex=\{activeExample === index \? 0 : -1\}/);
   assert.match(page, /onKeyDown=/);
   assert.match(page, /type="range"/);
@@ -135,6 +142,7 @@ test("ships optimized OpenAI images, a lightweight Higgsfield loop, and a reduce
     "public/media/scroll-frames/frame-01.webp",
     "public/og.png",
     "public/media/fixsites-landing-repair-hero.jpg",
+    "public/media/repair-grid-loop.mp4",
   ];
 
   const sizes = await Promise.all(assets.map((path) => stat(new URL(path, root))));
@@ -147,6 +155,7 @@ test("ships optimized OpenAI images, a lightweight Higgsfield loop, and a reduce
   assert.ok(sizes[5].size > 8_000 && sizes[5].size < 40_000);
   assert.ok(sizes[6].size > 100_000 && sizes[6].size < 2_000_000);
   assert.ok(sizes[7].size > 40_000 && sizes[7].size < 100_000);
+  assert.ok(sizes[8].size > 500_000 && sizes[8].size < 2_500_000);
 });
 
 test("keeps the first three clearly disclosed, distinct interactive portfolio concept routes", async () => {
@@ -347,7 +356,7 @@ test("removes portfolio access from acquisition while retaining the archived con
   assert.doesNotMatch(landing, /portfolioCatalog|PortfolioConcepts|SHOW_PORTFOLIO/);
   assert.doesNotMatch(landing, /href=["{`]\/portfolio/);
   assert.match(landing, /id="examples"/);
-  assert.match(landing, /className="repair-example-grid"/);
+  assert.match(landing, /className="repair-lab"/);
   assert.match(portfolioLayout, /notFound\(\)/);
   assert.match(portfolioLayout, /index: false/);
   assert.match(portfolioLayout, /follow: false/);

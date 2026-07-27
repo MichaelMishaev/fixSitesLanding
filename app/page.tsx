@@ -533,6 +533,7 @@ export default function Home() {
   const pendingPointerXRef = useRef(0);
   const revealFrameRef = useRef<number | null>(null);
   const [activeExample, setActiveExample] = useState(0);
+  const [demoMode, setDemoMode] = useState<"before" | "after">("before");
   const [reveal, setReveal] = useState(50);
   const [showSticky, setShowSticky] = useState(false);
   const [diagnosticVisible, setDiagnosticVisible] = useState(false);
@@ -624,6 +625,7 @@ export default function Home() {
       revealFrameRef.current = null;
     }
     setActiveExample(index);
+    setDemoMode("before");
     setReveal(50);
   };
 
@@ -713,45 +715,108 @@ export default function Home() {
         <section className="work-section" id="examples">
           <div className="section-intro inverted">
             <p className="eyebrow eyebrow-accent">{t("דוגמאות לתיקון")}</p>
-            <h2>{t("שלוש דוגמאות.")}<br />{t("שלושה מסלולי תיקון.")}</h2>
-            <p>{t("כל דוגמה מציגה בעיה נפוצה, את התיקון הממוקד ואת התוצאה הרצויה. אלה הדמיות בלבד — לא עבודות לקוח.")}</p>
+            <h2>{t("בחרו בעיה.")}<br />{t("הפעילו את התיקון.")}</h2>
+            <p>{t("שלוש הדגמות אינטראקטיביות לבעיות נפוצות באתרי Wix ובדפי נחיתה. בחרו תרחיש, החליפו בין הבעיה לתיקון ואז גררו את ההשוואה המלאה.")}</p>
           </div>
 
-          <div className="repair-example-grid" aria-label={t("דוגמאות לתיקוני Wix ודפי נחיתה")}>
-            {examples.map((item, index) => (
-              <article className="repair-example-card" key={item.id}>
-                <header><span>0{index + 1}</span><small>{t(item.label)}</small></header>
-                <h3>{t(item.title)}</h3>
-                <dl>
-                  <div><dt>{t("לפני")}</dt><dd>{t(item.before)}</dd></div>
-                  <div><dt>{t("מה מתקנים")}</dt><dd>{t(item.after)}</dd></div>
-                </dl>
-                <p><span aria-hidden="true">✓</span>{t(item.result)}</p>
-              </article>
-            ))}
-          </div>
-
-          <p className="showcase-kicker">{t("בחרו דוגמה והשוו בין שתי הגרסאות")}</p>
-          <div className="showcase">
-            <div className="example-tabs" role="tablist" aria-label={t("בחירת סוג תיקון")}>
-              {examples.map((item, index) => (
-                <button
-                  type="button"
-                  role="tab"
-                  id={`example-tab-${item.id}`}
-                  aria-controls="comparison-demo"
-                  aria-selected={activeExample === index}
-                  tabIndex={activeExample === index ? 0 : -1}
-                  className={activeExample === index ? "active" : ""}
-                  onClick={() => selectExample(index)}
-                  onKeyDown={(event) => handleTabKeyDown(event, index)}
-                  key={item.id}
-                >
-                  <span>0{index + 1}</span>{t(item.label)}
-                </button>
-              ))}
+          <div className="repair-lab">
+            <div className="repair-lab-heading">
+              <div>
+                <span>{t("מעבדת תיקון")}</span>
+                <strong>{t("בחרו תרחיש לבדיקה")}</strong>
+              </div>
+              <p><i aria-hidden="true" />{t("הדגמה חיה · לא עבודת לקוח")}</p>
             </div>
 
+            <div className="repair-lab-layout">
+              <div className="repair-scenarios" role="tablist" aria-label={t("דוגמאות לתיקוני Wix ודפי נחיתה")}>
+                {examples.map((item, index) => (
+                  <button
+                    type="button"
+                    role="tab"
+                    id={`example-tab-${item.id}`}
+                    aria-controls="repair-lab-preview comparison-demo"
+                    aria-selected={activeExample === index}
+                    tabIndex={activeExample === index ? 0 : -1}
+                    className={activeExample === index ? "active" : ""}
+                    onClick={() => selectExample(index)}
+                    onKeyDown={(event) => handleTabKeyDown(event, index)}
+                    key={item.id}
+                  >
+                    <span className="repair-scenario-number">0{index + 1}</span>
+                    <span className="repair-scenario-copy">
+                      <small>{t(item.label)}</small>
+                      <strong>{t(item.title)}</strong>
+                    </span>
+                    <span className="repair-scenario-arrow" aria-hidden="true">{language === "he" ? "←" : "→"}</span>
+                  </button>
+                ))}
+              </div>
+
+              <div
+                className={`repair-lab-preview repair-lab-${example.id}`}
+                id="repair-lab-preview"
+                role="tabpanel"
+                aria-labelledby={`example-tab-${example.id}`}
+                data-mode={demoMode}
+              >
+                <video className="repair-lab-motion" autoPlay muted loop playsInline preload="metadata" aria-hidden="true">
+                  <source src="/media/repair-grid-loop.mp4" type="video/mp4" />
+                </video>
+                <div className="repair-browser">
+                  <div className="repair-browser-bar" aria-hidden="true">
+                    <span /><span /><span /><p>your-site.co.il</p>
+                  </div>
+                  <div className="repair-preview-canvas">
+                    <div className="repair-preview-copy">
+                      <span className="repair-preview-label">
+                        {demoMode === "before" ? t("הבעיה שזוהתה") : t("אחרי תיקון ממוקד")}
+                      </span>
+                      <h3>{t(example.title)}</h3>
+                      <p>{demoMode === "before" ? t(example.before) : t(example.after)}</p>
+                      <div className="repair-preview-actions" aria-hidden="true">
+                        <span>{demoMode === "before" ? t("לחצו כאן") : t("קבלו אבחון ראשוני")}</span>
+                        {demoMode === "before" && <span>{t("מידע נוסף")}</span>}
+                      </div>
+                    </div>
+                    <div className="repair-preview-visual" aria-hidden="true">
+                      <span className="repair-preview-card card-a" />
+                      <span className="repair-preview-card card-b" />
+                      <span className="repair-preview-card card-c" />
+                      <i />
+                    </div>
+                    <div className="repair-preview-form" aria-hidden="true">
+                      <span /><span /><b>{demoMode === "before" ? t("שליחה") : t("שלחו לבדיקה")}</b>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="repair-lab-controls">
+                  <div className="repair-mode-switch" role="group" aria-label={t("מצב ההדגמה")}>
+                    <button type="button" className={demoMode === "before" ? "active" : ""} aria-pressed={demoMode === "before"} onClick={() => setDemoMode("before")}>
+                      <span aria-hidden="true">×</span>{t("הציגו את הבעיה")}
+                    </button>
+                    <button type="button" className={demoMode === "after" ? "active" : ""} aria-pressed={demoMode === "after"} onClick={() => setDemoMode("after")}>
+                      <span aria-hidden="true">✓</span>{t("הפעילו את התיקון")}
+                    </button>
+                  </div>
+                  <div className="repair-score" aria-live="polite">
+                    <span>{t("ציון בהירות")}</span>
+                    <strong>{demoMode === "before" ? "42" : "91"}<small>/100</small></strong>
+                    <i><b style={{ width: demoMode === "before" ? "42%" : "91%" }} /></i>
+                  </div>
+                  <p className="repair-live-result"><span aria-hidden="true">✓</span>{t(example.result)}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="showcase-heading">
+            <span>{t("השוואה מלאה")}</span>
+            <h3>{t("עכשיו גררו בין שתי הגרסאות")}</h3>
+            <p>{t("אותו תרחיש שבחרתם נשאר פעיל גם בהשוואה המלאה.")}</p>
+          </div>
+          <div className="showcase">
             <div
               ref={comparisonRef}
               id="comparison-demo"
