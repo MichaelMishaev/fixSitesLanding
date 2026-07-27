@@ -143,6 +143,12 @@
   cursor: pointer;
   text-align: center;
 }
+.prepare:disabled {
+  cursor: not-allowed;
+  border-color: color-mix(in srgb, var(--intake-ink) 24%, transparent);
+  background: color-mix(in srgb, var(--intake-ink) 8%, var(--intake-paper));
+  color: color-mix(in srgb, var(--intake-ink) 52%, transparent);
+}
 
 .edit { background: transparent; }
 .email {
@@ -178,7 +184,8 @@
 
 @media (max-width: 600px) {
   .intake { padding-inline: 0.8rem; }
-  .heading h2 { font-size: clamp(3.4rem, 18vw, 5.4rem); }
+  .heading h2 { font-size: clamp(3rem, 14vw, 4.2rem); line-height: .94; }
+  .paths button { min-height: 88px; padding: 1.15rem; }
   .questions { padding: 1rem; }
   .questions label { grid-template-columns: 1fr; gap: 0.65rem; }
   .actions { padding: 1rem; }

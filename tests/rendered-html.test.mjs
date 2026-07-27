@@ -21,25 +21,27 @@ test("supports professional Hebrew and English with synchronized RTL and LTR", a
 
   assert.match(layout, /<html lang="he" dir="rtl">/);
   assert.match(layout, /<LanguageProvider initialLanguage="he">/);
-  assert.match(i18n, /Michael \| Focused Wix fixes for businesses/);
+  assert.match(i18n, /Michael \| Wix & landing page repair/);
   assert.match(layout, /fixsites\.maple-group\.info/);
   assert.match(layout, /summary_large_image/);
   assert.match(layout, /\/og\.png/);
   assert.match(page, /<ProjectIntake language=\{language\} \/>/);
-  assert.match(page, /המחשה אינטראקטיבית/);
+  assert.match(page, /בחרו בעיה/);
   assert.match(page, /עסק רשום ומדווח/);
   assert.match(page, /חשבונית/);
-  assert.match(page, /972555030766/);
+  assert.match(page, /972555030746/);
+  assert.match(intake, /972555030746/);
   assert.match(intake, /345287biz@gmail\.com/);
   assert.match(page, /<LanguageSwitcher \/>/);
   assert.match(i18n, /role="group" aria-label={label}/);
   assert.match(i18n, /aria-pressed={language === "he"}/);
   assert.match(i18n, /aria-pressed={language === "en"}/);
-  assert.match(i18n, /Your Wix website/);
-  assert.match(i18n, /could be easier to trust and contact/);
-  assert.match(i18n, /Request an initial review/);
+  assert.match(page, /תיקון אתרי Wix · שיפור דפי נחיתה/);
+  assert.match(page, /Wix במיקוד · וגם WordPress · Webflow · Shopify/);
+  assert.match(page, /Improve the path to enquiry/);
+  assert.match(intake, /The page looks outdated/);
   assert.match(i18n, /Receive a written scope and fixed price/);
-  assert.doesNotMatch(i18n, /can work much harder|initial direction|unapproved price additions/);
+  assert.doesNotMatch(i18n, /can work much harder|unapproved price additions/);
   assert.match(i18n, /UX demonstration only/);
   assert.match(i18n, /site-language/);
   assert.match(i18n, /document\.documentElement\.dir/);
@@ -53,10 +55,30 @@ test("supports professional Hebrew and English with synchronized RTL and LTR", a
 });
 
 test("includes the interactive proof and low-risk trust path", async () => {
-  const page = await source("app/page.tsx");
+  const [page, styles] = await Promise.all([
+    source("app/page.tsx"),
+    source("app/globals.css"),
+  ]);
 
   assert.match(page, /role="tablist"/);
-  assert.match(page, /aria-controls="comparison-demo"/);
+  assert.match(page, /id="examples"/);
+  assert.match(page, /className="repair-lab"/);
+  assert.match(page, /className="repair-scenarios"/);
+  assert.match(page, /id="repair-lab-preview"/);
+  assert.match(page, /אתר Wix מיושן/);
+  assert.match(page, /דף נחיתה לא ברור/);
+  assert.match(page, /טופס מובייל מסורבל/);
+  assert.match(page, /data-mode=\{demoMode\}/);
+  assert.match(page, /setDemoMode\("after"\)/);
+  assert.match(page, /aria-pressed=\{demoMode === "after"\}/);
+  assert.match(page, /repair-grid-loop\.mp4/);
+  assert.match(page, /className="repair-score"/);
+  assert.match(page, /example\.id === "template"[\s\S]*repair-media-layout/);
+  assert.match(page, /example\.id === "language"[\s\S]*repair-media-message/);
+  assert.match(page, /example\.id === "mobile"[\s\S]*repair-media-mobile/);
+  assert.match(styles, /\.repair-scenarios \{[\s\S]*grid-template-columns: 1fr; gap: 7px; overflow: visible/);
+  assert.doesNotMatch(page, /className="repair-preview-visual"/);
+  assert.match(page, /aria-controls="repair-lab-preview comparison-demo"/);
   assert.match(page, /tabIndex=\{activeExample === index \? 0 : -1\}/);
   assert.match(page, /onKeyDown=/);
   assert.match(page, /type="range"/);
@@ -68,9 +90,13 @@ test("includes the interactive proof and low-risk trust path", async () => {
   assert.match(page, /aria-valuetext=/);
   assert.match(page, /<details>/);
   assert.match(page, /לא צריך סיסמה/);
-  assert.match(page, /גישה כשותף/);
-  assert.match(page, /אינן מוצגות כעבודות של לקוחות/);
+  assert.match(page, /גישה מוגבלת/);
+  assert.match(page, /אינה מוצגת כעבודת לקוח/);
   assert.match(page, /className="scroll-film"/);
+  assert.match(page, /const SHOW_PROCESS_FILM = false/);
+  assert.match(page, /\{SHOW_PROCESS_FILM && <ScrollFilm/);
+  assert.match(page, /const SHOW_DECORATIVE_SCAN = false/);
+  assert.match(page, /\{SHOW_DECORATIVE_SCAN && <LiveSiteScan/);
   assert.match(page, /requestAnimationFrame/);
   assert.match(page, /passive: true/);
   assert.match(page, /<video/);
@@ -123,6 +149,8 @@ test("ships optimized OpenAI images, a lightweight Higgsfield loop, and a reduce
     "public/media/widget-audit-poster.webp",
     "public/media/scroll-frames/frame-01.webp",
     "public/og.png",
+    "public/media/fixsites-landing-repair-hero.jpg",
+    "public/media/repair-grid-loop.mp4",
   ];
 
   const sizes = await Promise.all(assets.map((path) => stat(new URL(path, root))));
@@ -134,23 +162,18 @@ test("ships optimized OpenAI images, a lightweight Higgsfield loop, and a reduce
   assert.ok(sizes[4].size > 8_000 && sizes[4].size < 100_000);
   assert.ok(sizes[5].size > 8_000 && sizes[5].size < 40_000);
   assert.ok(sizes[6].size > 100_000 && sizes[6].size < 2_000_000);
+  assert.ok(sizes[7].size > 40_000 && sizes[7].size < 100_000);
+  assert.ok(sizes[8].size > 500_000 && sizes[8].size < 2_500_000);
 });
 
 test("keeps the first three clearly disclosed, distinct interactive portfolio concept routes", async () => {
-  const [landing, dental, restaurant, architecture, explorers, styles] = await Promise.all([
-    source("app/page.tsx"),
+  const [dental, restaurant, architecture, explorers, styles] = await Promise.all([
     source("app/portfolio/dental/page.tsx"),
     source("app/portfolio/restaurant/page.tsx"),
     source("app/portfolio/architecture/page.tsx"),
     source("app/portfolio/ConceptExplorers.tsx"),
     source("app/portfolio/showcase.css"),
   ]);
-
-  assert.match(landing, /\/portfolio\/\$\{recommended\.id\}/);
-  assert.match(landing, /עבודות קונספט לתיק העבודות/);
-  assert.match(landing, /className="portfolio-goal-tabs" role="tablist"/);
-  assert.match(landing, /aria-selected={activeGoal === goal\.id}/);
-  assert.match(landing, /portfolio-finder-feature/);
 
   for (const page of [dental, restaurant, architecture]) {
     assert.match(page, /המחשה לתיק עבודות, לא אתר לקוח/);
@@ -214,8 +237,7 @@ test("keeps the first three clearly disclosed, distinct interactive portfolio co
 });
 
 test("adds a filterable portfolio index and three new interactive concept routes", async () => {
-  const [landing, index, catalog, filters, expansion, wellness, skincare, advisory, styles, filterStyles, landingStyles, programmaticStyles] = await Promise.all([
-    source("app/page.tsx"),
+  const [index, catalog, filters, expansion, wellness, skincare, advisory, styles, filterStyles, programmaticStyles] = await Promise.all([
     source("app/portfolio/PortfolioIndex.tsx"),
     source("features/portfolio/portfolio.data.ts"),
     source("app/features/portfolio/filters/PortfolioFilters.tsx"),
@@ -225,15 +247,9 @@ test("adds a filterable portfolio index and three new interactive concept routes
     source("app/portfolio/advisory/page.tsx"),
     source("app/portfolio/expansion.css"),
     source("app/features/portfolio/filters/PortfolioFilters.module.css"),
-    source("app/globals.css"),
     source("features/portfolio/programmatic-pages/programmatic-pages.module.css"),
   ]);
 
-  assert.match(landing, /href="\/portfolio"/);
-  assert.match(landing, /portfolioCatalog\.length/);
-  assert.match(landing, /portfolio-goal-tabs/);
-  assert.match(landing, /portfolioGoals\.map/);
-  assert.match(landing, /portfolio-finder-all/);
   assert.match(index, /<PortfolioFilters \/>/);
   assert.match(filters, /aria-live="polite"/);
   assert.match(index, /portfolio-index-start/);
@@ -248,7 +264,6 @@ test("adds a filterable portfolio index and three new interactive concept routes
   assert.match(index, /portfolio-index-loop-v2-poster\.webp/);
   assert.match(index, /prefers-reduced-motion: reduce/);
   assert.match(filters, /href=\{`\/portfolio\/\$\{item\.id\}`\}/);
-  assert.match(landingStyles, /\.portfolio-goal-tabs button:last-child \{ grid-column: 1 \/ -1; \}/);
   assert.match(filterStyles, /\.tabs button:last-child \{ grid-column: 1 \/ -1; \}/);
   assert.match(styles, /\.expansion-demo-progress\{grid-template-columns:repeat\(3,minmax\(0,1fr\)\);overflow:visible\}/);
   assert.match(styles, /\.skin-builder \.expansion-choice-tabs\{grid-template-columns:1fr;gap:8px\}/);
@@ -332,9 +347,10 @@ test("ships the lightweight Higgsfield motion study used by the portfolio index"
   assert.ok(poster.size > 3_000 && poster.size < 30_000);
 });
 
-test("keeps all seventeen interactive concepts discoverable through the focused homepage finder and portfolio index", async () => {
-  const [landing, index, catalog, additional, hotel, fashion, realEstate, styles, programmatic] = await Promise.all([
+test("removes portfolio access from acquisition while retaining the archived concept source", async () => {
+  const [landing, portfolioLayout, index, catalog, additional, hotel, fashion, realEstate, styles, programmatic] = await Promise.all([
     source("app/page.tsx"),
+    source("app/portfolio/layout.tsx"),
     source("app/portfolio/PortfolioIndex.tsx"),
     source("features/portfolio/portfolio.data.ts"),
     source("app/portfolio/AdditionalConcepts.tsx"),
@@ -345,11 +361,13 @@ test("keeps all seventeen interactive concepts discoverable through the focused 
     source("features/portfolio/programmatic-pages/ProgrammaticConceptPage.tsx"),
   ]);
 
-  assert.match(landing, /portfolioGoals/);
-  assert.match(landing, /selectedGoal\.projectIds/);
-  assert.match(landing, /href=\{`\/portfolio\/\$\{recommended\.id\}`\}/);
-  assert.match(landing, /href="\/portfolio"/);
-  assert.match(landing, /portfolioCatalog\.length/);
+  assert.doesNotMatch(landing, /portfolioCatalog|PortfolioConcepts|SHOW_PORTFOLIO/);
+  assert.doesNotMatch(landing, /href=["{`]\/portfolio/);
+  assert.match(landing, /id="examples"/);
+  assert.match(landing, /className="repair-lab"/);
+  assert.match(portfolioLayout, /notFound\(\)/);
+  assert.match(portfolioLayout, /index: false/);
+  assert.match(portfolioLayout, /follow: false/);
   assert.match(index, /projectCount = portfolioCatalog\.length/);
   assert.match(index, /PortfolioFilters/);
   assert.match(index, /portfolio-index-cta/);
@@ -417,6 +435,8 @@ test("ships distinct optimized imagery and routes for the eight programmatic por
 test("keeps project intake private until the final explicit action", async () => {
   const intake = await source("features/intake/ProjectIntake.tsx");
   assert.match(intake, /setReady\(true\)/);
+  assert.match(intake, /disabled=\{!canPrepare\}/);
+  assert.match(intake, /required=\{question\.id === "url"\}/);
   assert.match(intake, /ready \? `https:\/\/wa\.me/);
   assert.match(intake, /Nothing is sent at this stage/);
   assert.match(intake, /https:\/\/fixsites\.maple-group\.info\//);
